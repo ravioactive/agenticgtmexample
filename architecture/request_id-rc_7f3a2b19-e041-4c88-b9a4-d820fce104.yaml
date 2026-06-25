@@ -1,0 +1,44 @@
+request_id: "rc_7f3a2b19-e041-4c88-b9a4-d820fce10447"
+lineage_id:  "ln_adobe_mm_renew_northwind_20260624"
+as_of:       "2026-06-24T09:14:00Z"
+token_budget: 12000
+
+intent:
+  lifecycle_event:            "renew"
+  lifecycle_event_confidence: 0.94
+  deliverable_hint:           "renewal_risk_brief"
+  temporal_scope:
+    reference_date: "2026-06-24"
+    horizon:        "next_quarter"
+
+grain:
+  level:  "account"
+  motion: "sales_assisted"
+
+identity:
+  canonical_account_id: "acct_adobe_mm_0041827"
+  account_name:         "Northwind Traders"
+  crm_id:               "dynamics://accounts/0041827"
+  resolution_confidence: 0.99
+  resolution_method:    "deterministic"
+
+policy:
+  caller_id:   "user_ae_jsmith@adobe.com"
+  caller_role: "ae"
+  permitted_elements:
+    - semantic_metrics
+    - graph_facts
+    - vector_chunks
+    - episodic_summary
+    - doc_refs
+  redaction_set:
+    - "billing.line_items"
+    - "compensation.quota_attainment"
+  consent_state:  "b2b_standard"
+  data_residency: "us-west-2"
+
+session:
+  session_id:  "sess_jsmith_20260624_0914"
+  user_prefs:
+    brief_verbosity:    "standard"
+    preferred_currency: "USD"

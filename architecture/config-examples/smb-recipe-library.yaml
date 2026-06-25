@@ -1,0 +1,314 @@
+# =============================================================================
+# SMB Direct-Subscription GTM Workflow Catalog  (DEFAULT, opinionated)
+# Conforms to: contracts/gtm-workflow-catalog.schema.json
+#                + contracts/assembly-recipe.schema.json
+# This is the shipped default library. A tenant ships a tenant_override catalog
+# that deep-merges over this; locked_fields below cannot be overridden.
+# =============================================================================
+catalog_id: smb_direct_subscription
+motion: smb_direct_subscription
+version: "1.0.0"
+tier: default
+
+binding:
+  # intent.lifecycle_event -> deliverable -> recipe_id
+  map:
+    acquire:  { default: acquisition_fit_snapshot }
+    activate: { default: activation_state_brief }
+    convert:  { default: trial_conversion_brief, self_serve: self_serve_conversion_brief, sales_assisted: sales_assisted_conversion_brief }
+    onboard:  { default: onboarding_plan }
+    adopt:    { default: engagement_health_snapshot }
+    expand:   { default: expansion_readiness_brief, self_serve: self_serve_expansion_brief, sales_assisted: sales_assisted_expansion_brief }
+    renew:    { default: renewal_risk_brief }
+    winback:  { default: winback_brief }
+    referral: { default: referral_advocacy_brief }
+    executive: { default: executive_rollup }
+  fallback_recipe: generic_fallback
+  low_confidence_threshold: 0.6
+
+inheritance:
+  merge_strategy: deep_merge
+  locked_fields:
+    # tenants may retune weights/budgets but not remove financial guardrails
+    - required_floor
+    - elements.freshness_fail_closed
+
+recipes:
+
+  # ---------------------------------------------------------------------------
+  - recipe_id: trial_conversion_brief
+    version: "1.0.0"
+    lifecycle_event: convert
+    deliverable: "Trial conversion brief (motion-agnostic base)"
+    motion: agnostic
+    jtbd_ref: jtbd_evaluate_and_adopt
+    signal_types: [product_usage, lifecycle_state]
+    grain: workspace
+    output_schema_ref: "https://ruvu.ai/contracts/context-package.brief.schema.json"
+    fan_out:
+      per_layer_candidates: { L3_vector: 40, L2_graph: 25, L5_episodic: 10 }
+      per_layer_timeout_ms: { L3_vector: 800, L2_graph: 400, L1_metrics: 300 }
+    pack:
+      token_budget: 8000
+      headroom_tokens: 2500
+      packing: greedy_trust_per_token
+    elements:
+      - { id: semantic_metrics, source_layer: L1_metrics, disposition: pinned,   sub_budget_tokens: 500, priority_weight: 1.6, freshness_floor: "PT6H", fields: [pql_score, usage_depth, trial_days_left] }
+      - { id: graph_facts,      source_layer: L2_graph,   disposition: required, sub_budget_tokens: 400, priority_weight: 1.3, precedence_ref: plan_tier_billing_wins, fields: [workspace_size, domain_co_users, billing_owner] }
+      - { id: episodic_summary, source_layer: L5_episodic,disposition: required, sub_budget_tokens: 600, priority_weight: 1.2, fields: [conversion_plays_by_segment] }
+      - { id: vector_chunks,    source_layer: L3_vector,  disposition: droppable,sub_budget_tokens: 3500, priority_weight: 1.0, freshness_floor: "P7D" }
+      - { id: session_user,     source_layer: L6_session, disposition: context_gated, sub_budget_tokens: 200, priority_weight: 0.8, fields: [consent_state] }
+      - { id: provenance_index, source_layer: crosscut,   disposition: pinned,   sub_budget_tokens: 300, priority_weight: 2.0 }
+    required_floor:
+      refuse_if_missing: [semantic_metrics, graph_facts]
+    learning:
+      segment_key: [plan_tier, acquisition_source]
+      promotion: human_gated
+
+  # ---------------------------------------------------------------------------
+  - recipe_id: renewal_risk_brief
+    version: "1.0.0"
+    lifecycle_event: renew
+    motion: agnostic
+    deliverable: "Renewal risk brief"
+    jtbd_ref: jtbd_justify_renewal
+    signal_types: [lifecycle_state, risk, product_usage]
+    grain: account
+    output_schema_ref: "https://ruvu.ai/contracts/context-package.brief.schema.json"
+    fan_out:
+      per_layer_candidates: { L3_vector: 60, L2_graph: 30, L5_episodic: 12 }
+      per_layer_timeout_ms: { L3_vector: 900, L2_graph: 400, L1_metrics: 300 }
+    pack:
+      token_budget: 12000
+      headroom_tokens: 3000
+      packing: greedy_trust_per_token
+    elements:
+      # financial element fails closed BOTH ways (F6): stale-past-floor -> withhold; source unavailable -> withhold
+      - { id: semantic_metrics, source_layer: L1_metrics, disposition: pinned,   sub_budget_tokens: 600, priority_weight: 1.8, precedence_ref: arr_billing_source_wins, freshness_floor: "PT12H", freshness_fail_closed: true, on_source_unavailable: withhold, fields: [renewal_date, arr_at_risk, nrr, usage_trend] }
+      - { id: graph_facts,      source_layer: L2_graph,   disposition: required, sub_budget_tokens: 900, priority_weight: 1.4, fields: [billing_owner, champion_validity, seats] }
+      - { id: episodic_summary, source_layer: L5_episodic,disposition: required, sub_budget_tokens: 700, priority_weight: 1.2, fields: [renewal_play_efficacy_by_segment] }
+      - { id: vector_chunks,    source_layer: L3_vector,  disposition: droppable,sub_budget_tokens: 6400, priority_weight: 1.0, freshness_floor: "P14D" }
+      - { id: doc_refs,         source_layer: L4_documents,disposition: reference_only, sub_budget_tokens: 0, priority_weight: 0.5, fields: [agreement_original] }
+      - { id: provenance_index, source_layer: crosscut,   disposition: pinned,   sub_budget_tokens: 400, priority_weight: 2.0 }
+    required_floor:
+      refuse_if_missing: [semantic_metrics, graph_facts]   # no renewal date / ARR -> refuse
+    learning:
+      segment_key: [plan_tier, region]
+      promotion: human_gated
+
+  # ---------------------------------------------------------------------------
+  - recipe_id: expansion_readiness_brief
+    version: "1.0.0"
+    lifecycle_event: expand
+    motion: agnostic
+    deliverable: "Expansion readiness brief (motion-agnostic base)"
+    jtbd_ref: jtbd_expand_to_more
+    signal_types: [product_usage, account_graph_change, advocacy]
+    grain: domain
+    fan_out:
+      per_layer_candidates: { L3_vector: 40, L2_graph: 35, L5_episodic: 12 }
+    pack:
+      token_budget: 10000
+      headroom_tokens: 2800
+    elements:
+      - { id: semantic_metrics, source_layer: L1_metrics, disposition: pinned,   sub_budget_tokens: 600, priority_weight: 1.7, freshness_floor: "PT12H", fields: [pqa_score, seat_saturation, usage_trend] }
+      - { id: graph_facts,      source_layer: L2_graph,   disposition: required, sub_budget_tokens: 1000, priority_weight: 1.5, fields: [champion, buying_committee, domain_user_count] }
+      - { id: episodic_summary, source_layer: L5_episodic,disposition: required, sub_budget_tokens: 700, priority_weight: 1.2, fields: [expansion_plays_by_segment] }
+      - { id: vector_chunks,    source_layer: L3_vector,  disposition: droppable,sub_budget_tokens: 4500, priority_weight: 1.0, freshness_floor: "P14D" }
+      - { id: provenance_index, source_layer: crosscut,   disposition: pinned,   sub_budget_tokens: 400, priority_weight: 2.0 }
+    required_floor:
+      refuse_if_missing: [semantic_metrics, graph_facts]
+    learning:
+      segment_key: [plan_tier, product_line]
+      promotion: human_gated
+
+  # ---- conversion: motion split (#11) · OVERRIDE form (ADR-0006 extends merge) -
+  # Children declare only what differs from trial_conversion_brief; everything
+  # else (elements, pack, learning, jtbd_ref) is inherited. signal_types union.
+  - recipe_id: self_serve_conversion_brief
+    version: "1.0.0"
+    extends: trial_conversion_brief
+    lifecycle_event: convert
+    motion: self_serve
+    deliverable: "Trial conversion brief (self-serve)"
+    grain: workspace
+    signal_types: [engagement]                # unioned with base [product_usage, lifecycle_state]
+    omit_elements: [session_user]             # no human/session context in pure self-serve
+    element_overrides:
+      - { id: semantic_metrics, priority_weight: 1.7 }
+      - { id: graph_facts, sub_budget_tokens: 350, priority_weight: 1.2, fields: [workspace_size, domain_co_users] }
+      - { id: episodic_summary, fields: [self_serve_conversion_plays] }
+      - { id: vector_chunks, sub_budget_tokens: 3600 }
+    required_floor:
+      refuse_if_missing: [semantic_metrics]   # self-serve has no rep; graph optional
+    # pack (8000/2500), learning, jtbd_ref inherited from trial_conversion_brief
+
+  - recipe_id: sales_assisted_conversion_brief
+    version: "1.0.0"
+    extends: trial_conversion_brief
+    lifecycle_event: convert
+    motion: sales_assisted
+    deliverable: "Trial conversion brief (sales-assisted)"
+    grain: account
+    signal_types: [engagement, risk, account_graph_change]   # unioned with base
+    pack:
+      token_budget: 10000
+      headroom_tokens: 2800
+    element_overrides:
+      - { id: graph_facts, sub_budget_tokens: 800, priority_weight: 1.4, fields: [buying_committee, champion, billing_owner, assigned_rep] }
+      - { id: episodic_summary, sub_budget_tokens: 700, fields: [sales_assisted_conversion_plays] }
+      - { id: vector_chunks, sub_budget_tokens: 4400, freshness_floor: "P14D" }
+      - { id: provenance_index, sub_budget_tokens: 400 }
+    learning:
+      segment_key: [plan_tier, region]
+      promotion: human_gated
+    # semantic_metrics, session_user, required_floor [semantic_metrics, graph_facts], jtbd_ref inherited
+
+  # ---- expansion: motion split · OVERRIDE form (ADR-0006 extends merge) --------
+  - recipe_id: self_serve_expansion_brief
+    version: "1.0.0"
+    extends: expansion_readiness_brief
+    lifecycle_event: expand
+    motion: self_serve
+    deliverable: "Expansion readiness brief (self-serve)"
+    grain: workspace
+    signal_types: [lifecycle_state]            # unioned with base
+    pack:
+      token_budget: 8000
+      headroom_tokens: 2500
+    element_overrides:
+      - { id: graph_facts, sub_budget_tokens: 500, priority_weight: 1.2, fields: [domain_user_count, plan_tier] }
+      - { id: episodic_summary, sub_budget_tokens: 600, fields: [self_serve_expansion_plays] }
+      - { id: vector_chunks, sub_budget_tokens: 3500 }
+      - { id: provenance_index, sub_budget_tokens: 300 }
+    required_floor:
+      refuse_if_missing: [semantic_metrics]   # self-serve: no buying committee required
+    # semantic_metrics, learning, jtbd_ref inherited from expansion_readiness_brief
+
+  - recipe_id: sales_assisted_expansion_brief
+    version: "1.0.0"
+    extends: expansion_readiness_brief
+    lifecycle_event: expand
+    motion: sales_assisted
+    deliverable: "Expansion readiness brief (sales-assisted)"
+    grain: account
+    signal_types: [lifecycle_state]            # unioned with base
+    pack:
+      token_budget: 11000
+      headroom_tokens: 3000
+    element_overrides:
+      - { id: semantic_metrics, fields: [pqa_score, seat_saturation, usage_trend, arr] }
+      - { id: graph_facts, fields: [champion, buying_committee, domain_user_count, assigned_rep] }
+      - { id: episodic_summary, fields: [sales_assisted_expansion_plays] }
+      - { id: session_user, source_layer: L6_session, disposition: context_gated, sub_budget_tokens: 200, priority_weight: 0.8 }
+    learning:
+      segment_key: [plan_tier, region]
+      promotion: human_gated
+    # vector_chunks, provenance_index, required_floor [semantic_metrics, graph_facts], jtbd_ref inherited
+
+  # ---- activation (#10) -------------------------------------------------------
+  - recipe_id: activation_state_brief
+    version: "1.0.0"
+    lifecycle_event: activate
+    motion: agnostic
+    deliverable: "Activation state brief"
+    grain: workspace
+    jtbd_ref: jtbd_reach_first_value
+    signal_types: [product_usage, lifecycle_state, engagement]
+    pack:
+      token_budget: 7000
+      headroom_tokens: 2200
+    elements:
+      - { id: semantic_metrics, source_layer: L1_metrics, disposition: pinned,   sub_budget_tokens: 500, priority_weight: 1.6, fields: [activation_rate, time_to_first_value, activation_event] }
+      - { id: graph_facts,      source_layer: L2_graph,   disposition: required, sub_budget_tokens: 400, priority_weight: 1.2, fields: [workspace_size, setup_owner] }
+      - { id: episodic_summary, source_layer: L5_episodic,disposition: required, sub_budget_tokens: 600, priority_weight: 1.2, fields: [activation_plays_by_segment] }
+      - { id: vector_chunks,    source_layer: L3_vector,  disposition: droppable,sub_budget_tokens: 3000, priority_weight: 1.0, freshness_floor: "P7D" }
+      - { id: session_user,     source_layer: L6_session, disposition: context_gated, sub_budget_tokens: 200, priority_weight: 0.8 }
+      - { id: provenance_index, source_layer: crosscut,   disposition: pinned,   sub_budget_tokens: 300, priority_weight: 2.0 }
+    required_floor:
+      refuse_if_missing: [semantic_metrics]
+    learning:
+      segment_key: [plan_tier, acquisition_source]
+      promotion: human_gated
+
+  # ---- referral / advocacy (#8) ----------------------------------------------
+  - recipe_id: referral_advocacy_brief
+    version: "1.0.0"
+    lifecycle_event: referral
+    motion: self_serve
+    deliverable: "Referral / advocacy brief"
+    grain: individual
+    jtbd_ref: jtbd_share_success
+    signal_types: [advocacy, product_usage, engagement]
+    pack:
+      token_budget: 7000
+      headroom_tokens: 2200
+    elements:
+      - { id: semantic_metrics, source_layer: L1_metrics, disposition: pinned,   sub_budget_tokens: 500, priority_weight: 1.5, fields: [promoter_state, invites_sent, viral_coefficient] }
+      - { id: graph_facts,      source_layer: L2_graph,   disposition: required, sub_budget_tokens: 500, priority_weight: 1.3, fields: [referral_network, domain_co_users] }
+      - { id: episodic_summary, source_layer: L5_episodic,disposition: required, sub_budget_tokens: 600, priority_weight: 1.2, fields: [referral_plays_by_segment] }
+      - { id: vector_chunks,    source_layer: L3_vector,  disposition: droppable,sub_budget_tokens: 3000, priority_weight: 1.0, freshness_floor: "P14D" }
+      - { id: provenance_index, source_layer: crosscut,   disposition: pinned,   sub_budget_tokens: 300, priority_weight: 2.0 }
+    required_floor:
+      refuse_if_missing: [semantic_metrics]
+    learning:
+      segment_key: [plan_tier]
+      promotion: human_gated
+
+  # ---- executive rollup with unit economics (#9) ------------------------------
+  - recipe_id: executive_rollup
+    version: "1.0.0"
+    lifecycle_event: executive
+    motion: agnostic
+    deliverable: "Executive growth & efficiency rollup"
+    grain: mixed
+    signal_types: [lifecycle_state]
+    pack:
+      token_budget: 14000
+      headroom_tokens: 3500
+    elements:
+      - { id: semantic_metrics, source_layer: L1_metrics, disposition: pinned,   sub_budget_tokens: 1200, priority_weight: 1.8, fields: [arr, nrr, gross_revenue_churn_rate, cac, ltv_cac_ratio, magic_number, quick_ratio, cac_payback_months] }
+      - { id: graph_facts,      source_layer: L2_graph,   disposition: droppable,sub_budget_tokens: 800, priority_weight: 1.0, fields: [segment_rollup] }
+      - { id: episodic_summary, source_layer: L5_episodic,disposition: droppable,sub_budget_tokens: 600, priority_weight: 0.9 }
+      - { id: vector_chunks,    source_layer: L3_vector,  disposition: droppable,sub_budget_tokens: 5000, priority_weight: 0.9, freshness_floor: "P30D" }
+      - { id: provenance_index, source_layer: crosscut,   disposition: pinned,   sub_budget_tokens: 500, priority_weight: 2.0 }
+    required_floor:
+      refuse_if_missing: [semantic_metrics]
+    learning:
+      segment_key: []
+      promotion: human_gated
+
+  # ---------------------------------------------------------------------------
+  - recipe_id: generic_fallback
+    version: "1.0.0"
+    lifecycle_event: generic
+    deliverable: "Generic governed context package"
+    grain: mixed
+    pack:
+      token_budget: 8000
+      headroom_tokens: 2500
+    elements:
+      - { id: semantic_metrics, source_layer: L1_metrics, disposition: pinned,    sub_budget_tokens: 600, priority_weight: 1.4 }
+      - { id: graph_facts,      source_layer: L2_graph,   disposition: droppable, sub_budget_tokens: 800, priority_weight: 1.0 }
+      - { id: vector_chunks,    source_layer: L3_vector,  disposition: droppable, sub_budget_tokens: 4000, priority_weight: 1.0, freshness_floor: "P14D" }
+      - { id: provenance_index, source_layer: crosscut,   disposition: pinned,    sub_budget_tokens: 400, priority_weight: 2.0 }
+    required_floor:
+      refuse_if_missing: [provenance_index]
+      # F12: a fallback with only provenance is useless; require at least one substantive element,
+      # else refuse with a low-confidence "could not assemble a specific brief" envelope.
+      refuse_unless_any: [semantic_metrics, graph_facts, vector_chunks]
+    learning:
+      segment_key: []
+      promotion: human_gated
+
+# =============================================================================
+# Notes for reviewers
+# - priority_weight is the business knob; it multiplies into trust = weight x
+#   precedence x freshness x confidence x learned_delta. Defaults here encode
+#   Ruvu's POV on the SMB motion and are the starting point, not the answer.
+# - financial recipes (renewal) pin metrics fail-closed and refuse on missing
+#   ARR/renewal date by design: a brief with a hole in the number is worse than
+#   no brief.
+# - learned_delta (per segment_key) is applied by the Weight & Precedence
+#   Resolver only after human promotion; see ADR-0003.
+# =============================================================================

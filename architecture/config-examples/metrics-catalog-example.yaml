@@ -1,0 +1,486 @@
+# =============================================================================
+# Metrics Catalog (example)  — conforms to contracts/metric-descriptor.schema.json
+# Shows the ">1 metric per domain" case the Assembler must disambiguate:
+#   churn   -> {logo_churn_rate, gross_revenue_churn_rate, net_revenue_retention}
+#   revenue -> {arr, mrr, new_bookings, recognized_revenue}
+# Versionable as code: new variant = new entry; definition change = version bump +
+# the old version stays resolvable for as-of/bi-temporal questions.
+# =============================================================================
+catalog_id: smb_metrics_default
+version: "1.0.0"
+
+families:
+  - family_id: churn
+    domain: churn
+    members: [logo_churn_rate, gross_revenue_churn_rate, net_revenue_retention]
+    default_member: gross_revenue_churn_rate     # finance-default for a bare "churn"
+    disambiguation: return_default_with_variant_index
+  - family_id: revenue
+    domain: revenue
+    members: [arr, mrr, new_bookings, recognized_revenue]
+    default_member: arr
+    disambiguation: return_default_with_variant_index
+  - family_id: efficiency
+    domain: unit_economics
+    members: [cac, ltv, ltv_cac_ratio, cac_payback_months, magic_number, quick_ratio]
+    default_member: ltv_cac_ratio
+    disambiguation: return_all          # exec asks "efficiency" and wants the set, not one number
+  - family_id: activation
+    domain: activation
+    members: [activation_rate, time_to_first_value, activation_event]
+    default_member: activation_rate
+    disambiguation: return_default_with_variant_index
+  - family_id: attribution
+    domain: attribution
+    members: [first_touch_attribution, last_touch_attribution, multi_touch_attribution, multi_touch_attribution_linear]
+    default_member: multi_touch_attribution
+    disambiguation: return_default_with_variant_index
+
+metrics:
+  # ---- churn family -----------------------------------------------------------
+  - metric_id: logo_churn_rate
+    display_name: "Logo (customer) churn rate"
+    definition: "Share of customers (logos) active at period start that cancelled by period end, count-based, ignores contract value."
+    formula_ref: "cube.churn.logo_churn_rate"
+    unit: percent
+    grain: [account, time]
+    family_id: churn
+    aliases: [customer churn, logo churn]
+    owner: RevOps
+    disambiguation_hint: "Use for count of customers lost; not dollar-weighted. For dollar impact use gross_revenue_churn_rate."
+    related_metrics: [gross_revenue_churn_rate, net_revenue_retention]
+    caveats: ["A few large accounts can churn with low logo churn but high revenue churn."]
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+
+  - metric_id: gross_revenue_churn_rate
+    display_name: "Gross revenue churn rate"
+    definition: "Recurring revenue lost to cancellations and downgrades over the period, divided by starting recurring revenue. Excludes expansion."
+    formula_ref: "cube.churn.gross_revenue_churn_rate"
+    unit: percent
+    grain: [account, time]
+    family_id: churn
+    aliases: [gross dollar churn, GRR loss]
+    owner: Finance
+    source_precedence_ref: arr_billing_source_wins
+    disambiguation_hint: "Default churn metric. Dollar-weighted, expansion excluded. For net-of-expansion use net_revenue_retention."
+    related_metrics: [logo_churn_rate, net_revenue_retention]
+    version: "1.1.0"
+    status: active
+    effective_from: "2026-04-01"
+
+  - metric_id: gross_revenue_churn_rate_v1
+    display_name: "Gross revenue churn rate (legacy definition)"
+    definition: "Cancelled MRR / starting MRR; did not net out partial downgrades. Retained for as-of questions before 2026-04-01."
+    formula_ref: "cube.churn.gross_revenue_churn_rate_v1"
+    unit: percent
+    grain: [account, time]
+    family_id: churn
+    owner: Finance
+    version: "1.0.0"
+    status: superseded
+    superseded_by: gross_revenue_churn_rate
+    effective_from: "2026-01-01"
+    effective_to: "2026-03-31"
+
+  - metric_id: net_revenue_retention
+    display_name: "Net revenue retention (NRR)"
+    definition: "Recurring revenue from the starting cohort at period end including expansion, contraction, and churn, divided by starting recurring revenue."
+    formula_ref: "cube.retention.nrr"
+    unit: percent
+    grain: [account, time]
+    family_id: churn
+    aliases: [NRR, net dollar retention, NDR]
+    owner: Finance
+    disambiguation_hint: "Net of expansion; can exceed 100%. Not a pure churn metric, but lives in the churn family because teams ask 'how is churn' and mean NRR."
+    related_metrics: [gross_revenue_churn_rate]
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+
+  # ---- revenue family ---------------------------------------------------------
+  - metric_id: arr
+    display_name: "Annual recurring revenue (ARR)"
+    definition: "Annualized value of active recurring subscriptions as of the as-of date. Excludes one-time and usage overages."
+    formula_ref: "cube.revenue.arr"
+    unit: currency
+    grain: [account, domain, time]
+    family_id: revenue
+    aliases: [annual recurring revenue]
+    owner: Finance
+    source_precedence_ref: arr_billing_source_wins
+    disambiguation_hint: "Default revenue metric. Annualized recurring. For monthly use mrr; for signed-not-yet-recognized use new_bookings."
+    related_metrics: [mrr, new_bookings, recognized_revenue]
+    caveats: ["ARR != recognized revenue; do not use ARR for GAAP reporting."]
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+
+  - metric_id: mrr
+    display_name: "Monthly recurring revenue (MRR)"
+    definition: "Monthly value of active recurring subscriptions as of the as-of date."
+    formula_ref: "cube.revenue.mrr"
+    unit: currency
+    grain: [account, domain, time]
+    family_id: revenue
+    aliases: [monthly recurring revenue]
+    owner: Finance
+    disambiguation_hint: "Monthly grain of ARR; ARR ~= MRR x 12 only if no mid-period changes."
+    related_metrics: [arr]
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+
+  - metric_id: new_bookings
+    display_name: "New bookings"
+    definition: "Total contract value of new subscriptions signed in the period, recognized at signature, not over the term."
+    formula_ref: "cube.revenue.new_bookings"
+    unit: currency
+    grain: [account, time]
+    family_id: revenue
+    aliases: [bookings]
+    owner: RevOps
+    disambiguation_hint: "Signed value, leading indicator; precedes recognized_revenue and ARR realization."
+    related_metrics: [arr, recognized_revenue]
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+
+  - metric_id: recognized_revenue
+    display_name: "Recognized revenue (GAAP)"
+    definition: "Revenue recognized in the period per ASC 606, spread over the service term."
+    formula_ref: "cube.revenue.recognized_revenue"
+    unit: currency
+    grain: [account, time]
+    family_id: revenue
+    aliases: [GAAP revenue, recognized]
+    owner: Finance
+    disambiguation_hint: "Use for financial statements; lags bookings and differs from ARR."
+    related_metrics: [arr, new_bookings]
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+
+  # ---- efficiency / unit-economics family (#9) --------------------------------
+  - metric_id: cac
+    display_name: "Customer acquisition cost (CAC)"
+    definition: "Fully-loaded sales & marketing spend in a period divided by new customers acquired in that period."
+    formula_ref: "cube.efficiency.cac"
+    unit: currency
+    grain: [time]
+    family_id: efficiency
+    owner: Finance
+    disambiguation_hint: "Blended by default; segment/channel CAC are separate cuts."
+    related_metrics: [ltv, ltv_cac_ratio, cac_payback_months]
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+
+  - metric_id: ltv
+    display_name: "Customer lifetime value (LTV)"
+    definition: "Expected gross-margin revenue from a customer over their lifetime; ARPA x gross margin / revenue churn."
+    formula_ref: "cube.efficiency.ltv"
+    unit: currency
+    grain: [time]
+    family_id: efficiency
+    owner: Finance
+    caveats: ["Sensitive to the churn input; unstable for young cohorts."]
+    related_metrics: [cac, ltv_cac_ratio]
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+
+  - metric_id: ltv_cac_ratio
+    display_name: "LTV : CAC ratio"
+    definition: "Customer lifetime value divided by customer acquisition cost."
+    formula_ref: "cube.efficiency.ltv_cac_ratio"
+    unit: ratio
+    grain: [time]
+    family_id: efficiency
+    owner: Finance
+    threshold_ref: ltv_cac_target
+    disambiguation_hint: "Default efficiency headline; ~3x is the common aim (a tenant threshold, not a law)."
+    related_metrics: [cac, ltv]
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+
+  - metric_id: cac_payback_months
+    display_name: "CAC payback (months)"
+    definition: "Months of gross profit required to recover CAC."
+    formula_ref: "cube.efficiency.cac_payback_months"
+    unit: months
+    grain: [time]
+    family_id: efficiency
+    owner: Finance
+    related_metrics: [cac]
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+
+  - metric_id: magic_number
+    display_name: "SaaS magic number"
+    definition: "Net new ARR in a period divided by prior-period sales & marketing spend; capital efficiency of growth."
+    formula_ref: "cube.efficiency.magic_number"
+    unit: ratio
+    grain: [time]
+    family_id: efficiency
+    owner: Finance
+    threshold_ref: magic_number_target
+    disambiguation_hint: "~1.0 is efficient (tenant threshold)."
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+
+  - metric_id: quick_ratio
+    display_name: "SaaS quick ratio"
+    definition: "(New MRR + Expansion MRR) / (Churned MRR + Contraction MRR); growth durability."
+    formula_ref: "cube.efficiency.quick_ratio"
+    unit: ratio
+    grain: [time]
+    family_id: efficiency
+    owner: RevOps
+    threshold_ref: quick_ratio_target
+    disambiguation_hint: "~4 is healthy (tenant threshold); coined by Social Capital."
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+
+  # ---- conversion (standalone; referenced by benchmark-thresholds) ------------
+  - metric_id: free_to_paid_conversion
+    display_name: "Free-to-paid conversion rate"
+    definition: "Share of free/trial signups (in a cohort) that convert to a paid subscription within the conversion window."
+    formula_ref: "cube.conversion.free_to_paid"
+    unit: percent
+    grain: [workspace, time]
+    owner: GTM Context Engineer
+    threshold_ref: free_to_paid_target
+    disambiguation_hint: "Definition-sensitive: freemium vs free-trial and the conversion window change it. State both."
+    caveats: ["Cross-company comparison is unreliable; benchmark against own trailing cohorts."]
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+
+  # ---- activation family (#10) -----------------------------------------------
+  - metric_id: activation_rate
+    display_name: "Activation rate"
+    definition: "Share of new signups that reach the governed activation event within the activation window."
+    formula_ref: "cube.activation.activation_rate"
+    unit: percent
+    grain: [workspace, time]
+    family_id: activation
+    owner: Product
+    threshold_ref: activation_rate_target
+    disambiguation_hint: "Depends entirely on the activation_event definition; cross-company comparison is meaningless."
+    related_metrics: [time_to_first_value, activation_event]
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+
+  - metric_id: time_to_first_value
+    display_name: "Time to first value (TTFV)"
+    definition: "Elapsed time from signup to the first time the user reaches the activation event."
+    formula_ref: "cube.activation.time_to_first_value"
+    unit: days
+    grain: [workspace, time]
+    family_id: activation
+    aliases: [TTV, time to value]
+    owner: Product
+    threshold_ref: ttfv_target
+    related_metrics: [activation_rate]
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+
+  - metric_id: activation_event
+    display_name: "Activation event (governed definition)"
+    definition: "The per-tenant, governed milestone that counts as 'activated' (the measurable proxy for the aha moment). This is a DEFINITION, not a running number; activation_rate and TTFV are computed against it."
+    formula_ref: "cube.activation.activation_event_def"
+    unit: event
+    grain: [workspace]
+    family_id: activation
+    owner: Product
+    disambiguation_hint: "Set per tenant/product. Changing it changes activation_rate and TTFV; bump version and keep the old definition for as-of questions."
+    caveats: ["No universal definition exists; do not import another company's activation event."]
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+
+  # ---- attribution family (#15) ----------------------------------------------
+  - metric_id: multi_touch_attribution
+    display_name: "Multi-touch attributed revenue/pipeline (position-based 40/20/40)"
+    definition: "Revenue/pipeline credited across all touchpoints under the GOVERNED model: position-based (W-shaped) with 40% first touch, 40% lead-conversion touch, 20% distributed across the middle. The model is fixed in this descriptor; switching models is a different descriptor (see attribution_model field), not a silent reinterpretation."
+    formula_ref: "cube.attribution.multi_touch_position_40_20_40"
+    attribution_model: position_based_w
+    unit: currency
+    grain: [time]
+    family_id: attribution
+    owner: Marketing Ops
+    disambiguation_hint: "Default MTA view, position-based. Linear / time-decay are separate descriptors; the answer must state the model."
+    caveats: ["Attribution is a model, not a measurement; first/last-touch and other MTA models will disagree, sometimes a lot.", "Changing the model is a versioned change, not an edit to this metric."]
+    related_metrics: [first_touch_attribution, last_touch_attribution, multi_touch_attribution_linear]
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+
+  - metric_id: multi_touch_attribution_linear
+    display_name: "Multi-touch attributed revenue/pipeline (linear)"
+    definition: "Revenue/pipeline credited equally across all touchpoints in the journey. Alternate MTA model to the position-based default."
+    formula_ref: "cube.attribution.multi_touch_linear"
+    attribution_model: linear
+    unit: currency
+    grain: [time]
+    family_id: attribution
+    owner: Marketing Ops
+    disambiguation_hint: "Equal-credit MTA; compare against position-based to see model sensitivity."
+    related_metrics: [multi_touch_attribution]
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+
+  - metric_id: first_touch_attribution
+    display_name: "First-touch attributed revenue/pipeline"
+    definition: "Full credit assigned to the first recorded touchpoint in the journey."
+    formula_ref: "cube.attribution.first_touch"
+    unit: currency
+    grain: [time]
+    family_id: attribution
+    owner: Marketing Ops
+    disambiguation_hint: "Top-of-funnel/demand view; overstates first channel."
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+
+  - metric_id: last_touch_attribution
+    display_name: "Last-touch attributed revenue/pipeline"
+    definition: "Full credit assigned to the last recorded touchpoint before conversion."
+    formula_ref: "cube.attribution.last_touch"
+    unit: currency
+    grain: [time]
+    family_id: attribution
+    owner: Marketing Ops
+    disambiguation_hint: "Closing/conversion view; overstates last channel."
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+
+  # ---- product / PLG metrics (referenced by recipe semantic_metrics.fields) ----
+  # These resolve recipe fields (F1). Product-signal metrics, owned by Product/GTM Context Engineer.
+  - metric_id: pql_score
+    display_name: "Product-qualified lead score"
+    definition: "Composite usage-based score estimating an individual/workspace's likelihood to convert."
+    formula_ref: "cube.product.pql_score"
+    unit: score
+    grain: [individual, workspace]
+    owner: GTM Context Engineer
+    caveats: ["Model-derived; recalibrate per product."]
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+  - metric_id: pqa_score
+    display_name: "Product-qualified account score"
+    definition: "Account/domain-level product-qualification score aggregating user-level signals."
+    formula_ref: "cube.product.pqa_score"
+    unit: score
+    grain: [domain, account]
+    owner: GTM Context Engineer
+    related_metrics: [pql_score]
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+  - metric_id: usage_depth
+    display_name: "Usage depth"
+    definition: "Breadth/intensity of core-feature usage in the period, normalized 0-1."
+    formula_ref: "cube.product.usage_depth"
+    unit: score
+    grain: [workspace, individual]
+    owner: Product
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+  - metric_id: usage_trend
+    display_name: "Usage trend"
+    definition: "Period-over-period change in usage; >1 growing, <1 declining."
+    formula_ref: "cube.product.usage_trend"
+    unit: ratio
+    grain: [workspace, account]
+    owner: Product
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+  - metric_id: seat_saturation
+    display_name: "Seat saturation"
+    definition: "Active seats divided by licensed seats."
+    formula_ref: "cube.product.seat_saturation"
+    unit: percent
+    grain: [account, domain]
+    owner: RevOps
+    disambiguation_hint: "High saturation is an expansion trigger."
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+  - metric_id: trial_days_left
+    display_name: "Trial days remaining"
+    definition: "Days until the current trial expires."
+    formula_ref: "cube.lifecycle.trial_days_left"
+    unit: days
+    grain: [workspace]
+    owner: Product
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+  - metric_id: renewal_date
+    display_name: "Renewal date"
+    definition: "Contract/subscription renewal date as of now."
+    formula_ref: "cube.lifecycle.renewal_date"
+    unit: timestamp
+    grain: [account]
+    owner: Finance
+    source_precedence_ref: arr_billing_source_wins
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+  - metric_id: arr_at_risk
+    display_name: "ARR at risk"
+    definition: "Annual recurring revenue exposed at the upcoming renewal, weighted by risk."
+    formula_ref: "cube.lifecycle.arr_at_risk"
+    unit: currency
+    grain: [account]
+    owner: Finance
+    source_precedence_ref: arr_billing_source_wins
+    related_metrics: [arr, renewal_date]
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+  - metric_id: promoter_state
+    display_name: "Promoter state"
+    definition: "NPS-derived promoter/passive/detractor state for the individual, as a score."
+    formula_ref: "cube.advocacy.promoter_state"
+    unit: score
+    grain: [individual]
+    owner: GTM Context Engineer
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+  - metric_id: invites_sent
+    display_name: "Invites sent"
+    definition: "Count of referral/teammate invites sent by the individual in the period."
+    formula_ref: "cube.advocacy.invites_sent"
+    unit: count
+    grain: [individual]
+    owner: Product
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"
+  - metric_id: viral_coefficient
+    display_name: "Viral coefficient (k)"
+    definition: "Average number of new activated users generated by each existing user via referral."
+    formula_ref: "cube.advocacy.viral_coefficient"
+    unit: ratio
+    grain: [time]
+    owner: GTM Context Engineer
+    caveats: ["k>1 implies self-sustaining viral growth; rare in B2B SMB."]
+    version: "1.0.0"
+    status: active
+    effective_from: "2026-01-01"

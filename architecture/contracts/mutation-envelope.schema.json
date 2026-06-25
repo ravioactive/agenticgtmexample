@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ruvu.ai/contracts/mutation-envelope.schema.json",
+  "title": "MutationEnvelope",
+  "description": "The write-back request (in scope for v1, ADR-0001): an agent-authored fact or update flowing through the spine's write path. Carries target, payload, caller identity, lineage, and the intended source-of-record. CRITICAL: agent-authored facts are lineage-tagged and distinguishable from source-of-record truth (the deck warns about agents writing 'back as truth'); they link to the assembly that produced the action so the learning loop can close.",
+  "type": "object",
+  "required": ["mutation_id", "lineage_id", "caller", "target", "payload", "origin"],
+  "additionalProperties": false,
+  "properties": {
+    "mutation_id": { "type": "string" },
+    "lineage_id": { "type": "string", "description": "Threads to the RequestContext and AuditRecord" },
+    "caller": {
+      "type": "object",
+      "required": ["principal_id", "principal_type"],
+      "additionalProperties": false,
+      "properties": {
+        "principal_id": { "type": "string" },
+        "principal_type": { "type": "string", "enum": ["human", "agent", "service"] },
+        "agent_id": { "type": "string" }
+      }
+    },
+    "target": {
+      "type": "object",
+      "required": ["canonical_id", "field"],
+      "additionalProperties": false,
+      "properties": {
+        "canonical_id": { "type": "string" },
+        "entity_type": { "type": "string", "enum": ["individual", "account", "workspace", "domain"] },
+        "field": { "type": "string", "description": "The field/attribute being written" },
+        "source_of_record": { "type": "string", "description": "Intended system of record, e.g. salesforce; or 'spine' for agent-asserted-only" }
+      }
+    },
+    "payload": { "description": "The value/update being written (any type)" },
+    "origin": {
+      "type": "string",
+      "enum": ["agent_asserted", "human_entered", "system_derived"],
+      "description": "agent_asserted facts are flagged and NOT treated as source-of-record truth unless promoted"
+    },
+    "assembly_ref": { "type": "string", "description": "The ContextPackage assembly that produced the action being recorded (closes the learning loop, ADR-0003)" },
+    "propagation": {
+      "type": "string",
+      "enum": ["write_through", "stage_for_approval", "spine_only"],
+      "description": "How the write reaches the source-of-record (Stage 1/2 write path; per-tenant policy, see C1.4)"
+    },
+    "conflict_policy": { "type": "string", "enum": ["last_write_wins", "reject_on_conflict", "merge"], "default": "reject_on_conflict" }
+  }
+}

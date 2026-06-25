@@ -1,0 +1,64 @@
+# =============================================================================
+# SMB GTM Signal Taxonomy (source of truth, machine-readable)
+# Narrative + rationale: ../architecture/concepts/signal-taxonomy.md
+# Principle (per Arun): keep it CLEAR and SIMPLE. Where the boundary between two
+# signal kinds is not yet clear, COLLAPSE them into one type and record the
+# collapse in `collapsed_from` + `note`, so we can split later without rework.
+# Recipes reference these ids via recipe.signal_types.
+# =============================================================================
+taxonomy_id: smb_signal_taxonomy
+version: "0.1.0"
+
+signal_types:
+  - id: product_usage
+    definition: "First-party in-product behavior: activation events, feature use, usage depth, spikes and drops."
+    primary_layer: [L3_vector, L1_metrics]
+    volatility: volatile          # streamed on the volatile edge
+    default_freshness_floor: "PT6H"
+    used_by_events: [activate, convert, adopt, expand]
+
+  - id: lifecycle_state
+    definition: "Where the subscriber/account is in the subscription: trial start/end, plan/tier, renewal window, payment state."
+    primary_layer: [L2_graph, L1_metrics]
+    volatility: volatile
+    default_freshness_floor: "PT12H"
+    used_by_events: [convert, onboard, renew, winback]
+
+  - id: engagement
+    definition: "Touch-level engagement across channels: email, in-app messages, docs/help, webinar/event."
+    collapsed_from: [email_engagement, inapp_engagement, content_engagement]
+    note: "Collapsed channel-specific engagement into one type; split per channel later if a recipe needs channel-level weighting."
+    primary_layer: [L3_vector]
+    volatility: batch
+    default_freshness_floor: "P7D"
+    used_by_events: [acquire, activate, adopt]
+
+  - id: account_graph_change
+    definition: "Structural changes in the account graph: new user on a domain, seat add/remove, champion/owner role change."
+    primary_layer: [L2_graph]
+    volatility: volatile
+    default_freshness_floor: "PT12H"
+    used_by_events: [expand, renew, convert]
+
+  - id: intent
+    definition: "Buying-interest signals, first- and third-party."
+    collapsed_from: [first_party_intent, third_party_intent]
+    note: "Collapsed first-party (site/pricing visits) and third-party (e.g. 6sense/Bombora) intent into one type for now; provenance still distinguishes the source per signal. Split when precedence between them is decided."
+    primary_layer: [L3_vector, L1_metrics]
+    volatility: batch
+    default_freshness_floor: "P3D"
+    used_by_events: [acquire, expand]
+
+  - id: risk
+    definition: "Negative/churn-risk signals: support escalations, sentiment drop, payment failure, usage decline."
+    primary_layer: [L3_vector, L1_metrics]
+    volatility: volatile
+    default_freshness_floor: "PT12H"
+    used_by_events: [renew, winback, adopt]
+
+  - id: advocacy
+    definition: "Positive expansion/referral signals: NPS promoter, invites sent, referrals, reviews."
+    primary_layer: [L1_metrics, L2_graph]
+    volatility: batch
+    default_freshness_floor: "P7D"
+    used_by_events: [referral, expand]

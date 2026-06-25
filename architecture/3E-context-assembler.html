@@ -1,0 +1,1531 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Context Assembler — Ruvu Context Layer</title>
+<style>
+:root{
+  --bg:#f4f1ea; --panel:#ffffff; --panel-2:#faf8f3; --ink:#1b2430; --muted:#5c6675;
+  --line:#ddd6c8; --navy:#1a2433; --navy-ink:#eef1f6; --accent:#d9622c; --accent-2:#e8884f;
+  --ok:#2e7d57; --okbg:#e7f2ec; --warn:#9a6a16; --warnbg:#f6eed9; --bad:#b3452f; --badbg:#f6e4df;
+  --agent:#6a4ca8; --agentbg:#efe9f7; --det:#2f6f8f; --detbg:#e4eff4; --hybrid:#9a6a16; --hybridbg:#f6eed9;
+  --radius:12px; --shadow:0 1px 2px rgba(20,28,40,.06),0 8px 24px rgba(20,28,40,.06);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root[data-theme="auto"]{
+  --bg:#10151d; --panel:#19202b; --panel-2:#151b24; --ink:#e7e9ee; --muted:#9aa4b2;
+  --line:#2a3442; --navy:#0c1118; --navy-ink:#e7e9ee; --accent:#e8884f; --accent-2:#d9622c;
+  --ok:#5fb98c; --okbg:#16271f; --warn:#d6a851; --warnbg:#2a2316; --bad:#e08469; --badbg:#2c1a16;
+  --agent:#b69ae6; --agentbg:#221a33; --det:#7bb6d0; --detbg:#15242c; --hybrid:#d6a851; --hybridbg:#2a2316;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+}}
+:root[data-theme="dark"]{
+  --bg:#10151d; --panel:#19202b; --panel-2:#151b24; --ink:#e7e9ee; --muted:#9aa4b2;
+  --line:#2a3442; --navy:#0c1118; --navy-ink:#e7e9ee; --accent:#e8884f; --accent-2:#d9622c;
+  --ok:#5fb98c; --okbg:#16271f; --warn:#d6a851; --warnbg:#2a2316; --bad:#e08469; --badbg:#2c1a16;
+  --agent:#b69ae6; --agentbg:#221a33; --det:#7bb6d0; --detbg:#15242c; --hybrid:#d6a851; --hybridbg:#2a2316;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+.app{display:flex;min-height:100vh}
+.side{width:256px;flex:0 0 256px;background:var(--navy);color:var(--navy-ink);position:sticky;top:0;height:100vh;overflow-y:auto;padding:20px 14px;display:flex;flex-direction:column;gap:6px}
+.brand{padding:6px 8px 14px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:8px}
+.brand b{font-size:15px;letter-spacing:.02em}
+.brand span{display:block;color:#9fb0c6;font-size:11.5px;margin-top:3px;text-transform:uppercase;letter-spacing:.14em}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:9px;color:#c6d0dd;font-size:13.5px}
+.nav button .num{font-family:var(--mono);font-size:11px;color:#8392a5;min-width:16px}
+.nav button:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav button.active{background:var(--accent);color:#fff}
+.nav button.active .num{color:#ffd9c4}
+.side .foot{margin-top:auto;padding-top:14px;border-top:1px solid rgba(255,255,255,.08);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tbtn{all:unset;cursor:pointer;font-size:12px;color:#c6d0dd;border:1px solid rgba(255,255,255,.16);padding:5px 9px;border-radius:8px}
+.tbtn:hover{background:rgba(255,255,255,.08);color:#fff}
+.hint{color:#7e8da6;font-size:11px;margin-top:8px;line-height:1.4}
+.main{flex:1;min-width:0;padding:34px 40px 90px;max-width:1080px}
+.page{display:none;animation:fade .25s ease}
+.page.show{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700}
+h1{font-size:30px;line-height:1.15;margin:.25em 0 .35em}
+h2{font-size:19px;margin:1.9em 0 .6em;padding-top:.2em}
+h3{font-size:15px;margin:1.4em 0 .4em}
+p{margin:.5em 0;color:var(--ink)}
+.lead{font-size:16px;color:var(--muted);max-width:72ch}
+.muted{color:var(--muted)}
+small{color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:860px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+.tag.agent{color:var(--agent);background:var(--agentbg);border-color:transparent}
+.tag.det{color:var(--det);background:var(--detbg);border-color:transparent}
+.tag.ok{color:var(--ok);background:var(--okbg);border-color:transparent}
+.tag.bad{color:var(--bad);background:var(--badbg);border-color:transparent}
+.tag.warn{color:var(--warn);background:var(--warnbg);border-color:transparent}
+.tag.cfg{color:var(--det);background:transparent;border-color:var(--det)}
+.band{border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin:10px 0;background:var(--panel)}
+.band.core{background:var(--navy);border-color:var(--navy)}
+.band.core .blabel{color:#9fb0c6}
+.band .blabel{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;font-weight:700}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:12.5px;min-width:0}
+.chip b{display:block;font-size:13px}
+.chip small{display:block;font-size:11px;margin-top:2px}
+.band.core .chip{background:#243044;border-color:#33415a;color:#dce4ef}
+.band.core .chip small{color:#9fb0c6}
+.chip.acc{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.flowdown{text-align:center;color:var(--muted);font-size:18px;line-height:1;margin:4px 0}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:.6em 0}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--panel-2);font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+pre{background:var(--navy);color:#dbe3ef;border-radius:10px;padding:14px 16px;overflow:auto;font-family:var(--mono);font-size:12.5px;line-height:1.5}
+code{font-family:var(--mono);font-size:12.5px;background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+pre code{background:none;border:none;padding:0}
+.g{border-bottom:1px dashed var(--accent);cursor:help}
+#pop{position:absolute;display:none;z-index:50;max-width:320px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.5px;box-shadow:var(--shadow);color:var(--ink)}
+#pop b{color:var(--accent)}
+.kvs{font-size:13px}
+.kvs li{margin:.3em 0}
+ul{margin:.4em 0;padding-left:1.2em}
+li{margin:.25em 0}
+.topbar{display:none}
+@media(max-width:760px){
+  .side{position:fixed;left:-280px;transition:left .2s;z-index:40}
+  .side.open{left:0}
+  .topbar{display:flex;align-items:center;gap:10px;padding:10px 14px;position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);z-index:30}
+  .main{padding:18px 18px 80px}
+}
+.pill{display:inline-block;font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-left:6px}
+</style>
+</head>
+<body>
+<div class="topbar"><button id="menu" class="tbtn">☰ Menu</button><b>The Context Assembler</b></div>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><b>ru/vu · The Context Assembler</b><span>The Context Layer · 3E</span></div>
+    <nav class="nav" id="nav">
+      <button data-p="overview"><span class="num">01</span> Overview</button>
+      <button data-p="boundary"><span class="num">02</span> Scope &amp; boundary</button>
+      <button data-p="questions"><span class="num">03</span> The three questions</button>
+      <button data-p="lifecycle"><span class="num">04</span> SMB lifecycle &amp; catalog</button>
+      <button data-p="architecture"><span class="num">05</span> Inner architecture</button>
+      <button data-p="weights"><span class="num">06</span> Weights &amp; learning</button>
+      <button data-p="examples"><span class="num">07</span> Worked recipes</button>
+      <button data-p="eval"><span class="num">08</span> Eval &amp; review gate</button>
+      <button data-p="ctxarch"><span class="num">09</span> Context-layer architecture</button>
+      <button data-p="builddeploy"><span class="num">10</span> Build &amp; deploy</button>
+      <button data-p="internals"><span class="num">11</span> Assembler exploded</button>
+      <button data-p="awsdeploy"><span class="num">12</span> Assembler on AWS</button>
+      <button data-p="reposkel"><span class="num">13</span> Repo skeleton · build spec</button>
+      <button data-p="package"><span class="num">14</span> ContextPackage · anatomy</button>
+      <button data-p="agentuse"><span class="num">15</span> How an agent uses it</button>
+      <button data-p="exits"><span class="num">16</span> Downstream exit channels</button>
+      <button data-p="sysdiagram"><span class="num">17</span> System diagram · flows &amp; cycles</button>
+    </nav>
+    <div class="foot">
+      <button id="theme" class="tbtn">◐ Theme</button>
+      <div class="hint">↑ / ↓ to page · click dashed terms for definitions. Source of truth: <code>layers/3E-context-assembler.md</code></div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- OVERVIEW -->
+    <section class="page show" id="overview">
+      <div class="eyebrow">Context Layer · core deliverable</div>
+      <h1>The Context Assembler</h1>
+      <p class="lead">The one place a business motion becomes an engineered artifact. Given resolved, governed, retrieved context, the Assembler selects the <b>recipe</b> for the GTM lifecycle event in the request, applies business weights and <span class="g" data-def="When two systems disagree on a value, the precedence policy says which source wins for that field. Defined in the Metrics Catalog, applied by the Assembler, logged to audit.">source precedence</span>, and emits one self-describing <span class="g" data-def="The assembled output: typed sections, every fact tagged source · as-of · freshness · lineage · confidence, against a declared schema.">ContextPackage</span> with provenance on every fact. (Packing to a token budget is the tactical last step, page 07.)</p>
+
+      <div class="grid g3" style="margin-top:18px">
+        <div class="card"><div class="tag agent">decision</div><h3>Scope</h3><p class="muted">Recipe-driven assembler. Keeps the spine intact; deepens 3E and adds a GTM Workflow Catalog config artifact.</p></div>
+        <div class="card"><div class="tag det">motion</div><h3>Canonical workflow</h3><p class="muted">SMB / direct-subscription lifecycle: acquire → activate → convert → onboard → adopt → expand → renew → win-back.</p></div>
+        <div class="card"><div class="tag ok">weights</div><h3>Combination logic</h3><p class="muted">Opinionated SMB defaults + override, then human-gated weight deltas learned from episodic outcomes.</p></div>
+      </div>
+
+      <h2>Why it is the asset, not just a step</h2>
+      <p>The company thesis is that agents are interchangeable and the governed, resolved, provenance-tagged context they reason over is the moat. If that holds, the component that decides <i>what to combine, how to weight it, and why those elements belong together for the question being asked</i> is the component that produces the moat. That is the Assembler. Everything below it is plumbing constant across customers; everything a customer recognizes as "their GTM" enters here, as configuration, not code.</p>
+
+      <div class="band core" style="margin-top:14px">
+        <div class="blabel">The reframe versus the spine spec</div>
+        <div class="chips">
+          <div class="chip">Spec 3E<small>rank · pack · tag · return (a mechanism)</small></div>
+          <div class="chip acc">This design<small>recipe selection + weight/precedence + packer core (a motion)</small></div>
+          <div class="chip">Slide 16<small>"renewal brief · 12,000 tok" = one recipe, generalized to a catalog</small></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOUNDARY -->
+    <section class="page" id="boundary">
+      <div class="eyebrow">02 · Scope &amp; boundary</div>
+      <h1>What is in, what is out</h1>
+      <p class="lead">Contained blast radius is the point. The Assembler deepens 3E and adds one config artifact; resolution, governance and retrieval are untouched.</p>
+
+      <div class="grid g2" style="margin-top:14px">
+        <div class="card">
+          <div class="tag ok">in scope</div>
+          <ul>
+            <li>Recipe selection from the <span class="g" data-def="The executable form of a canonical GTM workflow: a keyed map of lifecycle event + deliverable to AssemblyRecipe. Swap it to run a different motion on the same Assembler.">Workflow Catalog</span>, keyed by lifecycle event + deliverable.</li>
+            <li>Recipe inheritance / override (defaults → tenant → request hint).</li>
+            <li>Element planning: per-element sub-budgets, required vs droppable, freshness floor.</li>
+            <li>The final token budget and <span class="g" data-def="Greedy packing ordered by trust ÷ tokens: the most trustworthy context per token goes in first, required elements pinned. Keeps cost flat as data grows.">trust-per-token</span> packing (sole packer).</li>
+            <li>Provenance finalization and package-level confidence.</li>
+            <li>The <code>assembly_ref</code> the write-back loop links outcomes to.</li>
+            <li>The episodic learning loop (proposals; human-gated promotion).</li>
+            <li>Ambiguity lanes: metric disambiguation, recipe-miss fallback, and compound-intent clarify-back / compose (ADRs 0005 / 0011).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="tag bad">out of scope</div>
+          <ul>
+            <li>Ingress/authn, decomposition, identity resolution, governance, retrieval (Stages 1, 2, 3A–3D, 3F).</li>
+            <li><b>Lifecycle-event classification</b> — produced by 3A, consumed here (ADR-0004).</li>
+            <li>Metric definitions &amp; precedence facts — the Metrics Catalog (Stage 0).</li>
+            <li>Writing the episode — <code>ctx.episode.record</code> lives in the write path.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h2>The boundary rule (no double-ownership)</h2>
+      <p>The recipe is selected once, early, then <b>shared with the Retrieval Orchestrator to scope its fan-out</b> and <b>owned by the Assembler for the final pack</b>. It carries two distinct limit sets so the two-budget split holds:</p>
+      <div class="grid g2">
+        <div class="card"><div class="tag det">3D owns</div><h3><code>fan_out</code></h3><p class="muted">Per-layer candidate counts and timeouts. How wide the Orchestrator reaches.</p></div>
+        <div class="card"><div class="tag accent">3E owns</div><h3><code>pack</code></h3><p class="muted">Per-element token sub-budgets and the single final token budget. What survives.</p></div>
+      </div>
+    </section>
+
+    <!-- QUESTIONS -->
+    <section class="page" id="questions">
+      <div class="eyebrow">03 · The three questions</div>
+      <h1>What · How · Why</h1>
+
+      <h2>Q1 — What should it combine?</h2>
+      <p>Not "everything retrieved." A <b>named element set declared by the recipe</b>, drawn from the six storage layers plus the Metrics Catalog, at the grain the question needs (SMB: individual + light account).</p>
+      <table>
+        <tr><th>Element</th><th>Layer</th><th>Carries (SMB)</th><th>Default</th></tr>
+        <tr><td>semantic_metrics</td><td>L1 Metrics</td><td>PQL/PQA, usage depth, MRR, trial days, NRR</td><td><span class="tag ok">pinned</span></td></tr>
+        <tr><td>graph_facts</td><td>L2 Graph</td><td>user→workspace→domain→billing owner; champion; seats</td><td><span class="tag warn">required</span></td></tr>
+        <tr><td>vector_chunks</td><td>L3 Vector</td><td>support tickets, in-app feedback, call/email touches</td><td>droppable</td></tr>
+        <tr><td>doc_refs</td><td>L4 Docs</td><td>lazy originals (agreement, invoice) via MCP resources</td><td>reference</td></tr>
+        <tr><td>episodic_summary</td><td>L5 Episodic</td><td>which plays converted/retained for this segment + lift</td><td><span class="tag warn">required</span></td></tr>
+        <tr><td>session_user</td><td>L6 Session</td><td>session state, prefs, <span class="g" data-def="GDPR/CCPA consent state and purpose limitation. For the direct-subscription (largely B2C) motion this is first-class, enforced before PII processing.">consent/purpose (B2C)</span></td><td>context-gated</td></tr>
+        <tr><td>provenance_index</td><td>cross-cut</td><td>source · valid/transaction time · freshness · lineage</td><td><span class="tag ok">pinned</span></td></tr>
+      </table>
+      <div class="band"><b>Metric metadata &amp; disambiguation.</b> Every <code>semantic_metrics</code> value ships with its <span class="g" data-def="A versioned Metrics Catalog entry: id, plain definition, formula reference, unit, grain, owner, source-precedence, version + status. Config-as-code.">descriptor</span> (definition, owner, version, formula ref, source, as-of). When a domain has more than one metric (churn → logo / gross-revenue / NRR; revenue → ARR / MRR / bookings / recognized), the Assembler returns the family <b>default</b> plus a <b>variant index</b> and flags <code>ambiguous_metric</code>, so the agent answers and surfaces alternatives or asks. Versionable as code in the Metrics Catalog. See design doc §5A.</div>
+
+      <h2>Q2 — How should it combine?</h2>
+      <div class="grid g3">
+        <div class="card"><h3>Business weights as input</h3><p class="muted">Each recipe declares per element: priority weight, token sub-budget, precedence ref, freshness floor, required/droppable. Shipped defaults, tenant-overridable.</p></div>
+        <div class="card"><h3>Agent-friendly form</h3><p class="muted">One self-describing package, typed sections, receipts on every fact, sized to budget, against a declared output schema.</p></div>
+        <div class="card"><h3>Memory &amp; knowledge</h3><p class="muted">Episodic (what worked, for whom) + session (who we are now) raise fidelity beyond generic facts; knowledge enters via vector/doc.</p></div>
+      </div>
+      <pre><code>trust(candidate) = recipe.element_priority
+                 × source_precedence(field)        # Metrics Catalog
+                 × freshness_factor(as_of, floor)
+                 × source_confidence
+                 × episodic_weight_delta(recipe, segment)   # learned, human-gated
+pack order = trust ÷ tokens, greedy, required elements pinned first</code></pre>
+
+      <h2>Q3 — Why these components?</h2>
+      <p>Because each lifecycle event answers a different business question, so each pulls a different mix. A <b>trial-conversion</b> decision needs the PQL number, who else is on the domain, what converted lookalikes, and recent friction. It does not need renewal clause history; including it would burn budget and dilute the answer. The recipe encodes that reasoning once, auditable, instead of letting an LLM guess per call.</p>
+      <div class="band"><b>The procurement line.</b> "Naive RAG dumps everything retrieved; assembled context scales with the question." That is only true if something decides what the question needs. That something is the recipe.</div>
+    </section>
+
+    <!-- LIFECYCLE -->
+    <section class="page" id="lifecycle">
+      <div class="eyebrow">04 · The canonical workflow</div>
+      <h1>SMB direct-subscription lifecycle → the catalog</h1>
+      <p class="lead">Nine lifecycle events, each producing one or more intermediate deliverables (the recipe). The catalog is config: ship the SMB library as default, swap it to run the enterprise motion on the same Assembler.</p>
+      <table>
+        <tr><th>#</th><th>Event</th><th>Business question</th><th>Deliverable (recipe)</th><th>Lead elements</th></tr>
+        <tr><td>1</td><td>Acquire</td><td>ICP-fit, and where from?</td><td>acquisition_fit_snapshot</td><td>metrics · graph · vector</td></tr>
+        <tr><td>2</td><td>Activate</td><td>Reached first value; what blocks the aha?</td><td>activation_state_brief</td><td>metrics · session · episodic</td></tr>
+        <tr><td>3</td><td>Convert</td><td>Will the trial convert; what unblocks it?</td><td>trial_conversion_brief</td><td>metrics · graph · episodic · vector</td></tr>
+        <tr><td>4</td><td>Onboard</td><td>Setup complete; next step?</td><td>onboarding_plan</td><td>metrics · graph · doc</td></tr>
+        <tr><td>5</td><td>Adopt</td><td>Engagement healthy or sliding?</td><td>engagement_health_snapshot</td><td>metrics · episodic · session</td></tr>
+        <tr><td>6</td><td>Expand</td><td>Ready to expand; what is the play?</td><td>expansion_readiness_brief</td><td>metrics · graph · episodic</td></tr>
+        <tr><td>7</td><td>Renew</td><td>Renewal risk and ARR at stake?</td><td>renewal_risk_brief</td><td>metrics · graph · vector/doc · episodic</td></tr>
+        <tr><td>8</td><td>Win-back</td><td>Why left; worth recovering, how?</td><td>winback_brief</td><td>metrics · episodic · vector</td></tr>
+        <tr><td>9</td><td>Referral</td><td>Who will refer/advocate, and the play?</td><td>referral_advocacy_brief</td><td>advocacy · graph · episodic</td></tr>
+      </table>
+      <div class="band"><b>Motion is a recipe dimension.</b> Where motion changes what's useful, an event has separate <b>self-serve</b> and <b>sales-assisted</b> deliverables that <code>extends</code> a base (convert and expand → self_serve / sales_assisted). Recipes also reference the <span class="g" data-def="A simple, versioned vocabulary of GTM signal types (product_usage, lifecycle_state, engagement, account_graph_change, intent, risk, advocacy). Ambiguous kinds collapsed into one, recorded for later split.">signal taxonomy</span> (<code>signal_types</code>), the <span class="g" data-def="Jobs-to-Be-Done catalog: the customer's desired progress, wired to metrics and signals. Correct-but-limited with explicit exclusions.">JTBD catalog</span> (<code>jtbd_ref</code>), and <span class="g" data-def="Tenant-set targets/bands per metric with provenance; no public-benchmark defaults. Absence omits the healthy/at-risk judgment.">benchmark thresholds</span> (<code>threshold_ref</code>) — config-as-code owned by the <b>GTM Context Engineer</b>.</div>
+      <p>Plus two cross-cutting recipes: <code>executive_rollup</code> (board-ready, governed, same source layer the agents use) and <code>generic_fallback</code> (recipe-miss / low-confidence intent).</p>
+      <div class="band core"><div class="blabel">Why config, not code</div><p style="color:#dce4ef">Because the lifecycle ships as default config rather than hard-coded logic, the same Assembler runs the enterprise 7-stage motion later by swapping the catalog. That is the portability the spine promises, made concrete.</p></div>
+
+      <h2>What a recipe actually is</h2>
+      <p>A recipe is the answer to one question: <i>for this moment in the customer journey, what context does a good decision need, and how much do we trust each piece?</i> It is a small, declared, versioned config object, not code. You identify a recipe by four things:</p>
+      <div class="grid g4">
+        <div class="card"><div class="tag det">1 · trigger</div><p class="muted">A lifecycle event + (optionally) a motion. "A trial is mid-flight," self-serve.</p></div>
+        <div class="card"><div class="tag det">2 · deliverable</div><p class="muted">The decision/brief it produces. "Should we nudge this trial, and how?"</p></div>
+        <div class="card"><div class="tag det">3 · element set</div><p class="muted">Which context to combine (metrics, graph, episodic, vector…), each marked pinned / required / droppable.</p></div>
+        <div class="card"><div class="tag det">4 · business logic</div><p class="muted">The weights, source precedence, freshness floors, and the required-floor that says when to refuse.</p></div>
+      </div>
+      <p>If you can name the moment, the decision, the context a good rep/CSM would pull, and which of that is non-negotiable, you have specified a recipe. No model retraining, no new data project, a catalog entry.</p>
+
+      <div class="band"><b>Our recipes are illustrations; yours are the real ones.</b> The SMB library here is gleaned from how the market runs this motion (Clay, PLG benchmarks, the bowtie, the research in <code>research/</code>). It is a credible <i>starting menu</i>, not your truth. Your customers' bespoke recipes come from <i>their</i> motion: their activation event, their PQL formula, the plays their CSMs actually run, the sources they trust. The moment you encode those, our entries become the defaults you override, and the recipe library becomes the asset that captures how <i>your</i> company sells. This is the GTM Context Engineer's core artifact.</div>
+
+      <h3>Worked example — reading <code>trial_conversion_brief</code> (strategically, not by token count)</h3>
+      <table>
+        <tr><th>Recipe field</th><th>What it says</th><th>Why (the business reasoning)</th></tr>
+        <tr><td>trigger</td><td>event = convert; motion = self_serve</td><td>A self-serve trial decides itself; no rep in the loop, so lead on product signal.</td></tr>
+        <tr><td>deliverable</td><td>"trial conversion brief"</td><td>Answers: will this convert, and what unblocks it now.</td></tr>
+        <tr><td>jtbd_ref</td><td>jtbd_evaluate_and_adopt</td><td>The customer is judging whether it's worth paying, context should speak to that job.</td></tr>
+        <tr><td>pinned</td><td>semantic_metrics (PQL, usage depth, days left), provenance</td><td>The number the decision turns on must always be present and cited.</td></tr>
+        <tr><td>required</td><td>graph_facts (who else is on the domain), episodic (what converted lookalikes)</td><td>If these are missing the brief is malformed, refuse rather than mislead.</td></tr>
+        <tr><td>droppable</td><td>vector_chunks (in-app feedback, support)</td><td>Helpful colour; first to go under pressure.</td></tr>
+        <tr><td>required_floor</td><td>refuse if PQL or graph missing</td><td>A conversion call without the score or the account picture is worse than none.</td></tr>
+      </table>
+      <p class="muted">Notice none of this is a token count, that is the tactical packing step (page 07). The strategy is the element set, the dispositions, and why each belongs.</p>
+
+      <h2>Where recipe field values come from</h2>
+      <p>A recipe names <i>what</i> to combine; the value of each field is <b>derived</b> from a source system, mostly the CRM (Salesforce), plus billing, product telemetry, support, and calls. The customer maps their schema into a small <b>canonical taxonomy once</b>; recipes then reference canonical names, never <code>Account.Custom_Field__c</code>. Swap Salesforce for HubSpot and the recipes do not change, only the mapping does. This three-layer taxonomy is the contract between "the customer's CRM" and the recipe.</p>
+
+      <h3>1 · Canonical source-object taxonomy (the sales domain)</h3>
+      <table>
+        <tr><th>Canonical object</th><th>What it is</th><th>Maps from (Salesforce + others)</th></tr>
+        <tr><td>Party (individual)</td><td>a person / subscriber</td><td>Lead, Contact (+ product user, consent record)</td></tr>
+        <tr><td>Account / Workspace / Domain</td><td>the buying entity / team</td><td>Account (via Account.Website + Contact email domain), product org/workspace</td></tr>
+        <tr><td>Opportunity / Deal</td><td>an in-flight sale</td><td>Opportunity, OpportunityLineItem</td></tr>
+        <tr><td>Subscription / Contract</td><td>the recurring agreement</td><td>Contract, Order, Asset, Quote (CPQ) (+ billing, e.g. Stripe)</td></tr>
+        <tr><td>Activity / Touch</td><td>interactions</td><td>Task, Event, EmailMessage (+ calls via Gong)</td></tr>
+        <tr><td>Case / Issue</td><td>support &amp; risk</td><td>Case (+ Zendesk)</td></tr>
+        <tr><td>Product usage</td><td>first-party behavior</td><td>product telemetry events (not CRM)</td></tr>
+        <tr><td>Campaign / Source</td><td>attribution</td><td>Campaign, CampaignMember, Lead.Source</td></tr>
+      </table>
+      <p class="muted">Each canonical object resolves to a <b>Canonical ID</b> (3B): a Salesforce Account Id + email domain + product org collapse to one <code>acct_…</code>; a Lead + Contact + product user to one <code>indiv_…</code>. Recipes key on the canonical id, so identity fragmentation across systems is handled before assembly.</p>
+
+      <h3>2 · Derivation types (how a field's value is produced)</h3>
+      <div class="grid g3">
+        <div class="card"><div class="tag det">direct field</div><p class="muted">copy a CRM field. <code>renewal_date ← Contract.EndDate</code></p></div>
+        <div class="card"><div class="tag det">join / lookup</div><p class="muted">follow a relationship. <code>champion ← OpportunityContactRole where Role='Champion'</code></p></div>
+        <div class="card"><div class="tag det">rollup / aggregate</div><p class="muted">count / sum. <code>domain_co_users ← count Parties on the Account domain</code>; <code>seats ← sum Asset.Quantity</code></p></div>
+        <div class="card"><div class="tag det">formula metric</div><p class="muted">governed computation (dbt/Cube, <code>formula_ref</code>). <code>nrr</code>, <code>gross_revenue_churn_rate</code></p></div>
+        <div class="card"><div class="tag det">model / score</div><p class="muted">derived score. <code>pql_score</code>, <code>pqa_score</code> from usage + fit</p></div>
+        <div class="card"><div class="tag det">event → signal</div><p class="muted">stream classified to a signal type. trial start → <code>lifecycle_state</code>; usage spike → <code>product_usage</code></p></div>
+      </div>
+
+      <h3>3 · The binding map (config-as-code the GTM Context Engineer authors)</h3>
+      <p>Each recipe field binds to: <b>canonical source object.field(s) → transform (derivation) → spine element + Metric Descriptor → precedence + freshness.</b> Worked rows for the conversion and renewal recipes:</p>
+      <table>
+        <tr><th>Recipe field</th><th>Element</th><th>Derivation</th><th>Source (Salesforce + other)</th><th>Precedence · freshness</th></tr>
+        <tr><td>pql_score</td><td>semantic_metrics</td><td>model</td><td>product telemetry + Lead/Contact fit fields</td><td>product_db wins · 6h</td></tr>
+        <tr><td>usage_depth</td><td>semantic_metrics</td><td>rollup</td><td>product telemetry events</td><td>product_db · 6h</td></tr>
+        <tr><td>trial_days_left</td><td>semantic_metrics</td><td>direct / derived</td><td>Opportunity or <code>Trial_End_Date__c</code> (or Subscription)</td><td>CRM/billing · 12h</td></tr>
+        <tr><td>domain_co_users</td><td>graph_facts</td><td>aggregate</td><td>Contacts + product users on the Account domain</td><td>graph · 12h</td></tr>
+        <tr><td>billing_owner</td><td>graph_facts</td><td>join</td><td>Account/Opportunity role, or billing account owner</td><td>billing wins · 12h</td></tr>
+        <tr><td>champion</td><td>graph_facts</td><td>join</td><td>OpportunityContactRole (Role = Champion)</td><td>CRM · 7d</td></tr>
+        <tr><td>renewal_date</td><td>semantic_metrics</td><td>direct</td><td>Contract.EndDate (or billing)</td><td>billing wins · 12h</td></tr>
+        <tr><td>arr_at_risk</td><td>semantic_metrics</td><td>formula</td><td>Contract value × risk model</td><td>billing · 12h</td></tr>
+        <tr><td>conversion_plays</td><td>episodic_summary</td><td>episodic</td><td>past converted opps + the action taken (episodic memory L5)</td><td>n/a · batch</td></tr>
+        <tr><td>consent_state</td><td>session_user</td><td>direct</td><td>consent platform / product (B2C)</td><td>consent wins · live</td></tr>
+      </table>
+      <p class="muted">This mapping lives in the source-read adapters (3F) + ingestion (Stage 2) + the Metric Descriptor <code>formula_ref</code> + the canonical ID registry. Precedence and freshness come from the recipe and Metrics Catalog. The recipe stays portable because it only ever names canonical fields.</p>
+
+      <div class="band core"><div class="blabel">Build it once per source, not once per recipe</div><p style="color:#dce4ef">The GTM Context Engineer maps Salesforce (and billing / product / support) into the canonical taxonomy a single time. Every recipe that references <code>pql_score</code> or <code>champion</code> then resolves automatically. A new recipe is a new <i>combination</i> of existing canonical fields, not a new integration, which is why a new deliverable costs a config entry, not a data project.</p></div>
+    </section>
+
+    <!-- ARCHITECTURE -->
+    <section class="page" id="architecture">
+      <div class="eyebrow">05 · Inner architecture</div>
+      <h1>Six subcomponents</h1>
+      <p class="lead">The first three are the new business-aware front; the last three are the packer core, hardened.</p>
+
+      <div class="band"><div class="blabel">Input</div><div class="chips"><div class="chip acc">RequestContext<small>intent.lifecycle_event · motion · grain · as_of · alternatives · caller · lineage_id</small></div></div></div>
+      <div class="flowdown">▼</div>
+      <div class="band core">
+        <div class="blabel">Context Assembler · 3E</div>
+        <div class="chips">
+          <div class="chip">1 · Lifecycle/Recipe Binder<small>select recipe; resolve extends (base→default→tenant); recipe-miss fallback; compound-intent → clarify / compose</small></div>
+          <div class="chip">2 · Element Planner<small>expand plan; bind metric fields by id/alias; family disambiguation (post-redaction)</small></div>
+          <div class="chip">3 · Weight &amp; Precedence Resolver<small>compose trust score per candidate; arbitrate conflicts (logged)</small></div>
+          <div class="chip">4 · Trust-per-token Packer<small>pin required → greedy; budget invariant; refuse lanes; record evictions</small></div>
+          <div class="chip">5 · Provenance Finalizer<small>finalize tags; package confidence; self-describing output; refuse on floor breach</small></div>
+          <div class="chip">6 · Episode Hook<small>stamp assembly_ref so write-back attributes outcomes to this assembly</small></div>
+        </div>
+      </div>
+      <div class="flowdown">▼</div>
+      <div class="band"><div class="blabel">Output</div><div class="chips"><div class="chip acc">ContextPackage + assembly_ref<small>→ agent · → AuditRecord (recipe id+version, evictions, arbitrations, confidence)</small></div></div></div>
+
+      <h2>Interlocks</h2>
+      <table>
+        <tr><th>Neighbor</th><th>Dir</th><th>Signal</th></tr>
+        <tr><td>3A Intent Parser</td><td>in</td><td>intent.lifecycle_event + confidence + grain + as_of <span class="pill">ADR-0004</span></td></tr>
+        <tr><td>Metrics Catalog</td><td>in</td><td>metric definitions + source-precedence facts</td></tr>
+        <tr><td>3C Governance</td><td>in</td><td>PolicyDecision (redaction set; consent state)</td></tr>
+        <tr><td>3D Orchestrator</td><td>both</td><td>out: recipe fan_out limits · in: candidates + freshness/source headers</td></tr>
+        <tr><td>L5 Episodic</td><td>in</td><td>learned weight deltas (read); episodic summaries (candidate)</td></tr>
+        <tr><td>Write path</td><td>out</td><td>assembly_ref consumed by ctx.episode.record</td></tr>
+        <tr><td>Stage 4 Audit</td><td>out</td><td>expanded AuditRecord</td></tr>
+      </table>
+    </section>
+
+    <!-- WEIGHTS -->
+    <section class="page" id="weights">
+      <div class="eyebrow">06 · Weights &amp; learning</div>
+      <h1>Two tiers, by design</h1>
+      <div class="grid g2" style="margin-top:14px">
+        <div class="card"><div class="tag ok">Tier 1 · ships day one</div><h3>Opinionated defaults + override</h3><p class="muted">The default catalog encodes Ruvu's POV on the SMB motion: which elements lead each recipe, sensible token splits, default precedence and freshness floors. A tenant overrides only what differs. Keeps onboarding light, which matters for SMB/direct buyers who will not staff a config team.</p></div>
+        <div class="card"><div class="tag agent">Tier 2 · compounds</div><h3>Learned from episodic, human-gated</h3><p class="muted">The episode hook links each action's outcome to the assembly that produced it. An offline job aggregates answer-to-action and outcome by (recipe, segment) and proposes weight deltas. A human promotes a delta before it affects live assembly. Versioned, audited, rollback-able.</p></div>
+      </div>
+      <h2>Why human-gated and offline, not live RL</h2>
+      <p>Live weight mutation on a governance-critical path is unreviewable and unsafe. An agent cannot be talked out of row-level security, and the context it receives should not silently drift either. Slope is measured, not launched: the loop <i>improves</i> the recipe, it does not <i>improvise</i> it. <span class="pill">ADR-0003</span></p>
+
+      <h2>The trust formulation, explained</h2>
+      <p>"Weights" is not a single number, it is a product of five factors, each answering a different question about a candidate piece of context. The packer ranks by the result, per token:</p>
+      <pre><code>trust(candidate) = element_priority        # how much this recipe cares about this element
+                 × source_precedence       # is this the source that wins for this field
+                 × freshness_factor        # how recent vs the recipe's freshness floor
+                 × source_confidence       # how much we trust this source/derivation
+                 × episodic_weight_delta    # learned nudge: did this help before (human-gated)
+pack order = trust ÷ tokens   (greedy; pinned/required first)</code></pre>
+      <p>It is multiplicative on purpose: any factor near zero (wrong source, stale, untrusted) collapses the candidate regardless of the others, which is the conservative behaviour you want for governed context. Each factor has a clear owner and a clear knob:</p>
+      <table>
+        <tr><th>Factor</th><th>Question it answers</th><th>Set by</th></tr>
+        <tr><td><code>element_priority</code></td><td>For this deliverable, how central is this element type?</td><td>recipe (business logic)</td></tr>
+        <tr><td><code>source_precedence</code></td><td>When sources disagree on a field, which one is truth?</td><td>Metrics Catalog precedence table</td></tr>
+        <tr><td><code>freshness_factor</code></td><td>Is this recent enough to act on?</td><td>recipe freshness floor + decay shape</td></tr>
+        <tr><td><code>source_confidence</code></td><td>How reliable is this source/derivation?</td><td>ingestion + descriptor</td></tr>
+        <tr><td><code>episodic_weight_delta</code></td><td>Did surfacing this help outcomes before?</td><td>learning loop (human-promoted)</td></tr>
+      </table>
+
+      <h3>Tuning it to a customer's data environment</h3>
+      <p>The same formula fits very different data estates by moving one factor, not by rewriting logic. Examples:</p>
+      <table>
+        <tr><th>Customer reality</th><th>Turn this</th><th>Direction</th></tr>
+        <tr><td>CRM is messy / low trust, billing is clean</td><td><code>source_confidence</code>, <code>source_precedence</code></td><td>down for CRM fields, up for billing</td></tr>
+        <tr><td>Product usage is the strongest signal (true PLG)</td><td><code>element_priority</code> on semantic_metrics + product signals</td><td>up</td></tr>
+        <tr><td>Fast-moving signals (usage, escalations) go stale quickly</td><td><code>freshness_factor</code> decay (steeper) + tighter floor</td><td>steeper / shorter</td></tr>
+        <tr><td>Thin history, episodic memory sparse at day 0</td><td><code>episodic_weight_delta</code></td><td>near 1 (neutral) until data accrues</td></tr>
+        <tr><td>Heavily sales-assisted; rep context matters</td><td><code>element_priority</code> on graph_facts (committee, champion)</td><td>up (or use the sales_assisted recipe)</td></tr>
+        <tr><td>Regulated metric must never be guessed</td><td>pin it + <code>freshness_fail_closed</code></td><td>pinned, fail closed</td></tr>
+      </table>
+      <p class="muted">All of these are config-as-code edits to the recipe and the Metrics Catalog, no code change. The defaults ship Ruvu's POV; tuning them to the customer's estate is the GTM Context Engineer's job, gated by the eval harness.</p>
+
+      <div class="band"><b>Open question.</b> The <code>segment_key</code> the learning loop keys on for SMB (plan tier? acquisition source? geo? product line?) determines how deltas generalize. Too fine and they never reach significance; too coarse and they miss the nuance.</div>
+    </section>
+
+    <!-- EXAMPLES -->
+    <section class="page" id="examples">
+      <div class="eyebrow">07 · Worked recipes</div>
+      <h1>Same packer, different recipe</h1>
+      <p class="lead">Same packer, same six subcomponents, different recipe. The difference that matters is the <b>element mix and the business logic</b>, not the token math.</p>
+
+      <h2>The strategic difference</h2>
+      <table>
+        <tr><th>&nbsp;</th><th><code>trial_conversion_brief</code> · convert</th><th><code>renewal_risk_brief</code> · renew</th></tr>
+        <tr><td>pinned (always in)</td><td>PQL, usage depth, trial days left</td><td>renewal date, ARR-at-risk, NRR <span class="tag bad">fail-closed</span></td></tr>
+        <tr><td>required (else refuse)</td><td>domain co-users; converted-lookalike plays</td><td>billing owner, champion; renewal-play efficacy</td></tr>
+        <tr><td>droppable (colour)</td><td>in-app feedback, support touches</td><td>agreement clause deltas, support sentiment</td></tr>
+        <tr><td>refuses when</td><td>PQL or account picture missing</td><td>renewal date or ARR-at-risk missing</td></tr>
+        <tr><td>leans on</td><td>product signal (self-serve decides itself)</td><td>financial truth + relationship (a person acts on it)</td></tr>
+      </table>
+      <p class="muted">The renewal brief pins renewal/ARR and weights agreement deltas heavily; the trial brief pins PQL and weights in-app friction. Neither carries the other's elements, that selection <i>is</i> the canonical workflow expressed as data.</p>
+      <div class="band"><b>Financial recipes fail closed (F6).</b> For renewal, a stale-past-floor or unavailable ARR source <b>withholds</b> the figure, it never flags-and-ships. A renewal brief with a wrong-but-confident ARR is worse than one that says "I don't have a trustworthy number."</div>
+
+      <h2 style="margin-top:1.8em">Tactical · token budget allocation (the last step)</h2>
+      <p class="muted">Once the element set and weights are decided, the packer fits them to a token budget. This is a tuning detail, useful for cost, not where the strategy lives.</p>
+      <pre><code>trial_conversion_brief · 8,000 tok
+semantic_metrics  ~500  # PQL, usage depth, trial days left   [PINNED]
+graph_facts       ~400  # workspace size, domain co-users     [REQUIRED]
+episodic_summary  ~600  # conversion plays for this segment   [REQUIRED]
+vector_chunks   ~3,500  # in-app feedback, support, touches   [DROPPABLE]
+session_user      ~200  # session state, consent (B2C)        [GATED]
+provenance_index  ~300  # source + as_of per fact             [PINNED]
+headroom        ~2,500  # agent reasoning</code></pre>
+      <pre><code>renewal_risk_brief · 12,000 tok
+semantic_metrics  ~600  # renewal date, ARR-at-risk, NRR      [PINNED, fail-closed]
+graph_facts       ~900  # billing owner, champion, seats      [REQUIRED]
+episodic_summary  ~700  # renewal play efficacy by segment    [REQUIRED]
+vector_chunks   ~6,400  # agreement deltas, support sentiment [DROPPABLE]
+doc_refs            -   # lazy: agreement original (MCP resource)
+provenance_index  ~400  # source + as_of                      [PINNED]
+headroom        ~3,000</code></pre>
+      <p class="muted">Invariant: pinned + required sub-budgets + headroom ≤ token budget; the rest fills with droppable in trust order. Enforced by the lint.</p>
+    </section>
+
+    <!-- EVAL -->
+    <section class="page" id="eval">
+      <div class="eyebrow">08 · Eval &amp; review gate</div>
+      <h1>How we know it works, and what to decide</h1>
+
+      <h2>Assembler-specific metrics (feed the Phase-1 eval harness)</h2>
+      <div class="band">Full harness design — eval dataset generation, prod observability, the prod→dataset feedback loop, and agent-governance primitives (agent identity, prompt/version registry, rollback, release gate) — lives in <code>layers/4-eval-and-feedback-harness.md</code> (ADR-0007).</div>
+      <div class="grid g3">
+        <div class="card"><h3>Recipe coverage</h3><p class="muted">% of requests that bound a specific (non-fallback) recipe. Low = weak 3A classification or a catalog gap.</p></div>
+        <div class="card"><h3>Provenance coverage</h3><p class="muted">% of packed facts carrying source + as_of + lineage. Target 100; less is a bug.</p></div>
+        <div class="card"><h3>Required-floor refusals</h3><p class="muted">How often packages are refused for missing required elements; a proxy for upstream data/identity gaps.</p></div>
+        <div class="card"><h3>Budget efficiency</h3><p class="muted">Tokens packed vs budget, eviction rate per recipe; the unit-economics story.</p></div>
+        <div class="card"><h3>Answer-to-action by recipe</h3><p class="muted">The trust signal that drives learning; low conversion on a recipe is a recipe problem, not a model problem.</p></div>
+        <div class="card"><h3>Weight-delta efficacy</h3><p class="muted">Did a promoted delta improve answer-to-action / outcome versus the prior version.</p></div>
+      </div>
+
+      <h2>Review-gate decisions <span class="tag ok">accepted</span></h2>
+      <ul class="kvs">
+        <li><b>C3E.1 Recipe granularity</b> — <b>one recipe per deliverable</b>, shared fragments via <code>extends</code>.</li>
+        <li><b>C3E.2 Refuse vs degrade</b> — <b>refuse</b> on a missing required element.</li>
+        <li><b>C3E.3 Recipe shared with 3D</b> — <b>read at retrieve-time</b> to scope fan-out; Assembler owns the pack.</li>
+        <li><b>C3E.4 Learning autonomy</b> — <b>human-gated promotion only</b>.</li>
+        <li><b>Tactical</b> — YAML authoring; greedy trust-per-token; min-bounded weighted-mean confidence.</li>
+      </ul>
+
+      <div class="band"><b>Red-team: all findings closed.</b> The spec was reviewed adversarially, 15 findings (5 blocker, 4 major, 6 minor) in <code>02-assembler-redteam-review.md</code>. All resolved and verified by the config lint (<code>eval/lint_config_bundle.py</code>, exit 0): the ContextPackage output contract, field id/alias resolution, <code>extends</code> merge, budget invariant, fail-closed financials, post-redaction disambiguation, config-layering + locked fields, compound-intent, and the attribution-model naming. Band: <span class="tag ok">shortlist — buildable</span>. Stage 0 contracts done; implementation/deployment on pages 09–13.</div>
+
+      <h2>Open questions for you</h2>
+      <ul class="kvs">
+        <li>Flagship demo recipe: <code>trial_conversion_brief</code> assumes the demo leads with conversion; swap if the first partner's pain is renewal or expansion.</li>
+        <li>Segment definition for learning: the unit the episodic deltas key on for SMB.</li>
+        <li>Catalog ownership at a customer: Ruvu, RevOps, or the GTM engineer / analysts who "move from answering to governing definitions" — the 80%-people operating-model question.</li>
+        <li>Metric disambiguation defaults: confirm <code>gross_revenue_churn_rate</code> for bare "churn", <code>arr</code> for bare "revenue".</li>
+      </ul>
+
+      <div class="band core" style="margin-top:18px"><div class="blabel">Phase-1 credible demo</div><p style="color:#dce4ef">One recipe (<code>trial_conversion_brief</code>) answering a real SMB subscriber question live, with provenance on every number, recipe id + version visible in the audit log.</p></div>
+    </section>
+
+    <!-- CONTEXT-LAYER ARCHITECTURE -->
+    <section class="page" id="ctxarch">
+      <div class="eyebrow">09 · Context-layer architecture</div>
+      <h1>The whole stack, with implementation &amp; deployment</h1>
+      <p class="lead">Where the Assembler (3E) sits, what each layer runs on, and the deployment boundary. The spine is the in-house portable core; everything else is swappable behind the Context API or owned by the customer. Reference stack, every pick is a revisable ADR (ADR-0001).</p>
+
+      <div style="margin:10px 0 14px"><span class="tag" style="background:var(--navy);color:#dbe3ef;border-color:var(--navy)">in-house core</span>
+        <span class="tag det">swappable infra</span>
+        <span class="tag warn">customer-owned</span>
+        <span class="tag cfg">config-as-code</span></div>
+
+      <div style="border:2px dashed var(--accent);border-radius:14px;padding:14px 14px 6px;position:relative">
+        <div style="position:absolute;top:-11px;left:14px;background:var(--bg);padding:0 8px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)">Deployment boundary · single-tenant · customer VPC</div>
+
+        <div class="band"><div class="blabel">P1–3 · Consumers (any agent runtime)</div>
+          <div class="chips">
+            <div class="chip">Agentforce<small>native MCP client</small></div>
+            <div class="chip">Claude / custom<small>LangGraph agents via MCP</small></div>
+            <div class="chip">Sierra &amp; closed SDKs<small>via REST/OpenAPI adapter</small></div>
+            <div class="chip">Analyst notebook<small>same 8 tools</small></div>
+          </div></div>
+        <div class="flowdown">▼</div>
+
+        <div class="band"><div class="blabel">P4 · Exposure <span class="tag" style="background:var(--navy);color:#dbe3ef;border-color:var(--navy)">in-house</span></div>
+          <div class="chips">
+            <div class="chip acc">MCP server · 8 tools (7 read, 1 write)<small>Python MCP SDK / FastMCP</small></div>
+            <div class="chip">REST / OpenAPI adapter<small>for non-MCP runtimes</small></div>
+            <div class="chip">OAuth token exchange<small>caller identity → row-level security</small></div>
+          </div></div>
+        <div class="flowdown">▼</div>
+
+        <div class="band core"><div class="blabel">P5 · Spine (in-house portable core) · Python services (FastAPI)</div>
+          <div class="chips">
+            <div class="chip">3A Intent Parser<small>NL → intent · lifecycle_event · motion</small></div>
+            <div class="chip">3B Identity Resolution<small>→ Canonical ID</small></div>
+            <div class="chip">3C Governance<small>OPA · PolicyDecision</small></div>
+            <div class="chip">3D Orchestrator<small>parallel fan-out · as-of</small></div>
+            <div class="chip acc">3E Context Assembler<small>recipe → weight → pack → provenance</small></div>
+            <div class="chip">Write path<small>episode ingest · write-back</small></div>
+          </div></div>
+        <div class="flowdown">▲ reads config · ▼ reads data</div>
+
+        <div class="band"><div class="blabel">Config-as-code (GitOps) <span class="tag cfg">config</span> · owned by the GTM Context Engineer</div>
+          <div class="chips">
+            <div class="chip">Workflow / recipe catalog<small>YAML + JSON Schema</small></div>
+            <div class="chip">Metrics catalog<small>descriptors + families</small></div>
+            <div class="chip">Signal taxonomy</div>
+            <div class="chip">Benchmark thresholds</div>
+            <div class="chip">JTBD catalog</div>
+            <div class="chip">OPA policy bundle</div>
+          </div></div>
+        <div class="flowdown">▼</div>
+
+        <div class="band"><div class="blabel">P5 · Storage layers (keyed by Canonical ID, bi-temporal)</div>
+          <div class="chips">
+            <div class="chip det">L1 metric store<small>Cube / dbt-SL</small></div>
+            <div class="chip det">L2 graph + ID registry<small>Kuzu → Neo4j</small></div>
+            <div class="chip det">L3 vector<small>pgvector → Qdrant</small></div>
+            <div class="chip det">L4 documents<small>object store / MCP resources</small></div>
+            <div class="chip det">L5 episodic<small>Postgres + pgvector</small></div>
+            <div class="chip det">L6 session<small>Redis</small></div>
+          </div></div>
+        <div class="flowdown">▲</div>
+
+        <div class="band"><div class="blabel">Warehouse + transform <span class="tag warn">customer-owned</span></div>
+          <div class="chips">
+            <div class="chip warn" style="background:var(--warnbg)">Snowflake / Databricks + dbt<small>bi-temporal snapshots (valid_from / valid_to)</small></div>
+          </div></div>
+        <div class="flowdown">▲</div>
+
+        <div class="band"><div class="blabel">Ingestion &amp; sync <span class="tag det">swappable</span></div>
+          <div class="chips">
+            <div class="chip det">Fivetran / Airbyte<small>batch ELT</small></div>
+            <div class="chip det">Debezium → Kafka<small>CDC on volatile edges (stage, usage, escalation)</small></div>
+          </div></div>
+        <div class="flowdown">▲</div>
+
+        <div class="band"><div class="blabel">P6 · Sources of record <span class="tag warn">customer systems</span></div>
+          <div class="chips">
+            <div class="chip warn" style="background:var(--warnbg)">CRM</div>
+            <div class="chip warn" style="background:var(--warnbg)">Billing</div>
+            <div class="chip warn" style="background:var(--warnbg)">Product telemetry</div>
+            <div class="chip warn" style="background:var(--warnbg)">Support</div>
+            <div class="chip warn" style="background:var(--warnbg)">Calls</div>
+          </div></div>
+
+        <div class="band" style="margin-top:12px"><div class="blabel">P7 · Governance &amp; observability (cross-cutting) <span class="tag" style="background:var(--navy);color:#dbe3ef;border-color:var(--navy)">in-house</span></div>
+          <div class="chips">
+            <div class="chip">OPA policy</div>
+            <div class="chip">OpenLineage<small>answer-level lineage</small></div>
+            <div class="chip">OpenTelemetry<small>traces / metrics</small></div>
+            <div class="chip">Immutable audit<small>AuditRecord</small></div>
+            <div class="chip">Eval gates + drift monitors</div>
+          </div></div>
+      </div>
+
+      <p class="muted" style="margin-top:12px">Dashed boundary = the runtime ships inside the customer's VPC. The runtime holds <b>no source credentials</b> (OAuth token exchange); the customer owns the warehouse, IdP, and systems of record. The spine is added to what they already own, not a rip-and-replace.</p>
+    </section>
+
+    <!-- BUILD & DEPLOY -->
+    <section class="page" id="builddeploy">
+      <div class="eyebrow">10 · Build &amp; deploy</div>
+      <h1>Technology, code, and deployment</h1>
+      <p class="lead">Opinionated about the architecture, agnostic about the vendors, including the agent vendor. Every primary below is swappable behind the Context API; each concrete pick is its own ADR (ADR-0001). The lean → production fork lets a pilot start small without a rebuild.</p>
+
+      <h2>Technology choices (reference stack)</h2>
+      <table>
+        <tr><th>Concern</th><th>Reference pick (lean → production)</th><th>Build / buy</th></tr>
+        <tr><td>Spine services &amp; Assembler</td><td>Python + FastAPI (ranking, packing, eval-adjacent)</td><td><span class="tag" style="background:var(--navy);color:#dbe3ef;border-color:var(--navy)">build</span></td></tr>
+        <tr><td>Agent surface</td><td>Python MCP SDK / FastMCP + REST/OpenAPI adapter</td><td><span class="tag" style="background:var(--navy);color:#dbe3ef;border-color:var(--navy)">build</span></td></tr>
+        <tr><td>Recipe / catalog format</td><td>YAML config-as-code, validated by JSON Schema; <code>eval/lint_config_bundle.py</code> as the CI gate</td><td><span class="tag cfg">config</span></td></tr>
+        <tr><td>Token packing</td><td>tiktoken-compatible tokenizer; greedy trust-per-token</td><td><span class="tag" style="background:var(--navy);color:#dbe3ef;border-color:var(--navy)">build</span></td></tr>
+        <tr><td>Vector (L3)</td><td>pgvector → Qdrant</td><td><span class="tag det">buy</span></td></tr>
+        <tr><td>Graph + ID registry (L2)</td><td>Kuzu (embedded pilot) → Neo4j (RBAC at scale)</td><td><span class="tag det">buy</span></td></tr>
+        <tr><td>Metric / semantic (L1)</td><td>Cube / dbt-SL</td><td><span class="tag det">buy</span></td></tr>
+        <tr><td>Warehouse + transform</td><td>Snowflake / Databricks + dbt, bi-temporal snapshots</td><td><span class="tag warn">customer</span></td></tr>
+        <tr><td>Ingestion &amp; sync</td><td>Fivetran / Airbyte ELT + Debezium → Kafka CDC</td><td><span class="tag det">buy</span></td></tr>
+        <tr><td>Entity matching (3B)</td><td>deterministic-first → Splink (probabilistic, explainable weights)</td><td><span class="tag hybrid">hybrid</span></td></tr>
+        <tr><td>Policy (3C)</td><td>OPA (Cedar as alternative)</td><td><span class="tag det">buy</span></td></tr>
+        <tr><td>Identity / authn</td><td>OAuth token exchange vs tenant IdP → row-level security</td><td><span class="tag hybrid">hybrid</span></td></tr>
+        <tr><td>Episodic (L5) / session (L6)</td><td>Postgres + pgvector / Redis</td><td><span class="tag det">buy</span></td></tr>
+        <tr><td>Observability / lineage</td><td>OpenLineage + OpenTelemetry; golden-set eval gates</td><td><span class="tag hybrid">hybrid</span></td></tr>
+      </table>
+
+      <h2>Code organization (the repo is the source of truth)</h2>
+      <pre><code>architecture/
+  contracts/        # JSON Schemas = the wire contracts (RequestContext, ContextPackage,
+                    #   AssemblyRecipe, MetricDescriptor, PolicyDecision, AuditRecord, ...)
+  config-examples/  # config-as-code: recipe library, metrics catalog, thresholds,
+                    #   JTBD catalog, signal taxonomy, tenant overrides (GitOps per tenant)
+  decisions/        # ADRs (0001–0011)
+  layers/           # design docs per stage/component (3E = the Assembler)
+  concepts/         # taxonomy, JTBD, GTM Context Engineer role
+eval/
+  lint_config_bundle.py   # CI gate: schema + extends + field/ref resolution + budget invariant
+  golden/                 # per-recipe golden question sets (release gate)
+
+runtime (generated/validated against the contracts above):
+  services/spine/
+    intent/ resolve/ govern/ orchestrate/
+    assembler/   # 1 binder · 2 planner · 3 weight_resolver · 4 packer · 5 provenance · 6 episode_hook
+    mcp_server/  # 8 tools
+  adapters/      # source read adapters + sync adapters (pluggable)</code></pre>
+      <p class="muted">Contracts and config are the source of truth; the runtime is built and validated against them, and the lint blocks any drift. A new agent costs ~a tool definition; a new company costs a config bundle, not a data project.</p>
+
+      <h2>Deployment</h2>
+      <div class="grid g2">
+        <div class="card"><h3>Topology</h3><p class="muted">Single-tenant in the customer's VPC. Containerized (Docker) spine + MCP server on the customer's Kubernetes / ECS. Connects out to the customer's warehouse, IdP, and storage layers. No multi-tenant SaaS.</p></div>
+        <div class="card"><h3>Config &amp; secrets</h3><p class="muted">Config-as-code bundle delivered by GitOps; a thin admin API for runtime toggles only. Secrets in the customer's secret manager; the runtime holds no source credentials (token exchange).</p></div>
+        <div class="card"><h3>Ownership split</h3><p class="muted">Customer owns warehouse, IdP, sources of record. Ruvu/spine owns resolution, governance, assembler, MCP, eval. Storage infra (vector/graph) is swappable and can be customer- or Ruvu-managed.</p></div>
+        <div class="card"><h3>Resilience</h3><p class="muted">Per-layer timeouts and partial-failure flags; degraded-graceful reads (Stale flag) vs fail-closed for financial recipes; immutable audit; drift monitors and eval gates as release controls.</p></div>
+      </div>
+
+      <h2>Phasing (rides the 12-week plan)</h2>
+      <div class="grid g4">
+        <div class="card"><div class="tag ok">P1 · wks 1–4</div><h3>Foundation</h3><p class="muted">Contracts + config bundle, canonical ID registry v1, 2 flagship recipes, golden sets + lint gate live.</p></div>
+        <div class="card"><div class="tag ok">P2 · wks 5–8</div><h3>Layers</h3><p class="muted">Graph + vector + episodic live; assembler behind <code>ctx.assemble</code>; observability keyed to assembly_ref; agent identity + prompt registry.</p></div>
+        <div class="card"><div class="tag ok">P3 · wks 9–12</div><h3>First agents</h3><p class="muted">One governed-answer surface + one conversational agent via MCP; feedback loop (human-gated); eval-gated launch.</p></div>
+        <div class="card"><div class="tag ok">P4 · ongoing</div><h3>Compound</h3><p class="muted">Write-back feeds episodic memory; new agents reuse the layer at marginal cost; quarterly worst-recipe audit drives the roadmap.</p></div>
+      </div>
+
+      <div class="band core" style="margin-top:16px"><div class="blabel">The meta-defense</div><p style="color:#dce4ef">Every primary is swappable behind the Context API, including the agent vendor. The context layer outlives any runtime; that is why it is the asset you own, not the vendor's.</p></div>
+    </section>
+
+    <!-- ASSEMBLER EXPLODED -->
+    <section class="page" id="internals">
+      <div class="eyebrow">11 · Context Assembler · exploded</div>
+      <h1>Inside the assembler, constituent by constituent</h1>
+      <p class="lead">The six subcomponents in sequence, what each <b>reads</b> (config-as-code + runtime inputs), what it <b>does</b>, where it <b>branches</b>, and what it <b>emits</b> — plus, per constituent, how it is <b>built</b> and where it <b>deploys</b> (AWS reference; full topology on pages 12–13). This is the detailed view of page 05.</p>
+
+      <div style="margin:10px 0 14px"><span class="tag cfg">config-as-code (read)</span>
+        <span class="tag det">runtime input (read)</span>
+        <span class="tag agent">subcomponent</span>
+        <span class="tag bad">refuse / branch</span>
+        <span class="tag det">build</span>
+        <span class="tag" style="background:#ff9900;color:#1b2430;border-color:#ff9900">deploy · AWS ref</span></div>
+
+      <!-- INPUT -->
+      <div class="band"><div class="blabel">Input · from ingress + 3A</div>
+        <div class="chips">
+          <div class="chip acc">RequestContext<small>intent: lifecycle_event · motion (+conf) · grain · as_of · metric/dims · alternatives · compose · caller · lineage_id</small></div>
+        </div></div>
+      <div class="flowdown">▼</div>
+
+      <!-- STAGE 1 -->
+      <div class="band core"><div class="blabel">1 · Lifecycle / Recipe Binder <span class="tag agent">subcomponent</span></div>
+        <div class="chips">
+          <div class="chip">reads <span class="tag cfg">Workflow / Recipe Catalog</span><small>binding.map[event][motion]</small></div>
+          <div class="chip">resolve <code>extends</code><small>base → default catalog → tenant override; locked_fields (ADR-0010)</small></div>
+          <div class="chip">reads <span class="tag cfg">JTBD catalog</span><small>jtbd_ref</small></div>
+        </div>
+        <div class="rail" style="margin-top:8px">
+          <span class="tag bad">branch</span>
+          <small class="muted">recipe-miss / low-confidence → <code>generic_fallback</code> (flag) · compound or ambiguous intent → clarify-back, or compose top-N if <code>compose=true</code> (ADR-0011)</small>
+        </div>
+        <div class="rail" style="margin-top:4px"><small class="muted"><b>emits</b> → resolved recipe · <code>fan_out</code> limits to the Retrieval Orchestrator (3D)</small></div>
+        <div class="rail" style="margin-top:6px"><small class="muted"><span class="tag det">build</span> <code>binder.py</code> — Pydantic v2 + extends-resolver, pure; merge per ADR-0006/0010; unit-tested vs catalog fixtures. &nbsp; <span class="tag" style="background:#ff9900;color:#1b2430;border-color:#ff9900">deploy</span> in-process in the assembler container; recipe/JTBD bundle from S3 (ArgoCD-synced) → ElastiCache; atomic hot-reload.</small></div>
+      </div>
+      <div class="flowdown">▼</div>
+
+      <!-- STAGE 2 -->
+      <div class="band core"><div class="blabel">2 · Element Planner <span class="tag agent">subcomponent</span></div>
+        <div class="chips">
+          <div class="chip">expand recipe → element plan<small>per-element sub-budget · required/droppable · freshness_floor · on_source_unavailable</small></div>
+          <div class="chip">bind <code>semantic_metrics.fields</code><small>→ Metric Descriptors by id / alias <span class="tag cfg">Metrics Catalog</span></small></div>
+          <div class="chip">family disambiguation<small>default + variant_index, POST-redaction (F8)</small></div>
+          <div class="chip">reads <span class="tag cfg">Signal taxonomy</span><small>signal_types</small></div>
+        </div>
+        <div class="rail" style="margin-top:6px"><small class="muted">reads <span class="tag det">PolicyDecision</span> (from 3C) to filter the family set before the default/variant index is built</small></div>
+        <div class="rail" style="margin-top:6px"><small class="muted"><span class="tag det">build</span> <code>planner.py</code> — id/alias descriptor binder (F1) + family disambiguation, post-redaction (F8); pure. &nbsp; <span class="tag" style="background:#ff9900;color:#1b2430;border-color:#ff9900">deploy</span> same pod; Metrics/Signal config S3 → Redis; OPA sidecar supplies the redaction set first.</small></div>
+      </div>
+      <div class="flowdown">▼ &nbsp; candidates arrive from 3D (scoped by ID + caller ACL) &nbsp; ▼</div>
+
+      <!-- STAGE 3 -->
+      <div class="band core"><div class="blabel">3 · Weight &amp; Precedence Resolver <span class="tag agent">subcomponent</span></div>
+        <div class="chips">
+          <div class="chip">reads <span class="tag det">candidates (3D)</span></div>
+          <div class="chip">trust score<small>priority × precedence × freshness × confidence × learned_delta</small></div>
+          <div class="chip">reads <span class="tag cfg">precedence table</span><small>arbitrate conflicts → logged to audit</small></div>
+          <div class="chip">reads <span class="tag det">episodic learned deltas (L5)</span><small>human-gated (ADR-0003)</small></div>
+        </div>
+        <div class="rail" style="margin-top:6px"><small class="muted"><span class="tag det">build</span> <code>weights.py</code> — NumPy multiplicative trust score + precedence arbitration (logged); pure. &nbsp; <span class="tag" style="background:#ff9900;color:#1b2430;border-color:#ff9900">deploy</span> same pod; candidates in from 3D (asyncio/httpx); learned deltas read from Aurora.</small></div>
+      </div>
+      <div class="flowdown">▼</div>
+
+      <!-- STAGE 4 -->
+      <div class="band core"><div class="blabel">4 · Trust-per-token Packer <span class="tag agent">subcomponent</span> · sole packer</div>
+        <div class="chips">
+          <div class="chip">pin pinned + required<small>then greedy droppable by trust ÷ tokens</small></div>
+          <div class="chip">sub-budget caps<small>no element starves the rest</small></div>
+          <div class="chip">budget invariant<small>Σ(pinned+required) + headroom ≤ token_budget (F4)</small></div>
+          <div class="chip">record evictions</div>
+        </div>
+        <div class="rail" style="margin-top:8px">
+          <span class="tag bad">refuse</span>
+          <small class="muted"><code>required_floor</code>: any <code>refuse_if_missing</code> absent, or none of <code>refuse_unless_any</code> present → typed Resolution-incomplete + low-confidence envelope (F12). Financial elements fail closed on stale-past-floor AND source-unavailable (F6).</small>
+        </div>
+        <div class="rail" style="margin-top:6px"><small class="muted"><span class="tag det">build</span> <code>packer.py</code> — tiktoken greedy trust-per-token; budget invariant (F4); refuse lanes raise <code>ResolutionIncomplete</code> (F6/F10/F12). &nbsp; <span class="tag" style="background:#ff9900;color:#1b2430;border-color:#ff9900">deploy</span> same pod, CPU-bound; no external I/O.</small></div>
+      </div>
+      <div class="flowdown">▼</div>
+
+      <!-- STAGE 5 -->
+      <div class="band core"><div class="blabel">5 · Provenance Finalizer <span class="tag agent">subcomponent</span></div>
+        <div class="chips">
+          <div class="chip">finalize <span class="tag det">ProvenanceTag</span><small>valid/transaction time · stale · lineage</small></div>
+          <div class="chip">package_confidence<small>min-bounded weighted mean (ADR-0009)</small></div>
+          <div class="chip">serialize vs <code>output_schema_ref</code><small>self-describing</small></div>
+        </div>
+        <div class="rail" style="margin-top:6px"><small class="muted"><span class="tag det">build</span> <code>provenance.py</code> — Pydantic serialize vs <code>output_schema_ref</code>; package_confidence min-bounded weighted mean (F9); OpenLineage emit. &nbsp; <span class="tag" style="background:#ff9900;color:#1b2430;border-color:#ff9900">deploy</span> same pod; AuditRecord → DynamoDB (+ S3 Object Lock); lineage → OpenSearch (async sinks).</small></div>
+      </div>
+      <div class="flowdown">▼</div>
+
+      <!-- STAGE 6 -->
+      <div class="band core"><div class="blabel">6 · Episode Hook <span class="tag agent">subcomponent</span></div>
+        <div class="chips">
+          <div class="chip">stamp <code>assembly_ref</code><small>recipe id + version + package hash</small></div>
+          <div class="chip">enables <code>ctx.episode.record</code><small>outcome ← assembly · closes the learning loop</small></div>
+        </div>
+        <div class="rail" style="margin-top:6px"><small class="muted"><span class="tag det">build</span> <code>episode_hook.py</code> — stamp assembly_ref (id+ver+hash); emit episode/outcome event. &nbsp; <span class="tag" style="background:#ff9900;color:#1b2430;border-color:#ff9900">deploy</span> same pod; episode → Aurora; event → EventBridge → Kinesis bus.</small></div>
+      </div>
+      <div class="flowdown">▼</div>
+
+      <!-- OUTPUT -->
+      <div class="band"><div class="blabel">Output</div>
+        <div class="chips">
+          <div class="chip acc">ContextPackage<small>meta (assembly_ref, recipe id+ver, motion, jtbd, coverage, evictions, package_confidence) · sections per element · provenance_index</small></div>
+          <div class="chip">→ agent</div>
+          <div class="chip">→ <span class="tag det">AuditRecord</span><small>recipe id+ver · policy decision+ver · arbitrations · evictions · confidence</small></div>
+        </div></div>
+
+      <h2>Decision lanes (where the assembler refuses to guess)</h2>
+      <div class="grid g4">
+        <div class="card"><div class="tag bad">ambiguous metric</div><p class="muted">family hit, no explicit pick → return default + variant_index (post-redaction); default satisfies the floor (F10).</p></div>
+        <div class="card"><div class="tag bad">recipe-miss</div><p class="muted">unknown/low-confidence event → <code>generic_fallback</code>; if even one substantive element is absent → "could not assemble" envelope (F12).</p></div>
+        <div class="card"><div class="tag bad">compound intent</div><p class="muted">top-two events within margin → clarify-back; or compose top-N under a shared budget if opted in (F14).</p></div>
+        <div class="card"><div class="tag bad">financial fail-closed</div><p class="muted">renewal/ARR stale past floor or source unavailable → withhold, never flag-and-ship (F6).</p></div>
+      </div>
+
+      <h2>Build &amp; deploy model (shared across the six)</h2>
+      <div class="grid g2">
+        <div class="card"><div class="tag det">how it is built</div><p class="muted">All six are <b>pure, deterministic in-process modules</b> of one Python 3.12 / FastAPI service. Pydantic v2 models are <b>generated from the JSON-Schema contracts</b> (never hand-edited; CI fails on drift). Each module imports only <code>ports/</code> Protocols, so every store/LLM is a swappable adapter and no module names a concrete dependency. Contracts-first order: codegen → per-module unit tests → an integration test that assembles <code>trial_conversion_brief</code> end-to-end with provenance on every fact. The config lint + per-recipe golden set are the CI gate (page 13).</p></div>
+        <div class="card"><div class="tag" style="background:#ff9900;color:#1b2430;border-color:#ff9900">how it is deployed</div><p class="muted">Shipped as <b>one container</b> (the six modules in-process) on <b>EKS</b> (Deployment + HPA) inside the customer VPC — lean alt ECS Fargate. <b>ArgoCD GitOps</b> with two independently-promotable streams: image (rolling) and config (hot-reload). Secrets in Secrets Manager / KMS; <b>no source credentials</b> (IRSA + OIDC token exchange → row-level security); PrivateLink egress. Full AWS topology on page 12, repo scaffold + CI/CD files on page 13.</p></div>
+      </div>
+
+      <div class="band"><b>The boundary holds.</b> Resolve, govern, and retrieve stay outside the assembler (pages 02, 09). The assembler only selects the recipe, weights and packs candidates, and finalizes provenance, the one place the SMB GTM motion becomes a budgeted, governed, provenance-tagged package.</div>
+    </section>
+
+    <!-- ASSEMBLER ON AWS -->
+    <section class="page" id="awsdeploy">
+      <div class="eyebrow">12 · Assembler on AWS</div>
+      <h1>The page-11 components, with frameworks and an AWS deployment</h1>
+      <p class="lead">An AWS realization of the six constituents: the framework each module runs on, and where it lands on AWS. The six are <b>in-process modules of one service</b>, so the assembler is a single deployable; the AWS services are its dependencies. Concrete AWS picks shown; still ADR-0001 (each is a revisable ADR).</p>
+
+      <div style="margin:10px 0 14px"><span class="tag agent">module</span>
+        <span class="tag det">framework / library</span>
+        <span class="tag" style="background:#ff9900;color:#1b2430;border-color:#ff9900">AWS service</span>
+        <span class="tag cfg">config</span></div>
+
+      <h2>Per-module implementation</h2>
+      <div class="band core"><div class="blabel">Assembler service · Python 3.12 · FastAPI · Pydantic v2 (models generated from the JSON-Schema contracts) · packaged as one container</div>
+        <div class="chips">
+          <div class="chip">1 · Recipe Binder<small><span class="tag det">Pydantic + extends-resolver</span> · reads catalog config</small></div>
+          <div class="chip">2 · Element Planner<small><span class="tag det">descriptor binder</span> · metrics/signal config + PolicyDecision</small></div>
+          <div class="chip">3 · Weight &amp; Precedence<small><span class="tag det">NumPy</span> · candidates + learned deltas</small></div>
+          <div class="chip">4 · Packer<small><span class="tag det">tiktoken</span> · greedy trust/token</small></div>
+          <div class="chip">5 · Provenance Finalizer<small><span class="tag det">Pydantic + OpenLineage</span></small></div>
+          <div class="chip">6 · Episode Hook<small><span class="tag det">event emitter</span></small></div>
+        </div>
+        <div class="rail" style="margin-top:8px"><small style="color:#9fb0c6">Exposure (sibling): MCP server via <b>FastMCP</b> + REST/OpenAPI adapter. Orchestrator (3D): <b>asyncio + httpx</b> parallel fan-out. Governance (3C): <b>OPA</b> (Rego) sidecar. Entity match (3B): <b>Splink</b>. 3A intent + LLM-as-judge: <b>Amazon Bedrock</b> (Claude).</small></div>
+      </div>
+
+      <h2>Deployment on AWS</h2>
+      <div style="border:2px dashed #ff9900;border-radius:14px;padding:16px 14px 6px;position:relative">
+        <div style="position:absolute;top:-11px;left:14px;background:var(--bg);padding:0 8px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#cc7a00">Customer AWS account · single-tenant VPC · private subnets</div>
+
+        <div class="band"><div class="blabel">Ingress &amp; identity</div>
+          <div class="chips">
+            <div class="chip">API Gateway / ALB<small>mTLS</small></div>
+            <div class="chip">Amazon Cognito or customer IdP<small>OIDC token exchange → row-level security</small></div>
+          </div></div>
+        <div class="flowdown">▼</div>
+
+        <div class="band core"><div class="blabel">Compute · Amazon EKS (IRSA per-pod IAM · ArgoCD GitOps) — lean alt: ECS Fargate</div>
+          <div class="chips">
+            <div class="chip acc">Assembler service<small>Deployment + HPA · the 6 modules in-process</small></div>
+            <div class="chip">MCP server<small>FastMCP pod</small></div>
+            <div class="chip">OPA<small>policy sidecar</small></div>
+            <div class="chip">Retrieval Orchestrator 3D<small>async fan-out</small></div>
+          </div></div>
+        <div class="flowdown">▼ reads / writes ▼</div>
+
+        <div class="band"><div class="blabel">Data &amp; storage layers</div>
+          <div class="chips">
+            <div class="chip">Aurora PostgreSQL + pgvector<small>L3 vector (→ OpenSearch k-NN at scale) · L5 episodic + learned deltas · Canonical ID registry</small></div>
+            <div class="chip">Amazon Neptune<small>L2 graph (openCypher) — Neo4j alt</small></div>
+            <div class="chip">ElastiCache Redis<small>L6 session · config cache</small></div>
+            <div class="chip">Amazon S3<small>L4 docs · config bundle · audit archive (Object Lock)</small></div>
+            <div class="chip">DynamoDB<small>AuditRecord (append-only)</small></div>
+            <div class="chip">Cube / dbt-SL on EKS<small>L1 metrics over Snowflake/Redshift via PrivateLink</small></div>
+          </div></div>
+        <div class="flowdown">▼</div>
+
+        <div class="band"><div class="blabel">AI · feedback · observability · config</div>
+          <div class="chips">
+            <div class="chip">Amazon Bedrock<small>Claude: 3A classify + eval LLM-judge</small></div>
+            <div class="chip">EventBridge + Kinesis<small>episode/outcome feedback bus → S3 → dataset gen</small></div>
+            <div class="chip">CloudWatch + AMP + X-Ray<small>OpenTelemetry traces/metrics</small></div>
+            <div class="chip">OpenSearch<small>OpenLineage answer-level lineage</small></div>
+            <div class="chip">GitHub Actions + ArgoCD<small>lint + per-recipe golden gate; Ruvu-central build → cross-account deploy</small></div>
+            <div class="chip">Secrets Manager + KMS<small>secrets · CMEK option</small></div>
+          </div></div>
+
+        <div class="band" style="margin-top:12px"><div class="blabel">Networking</div>
+          <div class="chips">
+            <div class="chip">PrivateLink / VPC endpoints<small>AWS services + Snowflake + source SaaS</small></div>
+            <div class="chip">Controlled egress<small>runtime holds no source creds (IRSA + token exchange)</small></div>
+            <div class="chip">Multi-AZ<small>Aurora + EKS nodes</small></div>
+          </div></div>
+      </div>
+
+      <h2>Component → framework → AWS</h2>
+      <table>
+        <tr><th>Constituent / concern</th><th>Implementation</th><th>AWS</th></tr>
+        <tr><td>1 Recipe Binder</td><td>Pydantic models + extends-resolver; reads catalog</td><td>EKS pod; config bundle in S3 (ArgoCD-synced); cache ElastiCache</td></tr>
+        <tr><td>2 Element Planner</td><td>descriptor binder (id/alias); family disambiguation</td><td>EKS pod; Metrics/Signal config S3/Redis; OPA sidecar for redaction set</td></tr>
+        <tr><td>3 Weight &amp; Precedence</td><td>NumPy trust scoring; precedence arbitration</td><td>candidates from 3D; learned deltas in Aurora</td></tr>
+        <tr><td>4 Trust-per-token Packer</td><td>tiktoken; greedy; budget invariant</td><td>EKS pod (CPU)</td></tr>
+        <tr><td>5 Provenance Finalizer</td><td>Pydantic serialize; package_confidence; OpenLineage</td><td>Audit → DynamoDB (+ S3 Object Lock); lineage → OpenSearch</td></tr>
+        <tr><td>6 Episode Hook</td><td>stamp assembly_ref; emit episode/outcome</td><td>episode → Aurora; event → EventBridge/Kinesis</td></tr>
+        <tr><td>Exposure (MCP/REST)</td><td>FastMCP + OpenAPI adapter</td><td>API Gateway/ALB; EKS</td></tr>
+        <tr><td>Identity / authn</td><td>OIDC token exchange → RLS</td><td>Cognito or customer IdP</td></tr>
+        <tr><td>Eval &amp; release gate</td><td>lint + golden runner (pytest) + Bedrock judge</td><td>GitHub Actions; ArgoCD GitOps (Ruvu-central → cross-account deploy)</td></tr>
+      </table>
+
+      <div class="band core" style="margin-top:14px"><div class="blabel">What stays true on any cloud</div><p style="color:#dce4ef">The contracts and config-as-code do not change; only the bindings do. The same assembler runs on GCP (GKE, Vertex, AlloyDB, Pub/Sub) or Azure by swapping these dependencies behind the Context API. AWS here is the reference realization, not a lock-in.</p></div>
+    </section>
+
+    <!-- REPO SKELETON · BUILD SPEC -->
+    <section class="page" id="reposkel">
+      <div class="eyebrow">13 · Repo skeleton · build spec</div>
+      <h1>Build-ready skeleton (for code generation)</h1>
+      <p class="lead">A precise scaffold to hand to a code-generation session. It pins the repos, the module boundaries, the interfaces keyed to the contracts, the dependencies, and the CI/CD files. Generate <code>ruvu-spine</code> <b>against</b> the contracts + config in <code>ruvu-context</code>; never hand-edit generated models.</p>
+
+      <div class="band"><div class="blabel">Code-gen brief (paste into the build chat)</div>
+        <p style="margin:.3em 0">Goal: scaffold <code>ruvu-spine</code>, the Python runtime for the Context Assembler. Inputs: the JSON-Schema contracts in <code>ruvu-context/architecture/contracts/</code>, the config bundle in <code>config-examples/</code>, and the lint <code>eval/lint_config_bundle.py</code>. Targets: Python 3.12 · FastAPI · Pydantic v2 · FastMCP. Rules:</p>
+        <ul class="kvs">
+          <li>Generate <code>ruvu_spine/contracts/*</code> Pydantic models from the JSON Schemas with <code>datamodel-code-generator</code>; CI fails on drift (do not hand-edit).</li>
+          <li>Implement the six assembler modules to the signatures below; keep them pure/deterministic and unit-tested.</li>
+          <li>Depend only on the <code>ports/</code> Protocols; put all I/O in <code>adapters/</code> (swappable). The assembler must not import a concrete store/LLM.</li>
+          <li>Honor the resolved rules: <code>extends</code> merge (ADR-0006/0010), id/alias field resolution (F1), budget invariant (F4), refuse lanes (F6/F10/F12), post-redaction disambiguation (F8), package_confidence (F9, ADR-0009), compound intent (F14/ADR-0011).</li>
+          <li>Acceptance = the lint passes, contract-codegen has no drift, unit tests for the six modules pass, and the integration test assembles <code>trial_conversion_brief</code> end to end with provenance on every fact.</li>
+        </ul>
+      </div>
+
+      <h2>Repos (polyrepo)</h2>
+      <pre><code>ruvu-context/                 # EXISTS · contracts + default config = source of truth
+  architecture/contracts/*.schema.json
+  config-examples/*.yaml      # recipe lib, metrics, thresholds, jtbd, signals, tenant-override
+  eval/lint_config_bundle.py  eval/golden/&lt;recipe&gt;/...
+  decisions/  layers/  concepts/
+
+tenant-config-&lt;customer&gt;/      # one per customer · GitOps source
+  catalog/  metrics/  thresholds/  jtbd/  signals/  policy/  connectors/
+  env/{dev,staging,prod}/values.yaml</code></pre>
+
+      <pre><code>ruvu-spine/                   # GENERATE THIS
+  pyproject.toml  Dockerfile  README.md
+  ruvu_spine/
+    app.py                    # FastAPI factory: build deps, mount MCP + REST
+    settings.py               # pydantic-settings (env, bundle URI, AWS clients)
+    contracts/                # GENERATED from ruvu-context JSON Schemas (do not edit)
+      request_context.py  context_package.py  assembly_recipe.py
+      workflow_catalog.py  metric_descriptor.py  benchmark_thresholds.py
+      jtbd_catalog.py  policy_decision.py  audit_record.py
+      provenance_tag.py  canonical_id.py  mutation_envelope.py
+      _codegen.py             # datamodel-code-generator runner + drift check
+    assembler/                # the six constituents (pure, deterministic)
+      pipeline.py  binder.py  planner.py  weights.py
+      packer.py  provenance.py  episode_hook.py  errors.py
+    ports/                    # Protocols the assembler depends on (hexagonal)
+      stores.py  governance.py  orchestrator.py  config_provider.py  sinks.py
+    adapters/                 # concrete, swappable I/O
+      stores/{pgvector_store.py, neptune_graph.py, cube_metrics.py, redis_session.py, s3_docs.py}
+      governance/opa_client.py   orchestrator/async_fanout.py
+      config/s3_gitops_provider.py
+      sinks/{dynamodb_audit.py, openlineage_sink.py, eventbridge_bus.py}
+      llm/bedrock.py
+    intent/parser.py          # 3A (Bedrock classify) — stub
+    resolve/resolver.py       # 3B (deterministic + Splink) — stub
+    govern/interceptor.py     # 3C (OPA) — stub
+    orchestrate/orchestrator.py  # 3D fan-out — stub
+    mcp/server.py             # FastMCP, 8 tools
+    api/rest.py               # REST/OpenAPI adapter
+    config/loader.py          # fetch bundle -> lint -> build catalogs -> atomic hot-reload
+    config/catalogs.py        # typed in-memory catalogs
+    observability/{otel.py, audit.py, lineage.py}
+  tests/{unit,integration}/   conftest.py
+  eval/golden_runner.py
+  deploy/helm/ruvu-spine/{Chart.yaml,values.yaml,templates/}
+  deploy/argocd/application.yaml
+  .github/workflows/{ci.yml, release.yml}</code></pre>
+
+      <h2>Assembler interfaces (implement to these)</h2>
+      <pre><code># ruvu_spine/assembler/pipeline.py
+async def assemble(ctx: RequestContext, deps: Deps) -&gt; ContextPackage:
+    bind = bind_recipe(ctx, deps.config.workflow_catalog(), deps.config.tenant_overrides())
+    if bind.clarify:                       # F14: ambiguous compound intent
+        return clarify_envelope(bind, ctx)
+    policy = await deps.governance.decide(ctx, bind.recipe)          # 3C (post-resolution)
+    plan   = plan_elements(bind.recipe, deps.config.metrics(),
+                           deps.config.signals(), policy)             # F1/F8
+    cands  = await deps.orchestrator.fetch(plan, bind.recipe.fan_out, ctx)  # 3D
+    scored = score_candidates(plan, cands, deps.config.precedence(),
+                              deps.episodic.deltas(bind.recipe))       # ADR-0003
+    packed = pack(plan, scored, bind.recipe.pack)                     # F4 + refuse lanes
+    pkg    = finalize(packed, ctx, bind.recipe)                       # F9 confidence
+    deps.audit.write(pkg, policy)                                     # AuditRecord
+    stamp(pkg)                                                        # assembly_ref
+    return pkg
+
+# binder.py
+def bind_recipe(ctx: RequestContext, catalog: WorkflowCatalog,
+                overrides: CatalogOverride | None) -&gt; BindResult: ...
+# planner.py
+def plan_elements(recipe: ResolvedRecipe, metrics: MetricsCatalog,
+                  signals: SignalTaxonomy, policy: PolicyDecision) -&gt; ElementPlan: ...
+# weights.py
+def score_candidates(plan: ElementPlan, candidates: list[Candidate],
+                     precedence: PrecedenceTable, deltas: WeightDeltas) -&gt; list[ScoredCandidate]: ...
+# packer.py   (raises ResolutionIncomplete on floor breach)
+def pack(plan: ElementPlan, scored: list[ScoredCandidate], budget: PackBudget) -&gt; PackResult: ...
+# provenance.py
+def finalize(packed: PackResult, ctx: RequestContext, recipe: ResolvedRecipe) -&gt; ContextPackage: ...
+# episode_hook.py
+def stamp(pkg: ContextPackage) -&gt; str: ...   # returns assembly_ref</code></pre>
+
+      <h2>Ports (Protocols, the only thing the assembler imports for I/O)</h2>
+      <pre><code># ruvu_spine/ports/
+class MetricStore(Protocol):     # L1
+    async def metric(self, metric_id: str, dims, grain, as_of) -&gt; MetricFact | None: ...
+class GraphStore(Protocol):      # L2
+    async def facts(self, canonical_id: str, pattern, as_of) -&gt; list[Fact]: ...
+class VectorStore(Protocol):     # L3
+    async def search(self, query, entity_scope, k, date_range) -&gt; list[Chunk]: ...
+class EpisodicStore(Protocol):   # L5
+    async def plays(self, segment) -&gt; list[Fact]
+    def deltas(self, recipe) -&gt; WeightDeltas
+class SessionStore(Protocol): ...        # L6
+class GovernanceClient(Protocol):
+    async def decide(self, ctx, recipe) -&gt; PolicyDecision: ...
+class OrchestratorClient(Protocol):
+    async def fetch(self, plan, fan_out, ctx) -&gt; list[Candidate]: ...
+class ConfigProvider(Protocol):
+    def workflow_catalog(self) -&gt; WorkflowCatalog
+    def metrics(self) -&gt; MetricsCatalog
+    def on_change(self, cb) -&gt; None           # hot-reload hook
+class AuditSink(Protocol): ...   class LineageSink(Protocol): ...   class EpisodeBus(Protocol): ...</code></pre>
+
+      <h2>MCP surface &amp; dependencies</h2>
+      <div class="grid g2">
+        <div class="card"><h3>8 MCP tools (<code>mcp/server.py</code>, FastMCP)</h3>
+          <pre><code>ctx.metric(name,dims,grain,as_of)
+ctx.graph.path(entity,pattern,as_of)
+ctx.search(query,entity_scope,date_range)
+ctx.doc(uri)
+ctx.recall(scope,pattern_type)
+ctx.user.prefs()
+ctx.assemble(question,budget,as_of,purpose)
+ctx.episode.record(account,action,outcome,
+                   assembly_ref)   # write</code></pre></div>
+        <div class="card"><h3><code>pyproject.toml</code> deps</h3>
+          <pre><code>fastapi  uvicorn  pydantic&gt;=2  pydantic-settings
+mcp (FastMCP)  httpx  tiktoken  numpy
+boto3  psycopg[binary]  redis
+opentelemetry-sdk  opentelemetry-exporter-otlp
+# dev: datamodel-code-generator  pytest
+#      pytest-asyncio  ruff  jsonschema  pyyaml
+# 3B: splink   3C: (OPA via http sidecar)</code></pre></div>
+      </div>
+
+      <h2>CI/CD files</h2>
+      <div class="grid g2">
+        <div class="card"><h3><code>ruvu-spine/.github/workflows/ci.yml</code></h3>
+          <pre><code>on: [pull_request]
+jobs:
+  build:
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -e .[dev]
+      - run: python -m ruvu_spine.contracts._codegen --check   # drift gate
+      - run: ruff check .
+      - run: pytest tests/unit
+      - run: pytest tests/integration       # ephemeral pg/redis/opa
+      - run: python eval/golden_runner.py --changed
+      - run: docker build -t ruvu-spine .
+      - run: trivy image ruvu-spine          # scan
+      - run: cosign sign ...                  # on main only</code></pre></div>
+        <div class="card"><h3><code>ruvu-context/.github/workflows/ci.yml</code></h3>
+          <pre><code>on: [pull_request]
+jobs:
+  bundle:
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install jsonschema pyyaml referencing
+      - run: python eval/lint_config_bundle.py    # F1/F3/F4 + locked-fields
+      - run: python eval/golden_runner.py --all    # per-recipe gate
+      - run: python eval/pii_scrub_check.py        # B2C (C4.4)
+      # on main: publish signed context-bundle</code></pre></div>
+      </div>
+      <pre><code># ruvu-spine/deploy/argocd/application.yaml  (runs in the customer account)
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: { name: ruvu-spine, namespace: argocd }
+spec:
+  project: ruvu
+  sources:
+    - repoURL: git@github.com:customer/tenant-config-acme.git   # config stream (hot-reload)
+      path: env/prod
+    - repoURL: git@github.com:customer/ruvu-spine-deploy.git     # image stream (rolling)
+      path: deploy/helm/ruvu-spine
+      helm: { valueFiles: [values-prod.yaml] }
+  destination: { server: https://kubernetes.default.svc, namespace: ruvu }
+  syncPolicy: { automated: { prune: true, selfHeal: true } }</code></pre>
+
+      <h2>Generation order (for the build chat)</h2>
+      <div class="rail">
+        <span class="tag det">1 contracts (codegen)</span>
+        <span class="tag det">2 ports + errors</span>
+        <span class="tag det">3 assembler modules + pipeline</span>
+        <span class="tag det">4 config loader + catalogs</span>
+        <span class="tag det">5 adapters (pg/redis/opa/bedrock/s3)</span>
+        <span class="tag det">6 mcp + rest</span>
+        <span class="tag det">7 tests + golden_runner</span>
+        <span class="tag det">8 Dockerfile + helm + argocd + GHA</span>
+      </div>
+      <div class="band core" style="margin-top:14px"><div class="blabel">Source of truth</div><p style="color:#dce4ef">The contracts and config in <code>ruvu-context</code> drive generation. Regenerate models on any schema change; the lint and the per-recipe golden gate are the acceptance criteria. The assembler depends only on <code>ports/</code>, so swapping a store or the LLM never touches assembler code.</p></div>
+    </section>
+
+    <!-- CONTEXTPACKAGE · ANATOMY -->
+    <section class="page" id="package">
+      <div class="eyebrow">14 · The output artifact</div>
+      <h1>ContextPackage, dissected</h1>
+      <p class="lead">The Assembler emits exactly one thing: a <b>ContextPackage</b> — the self-describing artifact every agent validates against and the eval harness asserts against (<code>contracts/context-package.schema.json</code>, ADR-0009). One package per request. It has three required top-level parts: a <b>meta</b> receipt header, the typed <b>sections</b> payload, and a pinned <b>provenance_index</b>. Everything in it survived governance and packing; nothing in it is unsourced.</p>
+
+      <div class="grid g3" style="margin-top:16px">
+        <div class="card"><div class="tag det">part 1</div><h3><code>meta</code></h3><p class="muted">The receipt header: which recipe ran, at what as-of and grain, how confident, what was dropped, and the <code>assembly_ref</code> the whole downstream loop joins on.</p></div>
+        <div class="card"><div class="tag det">part 2</div><h3><code>sections</code></h3><p class="muted">The assembled context itself, typed and keyed by element id. Only elements that survived governance + the token pack appear.</p></div>
+        <div class="card"><div class="tag det">part 3</div><h3><code>provenance_index</code></h3><p class="muted">Pinned, per-fact receipts addressable by <code>ref</code>: source, valid/transaction time, freshness, lineage, confidence.</p></div>
+      </div>
+
+      <h2>Part 1 — <code>meta</code>: the receipt header</h2>
+      <table>
+        <tr><th>Field</th><th>What it carries</th><th>Why it matters</th></tr>
+        <tr><td><code>assembly_ref</code></td><td><code>recipe_id@recipe_version#package_hash</code></td><td>The join key. Audit, lineage, and the write-back/learning loop all reference this exact string.</td></tr>
+        <tr><td><code>recipe_id</code> · <code>recipe_version</code></td><td>which catalog entry produced this, at which version</td><td>Reproducibility: the package is explainable to a specific, versioned config object.</td></tr>
+        <tr><td><code>motion</code> · <code>jtbd_ref</code></td><td>self_serve / sales_assisted / agnostic; the job being served</td><td>Lets the agent frame the answer to the actual customer job, not a generic one.</td></tr>
+        <tr><td><code>as_of</code> · <code>grain</code></td><td>bi-temporal valid-time; individual / workspace / domain / account / mixed</td><td>The package answers <i>as of</i> a point in time, at a declared entity grain.</td></tr>
+        <tr><td><code>lineage_id</code></td><td>minted at ingress (F6)</td><td>Threads this package to its RequestContext, AuditRecord, and any MutationEnvelope.</td></tr>
+        <tr><td><code>recipe_confidence</code></td><td>3A lifecycle/motion classification confidence</td><td>Low value ⇒ <code>generic_fallback</code> was used; the agent should caveat.</td></tr>
+        <tr><td><code>package_confidence</code></td><td><span class="g" data-def="Weighted mean of per-fact confidence weighted by tokens-in-package, then lower-bounded by the minimum confidence among satisfied pinned + required elements. One untrustworthy required fact caps the whole package.">min-bounded weighted mean</span> (F9)</td><td>Conservative by design: one untrustworthy required fact caps the package. A single number the agent can gate on.</td></tr>
+        <tr><td><code>coverage</code></td><td><code>required_satisfied</code> / <code>required_total</code> + <code>missing[]</code></td><td>Tells the agent exactly which required elements were and weren't met.</td></tr>
+        <tr><td><code>evictions</code></td><td>dropped candidates + reason (<code>budget</code>, <code>below_trust</code>, <code>redacted</code>, <code>stale_withheld</code>, <code>source_unavailable</code>…)</td><td>Honest about what didn't make the cut and why — the unit-economics + governance story.</td></tr>
+      </table>
+
+      <h2>Part 2 — <code>sections</code>: the typed payload</h2>
+      <p>Keyed by element id; only what governance allowed and the packer kept appears. Each fact carries a <code>provenance_ref</code> pointing into part 3.</p>
+      <table>
+        <tr><th>Section</th><th>Layer</th><th>Shape (key fields)</th></tr>
+        <tr><td><code>semantic_metrics</code></td><td>L1</td><td><code>metricFact</code>: <code>requested</code> · <code>resolved</code> · <code>value</code> · <code>unit</code> · <code>descriptor</code>{definition, formula_ref, owner, version} · <code>ambiguous_metric</code> · <code>variant_index[]</code> · <code>provenance_ref</code></td></tr>
+        <tr><td><code>graph_facts</code></td><td>L2</td><td><code>fact</code>: <code>key</code> · <code>value</code> · <code>provenance_ref</code></td></tr>
+        <tr><td><code>vector_chunks</code></td><td>L3</td><td><code>chunk</code>: <code>text</code> · <code>score</code> · <code>provenance_ref</code></td></tr>
+        <tr><td><code>doc_refs</code></td><td>L4</td><td><code>docRef</code>: <code>uri</code> (lazy original via MCP resource) · <code>title</code> · <code>provenance_ref</code></td></tr>
+        <tr><td><code>episodic_summary</code></td><td>L5</td><td><code>fact</code>: what worked for this segment + lift</td></tr>
+        <tr><td><code>session_user</code></td><td>L6</td><td>session state, prefs, consent/purpose (B2C)</td></tr>
+      </table>
+      <div class="band"><b>The metric fact is the richest.</b> A <code>semantic_metrics</code> entry ships the <i>value</i> with its governed <code>descriptor</code> (definition, owner, version, formula ref), and, when a metric family is ambiguous, sets <code>ambiguous_metric</code> and lists the <code>variant_index</code> — siblings the agent could have meant. Per F8 the variant index is <b>post-redaction</b>: siblings the caller may not access never appear.</div>
+
+      <h2>Part 3 — <code>provenance_index</code>: receipts</h2>
+      <p>A pinned array of provenance objects, each addressable by <code>ref</code>. This is what makes "provenance on every fact" literally true: a fact in <code>sections</code> holds a <code>provenance_ref</code>; the receipt lives here once and is shared.</p>
+      <table>
+        <tr><th>Field</th><th>Carries</th></tr>
+        <tr><td><code>ref</code> · <code>source</code></td><td>the addressable id and which system the value came from</td></tr>
+        <tr><td><code>valid_time</code> · <code>transaction_time</code></td><td><span class="g" data-def="Two time axes: valid_time = when the fact was true in the world; transaction_time = when the store learned it. Lets the package answer 'as of' any point and explain why a number changed.">bi-temporal</span> — when it was true vs when we knew it</td></tr>
+        <tr><td><code>as_of</code> · <code>freshness</code> · <code>stale</code></td><td>the as-of resolved, how fresh, and whether it breached the floor</td></tr>
+        <tr><td><code>lineage_id</code> · <code>confidence</code></td><td>thread back to the request; per-fact trust (feeds <code>package_confidence</code>)</td></tr>
+      </table>
+
+      <h2>The shape, end to end</h2>
+      <pre><code>{
+  "meta": {
+    "assembly_ref": "trial_conversion_brief@1.4.0#9af3c1",
+    "recipe_id": "trial_conversion_brief", "recipe_version": "1.4.0",
+    "motion": "self_serve", "jtbd_ref": "jtbd_evaluate_and_adopt",
+    "as_of": "2026-06-22T00:00:00Z", "grain": "account",
+    "lineage_id": "lin_7b2…", "recipe_confidence": 0.93,
+    "package_confidence": 0.81,
+    "coverage": { "required_satisfied": 2, "required_total": 2, "missing": [] },
+    "evictions": [ { "element_id": "vector_chunks#12", "reason": "budget", "tokens": 280 } ]
+  },
+  "sections": {
+    "semantic_metrics": [
+      { "requested": "pql", "resolved": "pql_score", "value": 72, "unit": "score",
+        "descriptor": { "definition": "…", "owner": "GTM CE", "version": "2.1" },
+        "ambiguous_metric": false, "provenance_ref": "p1" } ],
+    "graph_facts":  [ { "key": "domain_co_users", "value": 4, "provenance_ref": "p2" } ],
+    "episodic_summary": [ { "key": "converted_lookalike_play", "value": "…", "provenance_ref": "p3" } ]
+  },
+  "provenance_index": [
+    { "ref": "p1", "source": "product_db", "valid_time": "…", "as_of": "…",
+      "freshness": "4h", "stale": false, "lineage_id": "lin_7b2…", "confidence": 0.9 }
+  ]
+}</code></pre>
+      <div class="band core"><div class="blabel">Why one self-describing object</div><p style="color:#dce4ef">Because the package validates against a declared schema, the agent never parses a bespoke blob and the harness asserts against the same contract the agent trusts. The package <i>is</i> the interface between the context layer and any agent — page 15 walks the agent's side, page 16 the exits.</p></div>
+    </section>
+
+    <!-- HOW AN AGENT USES IT -->
+    <section class="page" id="agentuse">
+      <div class="eyebrow">15 · The consumer side</div>
+      <h1>How an agent uses the package</h1>
+      <p class="lead">An agent does not retrieve, rank, or govern — that already happened. It makes one call, receives one validated ContextPackage, and runs a short, deterministic contract loop over it. The package is built so a well-behaved agent cannot accidentally cite an unsourced number, read a redacted sibling, or act on a stale financial figure.</p>
+
+      <h2>Acquisition — one call</h2>
+      <p>The agent calls a single MCP tool and gets the whole package back synchronously:</p>
+      <pre><code>pkg = ctx.assemble(question   = "Will this trial convert, and what unblocks it?",
+                   budget     = 8000,
+                   as_of      = "2026-06-22",
+                   purpose    = "conversion_decision")     # → ContextPackage</code></pre>
+      <p class="muted">The seven granular read tools (<code>ctx.metric</code>, <code>ctx.graph.path</code>, <code>ctx.search</code>, <code>ctx.doc</code>, <code>ctx.recall</code>, <code>ctx.user.prefs</code>) exist for narrow lookups; <code>ctx.assemble</code> is the one that returns a recipe-shaped package.</p>
+
+      <h2>The contract loop the agent runs</h2>
+      <div class="grid g2">
+        <div class="card"><div class="tag det">1 · validate</div><p class="muted">Check the package against its declared schema. Self-describing ⇒ no bespoke parsing.</p></div>
+        <div class="card"><div class="tag det">2 · gate on meta</div><p class="muted">Read <code>package_confidence</code>, <code>coverage.missing</code>, <code>recipe_confidence</code>. Decide answer / caveat / refuse <i>before</i> reading content.</p></div>
+        <div class="card"><div class="tag det">3 · read sections</div><p class="muted">Consume the typed facts at the package's <code>grain</code>. Build the answer from <code>semantic_metrics</code>, <code>graph_facts</code>, <code>episodic_summary</code>…</p></div>
+        <div class="card"><div class="tag det">4 · cite</div><p class="muted">For every figure used, follow its <code>provenance_ref</code> into <code>provenance_index</code> and attach source + as-of. Receipts, not vibes.</p></div>
+        <div class="card"><div class="tag det">5 · resolve ambiguity</div><p class="muted">If <code>ambiguous_metric</code>, answer with the default and surface the <code>variant_index</code>, or ask which the user meant.</p></div>
+        <div class="card"><div class="tag det">6 · lazy-load originals</div><p class="muted">Pull a <code>doc_refs.uri</code> via <code>ctx.doc(uri)</code> only if the brief alone is insufficient. Originals are pointers, not payload.</p></div>
+      </div>
+
+      <h3>Then, after it acts — close the loop</h3>
+      <p>When the agent takes an action off the package, it records the outcome against the exact assembly that informed it:</p>
+      <pre><code>ctx.episode.record(account     = pkg.meta.grain_id,
+                   action      = "sent in-app upgrade nudge",
+                   outcome     = "converted",
+                   assembly_ref= pkg.meta.assembly_ref)     # write — feeds learning</code></pre>
+
+      <h2>Pseudo-loop</h2>
+      <pre><code>pkg = ctx.assemble(question, budget, as_of, purpose)
+
+if pkg.meta.coverage.missing or pkg.meta.package_confidence &lt; 0.4:
+    return refuse_or_caveat(pkg.meta)            # required floor / low trust
+
+answer = reason_over(pkg.sections, grain=pkg.meta.grain)
+for fact in answer.facts_used:
+    cite(fact, pkg.provenance_index[fact.provenance_ref])   # source + as_of
+
+for m in pkg.sections.semantic_metrics:
+    if m.ambiguous_metric:
+        answer.note_alternatives(m.variant_index)   # surface siblings or ask
+
+act(answer)
+ctx.episode.record(account, action, outcome, pkg.meta.assembly_ref)</code></pre>
+
+      <h2>Which tool touches which part of the package</h2>
+      <table>
+        <tr><th>MCP tool</th><th>Relates to</th></tr>
+        <tr><td><code>ctx.assemble(question,budget,as_of,purpose)</code></td><td>returns the whole ContextPackage (recipe-shaped)</td></tr>
+        <tr><td><code>ctx.metric</code> · <code>ctx.graph.path</code> · <code>ctx.search</code></td><td>the raw of <code>semantic_metrics</code> · <code>graph_facts</code> · <code>vector_chunks</code> (granular)</td></tr>
+        <tr><td><code>ctx.doc(uri)</code></td><td>dereferences a <code>doc_refs.uri</code> (lazy L4 original)</td></tr>
+        <tr><td><code>ctx.recall</code> · <code>ctx.user.prefs</code></td><td><code>episodic_summary</code> · <code>session_user</code></td></tr>
+        <tr><td><code>ctx.episode.record(…, assembly_ref)</code></td><td>writes the outcome back, keyed to <code>meta.assembly_ref</code></td></tr>
+      </table>
+
+      <div class="band"><b>What the agent deliberately does NOT do.</b> It does not re-retrieve or re-rank (the packer already chose by trust-per-token); it does not second-guess governance (siblings it can't see were removed pre-package, F8); it does not fabricate provenance (a fact with no <code>provenance_ref</code> is a bug, caught by the harness); and it does not treat a fail-closed gap as a number (a withheld financial figure stays withheld, F6).</div>
+      <div class="band core"><div class="blabel">The interchangeable-agent thesis, made literal</div><p style="color:#dce4ef">Any runtime — Agentforce, a Claude/LangGraph agent, an analyst notebook — runs this same loop against the same contract. Swap the agent and the package is unchanged; that is why the context layer, not the agent, is the asset.</p></div>
+    </section>
+
+    <!-- DOWNSTREAM EXIT CHANNELS -->
+    <section class="page" id="exits">
+      <div class="eyebrow">16 · Downstream exit channels</div>
+      <h1>Where the package goes after it is built</h1>
+      <p class="lead">The honest answer reframes the question. A ContextPackage is an <b>ephemeral, per-request artifact</b>: it is assembled, returned, consumed, and discarded. RAG, the storage layers, the warehouse, and any knowledge base are <b>upstream sources</b> the package is built <i>from</i> — they are not where it flows <i>to</i>. The package is the anti-RAG artifact: the assembled answer, not chunks to be re-embedded.</p>
+
+      <div class="band"><b>Sources vs sinks — the distinction that answers the question.</b> "Is the exit a RAG store, storage, a knowledge base, an MCP server?" Only one of those is a true exit.</div>
+      <table>
+        <tr><th>Candidate</th><th>Role for the package</th><th>Direction</th></tr>
+        <tr><td>RAG / vector store (L3)</td><td>retrieved <i>into</i> candidates by 3D; <code>vector_chunks</code> are an input section</td><td><span class="tag det">source (in)</span></td></tr>
+        <tr><td>Storage layers L1–L6, warehouse</td><td>read by the Orchestrator to produce candidates</td><td><span class="tag det">source (in)</span></td></tr>
+        <tr><td>Knowledge base / docs (L4)</td><td>surfaced as <code>doc_refs</code> = lazy <i>pointers</i>; never written by the package</td><td><span class="tag det">source (in)</span></td></tr>
+        <tr><td>MCP server / REST adapter</td><td>the transport that returns the package to the agent — and carries the write-back call</td><td><span class="tag ok">exit (out)</span></td></tr>
+      </table>
+
+      <h2>The four real exit channels</h2>
+      <p>The package and its <code>meta</code> fan out to four destinations. Only the last one re-enters the system as future input.</p>
+
+      <div class="band"><div class="blabel">Finalized ContextPackage + assembly_ref</div>
+        <div class="chips"><div class="chip acc">Provenance Finalizer (5) → Episode Hook (6)<small>stamps assembly_ref</small></div></div></div>
+      <div class="flowdown">▼ fans out to ▼</div>
+      <div class="grid g4">
+        <div class="card"><div class="tag ok">1 · the agent</div><h3>Synchronous · MCP / REST</h3><p class="muted">The <code>ctx.assemble</code> response. Primary channel. Consumed in-context by the agent, then gone — never persisted as a knowledge object.</p></div>
+        <div class="card"><div class="tag det">2 · audit</div><h3>AuditRecord → DynamoDB + S3</h3><p class="muted">Append-only, Object-Lock archive. <code>produced_output_ref</code> = the package hash. Compliance becomes a query, not a project.</p></div>
+        <div class="card"><div class="tag det">3 · lineage</div><h3>OpenLineage → OpenSearch</h3><p class="muted">Answer-level lineage keyed to <code>lineage_id</code>: which sources fed which fact in which package.</p></div>
+        <div class="card"><div class="tag agent">4 · episodic loop</div><h3>Episode bus → L5</h3><p class="muted"><code>assembly_ref</code> → <code>ctx.episode.record</code> → EventBridge/Kinesis → S3 → dataset gen + Aurora L5. The only channel that re-enters as input.</p></div>
+      </div>
+
+      <h2>How each one flows</h2>
+      <table>
+        <tr><th>Channel</th><th>Trigger</th><th>Transport</th><th>Format</th><th>Destination</th><th>Re-enters?</th></tr>
+        <tr><td>To agent</td><td>request returns</td><td>MCP tool result / REST response</td><td>ContextPackage JSON</td><td>caller's context window</td><td><span class="tag bad">no</span></td></tr>
+        <tr><td>To audit</td><td>finalize (every request)</td><td>async sink off the Finalizer</td><td>AuditRecord</td><td>DynamoDB + S3 (Object Lock)</td><td><span class="tag bad">no</span></td></tr>
+        <tr><td>To lineage</td><td>finalize</td><td>async OpenLineage emit</td><td>lineage events</td><td>OpenSearch</td><td><span class="tag bad">no</span></td></tr>
+        <tr><td>To episodic</td><td>agent acts, then <code>ctx.episode.record</code></td><td>EventBridge → Kinesis → S3</td><td>episode + outcome (+ assembly_ref)</td><td>Aurora L5 + dataset gen</td><td><span class="tag ok">yes (human-gated deltas)</span></td></tr>
+        <tr><td>Write-back to SoR</td><td>agent asserts a fact/update</td><td>spine write path (MCP write)</td><td><span class="g" data-def="The write-back request: target canonical_id + field, payload, caller, origin (agent_asserted vs human/system), and assembly_ref. Agent-asserted facts are lineage-tagged and never treated as source-of-record truth unless promoted.">MutationEnvelope</span></td><td>CRM / billing (write_through, stage_for_approval, or spine_only)</td><td><span class="tag warn">yes (lineage-tagged, not as truth)</span></td></tr>
+      </table>
+
+      <h2>Write-back: the package's <i>action</i>, not the package, leaves</h2>
+      <p>When an agent decides to write something — update a CRM field, assert a derived fact — it does <b>not</b> push the ContextPackage anywhere. It sends a separate <code>MutationEnvelope</code> through the spine's write path, carrying the <code>assembly_ref</code> of the package that informed the action. Two safeguards are structural: <code>origin: agent_asserted</code> is flagged and is <b>never</b> treated as source-of-record truth unless promoted, and <code>propagation</code> chooses whether the write reaches the system of record (<code>write_through</code>), waits for a human (<code>stage_for_approval</code>), or stays inside the spine (<code>spine_only</code>). The deck's warning about "agents writing back as truth" is handled here.</p>
+
+      <h2>Sync vs async</h2>
+      <div class="grid g2">
+        <div class="card"><div class="tag ok">synchronous</div><h3>Agent return only</h3><p class="muted">The package is returned inline as the <code>ctx.assemble</code> result. Nothing blocks on the other channels.</p></div>
+        <div class="card"><div class="tag det">asynchronous</div><h3>Audit · lineage · episode</h3><p class="muted">Fire-and-forget off the Finalizer and Episode Hook, so governance and learning never sit on the request's latency path. Write-back is a later, agent-initiated request of its own.</p></div>
+      </div>
+
+      <div class="band core"><div class="blabel">The one-line summary</div><p style="color:#dce4ef">The package exits <b>to the agent over MCP/REST</b>; it is <b>recorded</b> to audit and lineage; and its <b>outcome</b> (not the package itself) recycles into episodic memory and, optionally, into systems of record via a lineage-tagged MutationEnvelope. RAG, storage, and knowledge bases sit on the <i>input</i> side — the package is what the layer produces from them, not something it files back into them.</p></div>
+    </section>
+
+    <!-- SYSTEM DIAGRAM · FLOWS & CYCLES -->
+    <section class="page" id="sysdiagram">
+      <div class="eyebrow">17 · System diagram</div>
+      <h1>The Assembler, wired: flows &amp; cycles</h1>
+      <p class="lead">One diagram of the Context Assembler in isolation: the six in-process modules (page 11), the inbound systems it reads, the outbound systems it writes, and — the point of this page — the difference between <b>control flow</b> (the per-request pipeline), <b>data flow</b> (config + candidates in, package out), and the three <b>cycles</b> that close around it. The six modules are one deployable service (page 13); neighbors are separate services it calls over ports/adapters.</p>
+
+      <div class="chips" style="margin:8px 0 14px">
+        <div class="chip"><b style="color:var(--ink)">━━ control flow</b><small>per-request pipeline 1→6</small></div>
+        <div class="chip"><b style="color:var(--det)">┅┅ data in</b><small>config-as-code + runtime reads</small></div>
+        <div class="chip"><b style="color:var(--accent)">━▶ emit / out</b><small>package, audit, lineage</small></div>
+        <div class="chip"><b style="color:var(--agent)">⟳ learning cycle</b><small>outcome → deltas → weights</small></div>
+        <div class="chip"><b style="color:var(--bad)">┄┄ branch / refuse</b><small>clarify · fallback · fail-closed</small></div>
+      </div>
+
+      <div style="overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:8px">
+      <svg viewBox="0 0 1200 860" style="width:100%;min-width:940px;height:auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Context Assembler system diagram showing control flow, data flow, and cycles">
+        <style>
+          #sysdiagram svg text{font-family:var(--sans);}
+          .d-mod{fill:var(--navy);stroke:none;}
+          .d-modt{fill:#eef1f6;font-size:13px;font-weight:700;}
+          .d-mods{fill:#9fb0c6;font-size:10px;}
+          .d-cfg{fill:var(--panel-2);stroke:var(--det);stroke-width:1.2;stroke-dasharray:4 3;}
+          .d-svc{fill:var(--panel);stroke:var(--line);stroke-width:1.3;}
+          .d-io{fill:var(--accent);stroke:none;}
+          .d-iot{fill:#fff;font-size:13px;font-weight:700;}
+          .d-ios{fill:#ffe6d6;font-size:10px;}
+          .d-t{fill:var(--ink);font-size:11.5px;font-weight:700;}
+          .d-s{fill:var(--muted);font-size:9.5px;}
+          .d-grp{fill:var(--muted);font-size:10px;font-weight:700;letter-spacing:.12em;}
+          .e-ctrl{stroke:var(--ink);stroke-width:2.4;fill:none;}
+          .e-in{stroke:var(--det);stroke-width:1.6;stroke-dasharray:5 3;fill:none;}
+          .e-out{stroke:var(--accent);stroke-width:2.2;fill:none;}
+          .e-learn{stroke:var(--agent);stroke-width:2.8;fill:none;}
+          .e-branch{stroke:var(--bad);stroke-width:1.8;stroke-dasharray:2 4;fill:none;}
+          .e-lbl{fill:var(--muted);font-size:9.5px;}
+          .e-lblL{fill:var(--agent);font-size:9.5px;font-weight:700;}
+        </style>
+        <defs>
+          <marker id="mk-ctrl" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="var(--ink)"/></marker>
+          <marker id="mk-in" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="var(--det)"/></marker>
+          <marker id="mk-out" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="var(--accent)"/></marker>
+          <marker id="mk-learn" markerWidth="10" markerHeight="10" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 Z" fill="var(--agent)"/></marker>
+          <marker id="mk-branch" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="var(--bad)"/></marker>
+        </defs>
+
+        <!-- group labels -->
+        <text class="d-grp" x="40" y="100">CONFIG-AS-CODE · READ</text>
+        <text class="d-grp" x="962" y="100">NEIGHBOR SERVICES &amp; SINKS</text>
+        <text class="d-grp" x="478" y="16">ASSEMBLER SERVICE · one deployable · 6 in-process modules</text>
+
+        <!-- ===== CONTROL-FLOW SPINE (center) ===== -->
+        <!-- RequestContext -->
+        <g><rect class="d-svc" x="475" y="24" width="250" height="54" rx="9"/>
+          <text class="d-t" x="600" y="46" text-anchor="middle">RequestContext  (from 3A / ingress)</text>
+          <text class="d-s" x="600" y="62" text-anchor="middle">intent · lifecycle_event · motion · grain · as_of · lineage_id</text></g>
+        <!-- M1 -->
+        <g><rect class="d-mod" x="475" y="118" width="250" height="64" rx="9"/>
+          <text class="d-modt" x="600" y="146" text-anchor="middle">1 · Recipe Binder</text>
+          <text class="d-mods" x="600" y="164" text-anchor="middle">select recipe · resolve extends · branch</text></g>
+        <!-- M2 -->
+        <g><rect class="d-mod" x="475" y="212" width="250" height="64" rx="9"/>
+          <text class="d-modt" x="600" y="240" text-anchor="middle">2 · Element Planner</text>
+          <text class="d-mods" x="600" y="258" text-anchor="middle">plan · bind metrics · disambiguate (post-redact)</text></g>
+        <!-- M3 -->
+        <g><rect class="d-mod" x="475" y="306" width="250" height="64" rx="9"/>
+          <text class="d-modt" x="600" y="334" text-anchor="middle">3 · Weight &amp; Precedence</text>
+          <text class="d-mods" x="600" y="352" text-anchor="middle">trust score · arbitrate conflicts (logged)</text></g>
+        <!-- M4 -->
+        <g><rect class="d-mod" x="475" y="400" width="250" height="64" rx="9"/>
+          <text class="d-modt" x="600" y="428" text-anchor="middle">4 · Trust-per-token Packer</text>
+          <text class="d-mods" x="600" y="446" text-anchor="middle">pin → greedy · budget invariant · refuse lanes</text></g>
+        <!-- M5 -->
+        <g><rect class="d-mod" x="475" y="494" width="250" height="64" rx="9"/>
+          <text class="d-modt" x="600" y="522" text-anchor="middle">5 · Provenance Finalizer</text>
+          <text class="d-mods" x="600" y="540" text-anchor="middle">tags · package_confidence · serialize</text></g>
+        <!-- M6 -->
+        <g><rect class="d-mod" x="475" y="588" width="250" height="64" rx="9"/>
+          <text class="d-modt" x="600" y="616" text-anchor="middle">6 · Episode Hook</text>
+          <text class="d-mods" x="600" y="634" text-anchor="middle">stamp assembly_ref</text></g>
+        <!-- ContextPackage out -->
+        <g><rect class="d-io" x="475" y="686" width="250" height="56" rx="9"/>
+          <text class="d-iot" x="600" y="709" text-anchor="middle">ContextPackage</text>
+          <text class="d-ios" x="600" y="725" text-anchor="middle">meta · sections · provenance_index</text></g>
+        <!-- Agent -->
+        <g><rect class="d-svc" x="475" y="780" width="250" height="48" rx="9"/>
+          <text class="d-t" x="600" y="800" text-anchor="middle">Agent (any runtime)</text>
+          <text class="d-s" x="600" y="816" text-anchor="middle">consumes package · acts</text></g>
+
+        <!-- control-flow arrows (spine) -->
+        <path class="e-ctrl" marker-end="url(#mk-ctrl)" d="M600,78 L600,116"/>
+        <path class="e-ctrl" marker-end="url(#mk-ctrl)" d="M600,182 L600,210"/>
+        <path class="e-ctrl" marker-end="url(#mk-ctrl)" d="M600,276 L600,304"/>
+        <path class="e-ctrl" marker-end="url(#mk-ctrl)" d="M600,370 L600,398"/>
+        <path class="e-ctrl" marker-end="url(#mk-ctrl)" d="M600,464 L600,492"/>
+        <path class="e-ctrl" marker-end="url(#mk-ctrl)" d="M600,558 L600,586"/>
+        <path class="e-out"  marker-end="url(#mk-out)"  d="M600,652 L600,684"/>
+        <path class="e-out"  marker-end="url(#mk-out)"  d="M600,742 L600,778"/>
+        <!-- spine arrow labels (what passes down the pipeline) -->
+        <text class="e-lbl" x="610" y="100">request</text>
+        <text class="e-lbl" x="610" y="200">recipe</text>
+        <text class="e-lbl" x="610" y="294">element plan</text>
+        <text class="e-lbl" x="610" y="388">scored candidates</text>
+        <text class="e-lbl" x="610" y="482">packed set</text>
+        <text class="e-lbl" x="610" y="576">package</text>
+        <text class="e-lbl" x="610" y="671">+ assembly_ref</text>
+        <text class="e-lbl" x="610" y="763">return (MCP/REST)</text>
+
+        <!-- ===== CONFIG-AS-CODE (left, data-in dashed) ===== -->
+        <g><rect class="d-cfg" x="40" y="110" width="200" height="28" rx="7"/><text class="d-t" x="50" y="128">Workflow / Recipe Catalog</text></g>
+        <g><rect class="d-cfg" x="40" y="144" width="200" height="28" rx="7"/><text class="d-t" x="50" y="162">JTBD Catalog</text></g>
+        <g><rect class="d-cfg" x="40" y="208" width="200" height="28" rx="7"/><text class="d-t" x="50" y="226">Metrics Catalog (descriptors)</text></g>
+        <g><rect class="d-cfg" x="40" y="242" width="200" height="28" rx="7"/><text class="d-t" x="50" y="260">Signal Taxonomy</text></g>
+        <g><rect class="d-cfg" x="40" y="306" width="200" height="28" rx="7"/><text class="d-t" x="50" y="324">Precedence Table</text></g>
+        <path class="e-in" marker-end="url(#mk-in)" d="M240,124 L473,142"/>
+        <path class="e-in" marker-end="url(#mk-in)" d="M240,158 L473,164"/>
+        <path class="e-in" marker-end="url(#mk-in)" d="M240,222 L473,236"/>
+        <path class="e-in" marker-end="url(#mk-in)" d="M240,256 L473,256"/>
+        <path class="e-in" marker-end="url(#mk-in)" d="M240,320 L473,338"/>
+        <!-- config-in arrow labels -->
+        <text class="e-lbl" x="250" y="118">recipe map</text>
+        <text class="e-lbl" x="250" y="152">jtbd</text>
+        <text class="e-lbl" x="250" y="216">descriptors</text>
+        <text class="e-lbl" x="250" y="250">signal_types</text>
+        <text class="e-lbl" x="250" y="314">precedence</text>
+
+        <!-- clarify / fallback branch (top-left) -->
+        <g><rect class="d-svc" x="270" y="24" width="170" height="42" rx="9" style="stroke:var(--bad)"/>
+          <text class="d-t" x="355" y="42" text-anchor="middle" style="fill:var(--bad)">clarify-back / fallback</text>
+          <text class="d-s" x="355" y="56" text-anchor="middle">to caller (F11/F14)</text></g>
+        <path class="e-branch" marker-end="url(#mk-branch)" d="M475,130 Q420,90 405,68"/>
+
+        <!-- ===== NEIGHBORS & SINKS (right) ===== -->
+        <!-- 3C governance -->
+        <g><rect class="d-svc" x="960" y="208" width="205" height="46" rx="9"/>
+          <text class="d-t" x="1062" y="228" text-anchor="middle">3C Governance</text>
+          <text class="d-s" x="1062" y="244" text-anchor="middle">PolicyDecision (redaction set)</text></g>
+        <path class="e-in" marker-end="url(#mk-in)" d="M960,238 L727,244"/>
+        <text class="e-lbl" x="845" y="234" text-anchor="middle">◂ redaction set</text>
+
+        <!-- 3D orchestrator -->
+        <g><rect class="d-svc" x="960" y="300" width="205" height="52" rx="9"/>
+          <text class="d-t" x="1062" y="322" text-anchor="middle">3D Retrieval Orchestrator</text>
+          <text class="d-s" x="1062" y="338" text-anchor="middle">parallel fan-out over L1–L6</text></g>
+        <!-- fan_out (control/emit) M1 -> 3D ; candidates (data-in) 3D -> M3 : the retrieval cycle -->
+        <path class="e-out" marker-end="url(#mk-out)" d="M727,150 C880,150 960,250 990,298"/>
+        <path class="e-in"  marker-end="url(#mk-in)"  d="M960,332 C850,344 800,338 727,332"/>
+        <text class="e-lbl" x="852" y="200" text-anchor="middle">fan_out ▸</text>
+        <text class="e-lbl" x="846" y="360" text-anchor="middle">◂ candidates</text>
+
+        <!-- L5 episodic + dataset gen -->
+        <g><rect class="d-svc" x="960" y="406" width="205" height="48" rx="9"/>
+          <text class="d-t" x="1062" y="426" text-anchor="middle">L5 Episodic + dataset gen</text>
+          <text class="d-s" x="1062" y="442" text-anchor="middle">learned weight deltas (human-gated)</text></g>
+        <!-- deltas into M3 (learning) -->
+        <path class="e-learn" marker-end="url(#mk-learn)" d="M960,432 C850,402 800,372 727,356"/>
+        <text class="e-lblL" x="852" y="392" text-anchor="middle">◂ learned deltas</text>
+
+        <!-- Audit + lineage -->
+        <g><rect class="d-svc" x="960" y="494" width="205" height="48" rx="9"/>
+          <text class="d-t" x="1062" y="514" text-anchor="middle">Audit + Lineage</text>
+          <text class="d-s" x="1062" y="530" text-anchor="middle">DynamoDB·S3 / OpenLineage·OpenSearch</text></g>
+        <path class="e-out" marker-end="url(#mk-out)" d="M727,522 L958,518"/>
+        <text class="e-lbl" x="845" y="512" text-anchor="middle">audit + lineage ▸</text>
+
+        <!-- Episode bus -->
+        <g><rect class="d-svc" x="960" y="588" width="205" height="48" rx="9" style="stroke:var(--agent)"/>
+          <text class="d-t" x="1062" y="608" text-anchor="middle" style="fill:var(--agent)">Episode bus</text>
+          <text class="d-s" x="1062" y="624" text-anchor="middle">EventBridge · Kinesis → S3</text></g>
+        <path class="e-learn" marker-end="url(#mk-learn)" d="M727,618 L958,612"/>
+        <text class="e-lblL" x="845" y="604" text-anchor="middle">outcome + ref ▸</text>
+        <!-- bus -> L5 (vertical, learning cycle) -->
+        <path class="e-learn" marker-end="url(#mk-learn)" d="M1062,588 L1062,456"/>
+        <text class="e-lblL" x="1072" y="524">aggregate ▴</text>
+
+        <!-- write-back: agent -> MutationEnvelope -> SoR -->
+        <g><rect class="d-svc" x="40" y="780" width="250" height="48" rx="9" style="stroke:var(--accent)"/>
+          <text class="d-t" x="165" y="800" text-anchor="middle">Systems of record (write-back)</text>
+          <text class="d-s" x="165" y="816" text-anchor="middle">MutationEnvelope · agent_asserted ≠ truth</text></g>
+        <path class="e-branch" marker-end="url(#mk-branch)" style="stroke:var(--accent)" d="M475,804 L292,804"/>
+        <text class="e-lbl" x="383" y="796" text-anchor="middle">◂ write-back</text>
+      </svg>
+      </div>
+      <p class="muted" style="margin-top:8px">Boxes in navy are the assembler's six in-process modules; white boxes are separate services it calls; orange is the emitted output. The assembler imports only <code>ports/</code> Protocols (page 13), so every neighbor here is a swappable adapter.</p>
+
+      <h2>The three cycles (why this is not a straight pipeline)</h2>
+      <div class="grid g3">
+        <div class="card"><div class="tag det">cycle 1 · synchronous</div><h3>Retrieval loop</h3><p class="muted">Module 1 binds the recipe and emits its <code>fan_out</code> limits to <b>3D</b>; 3D reaches across L1–L6 in parallel and returns <b>candidates</b> to module 3. A request/response loop inside one call — the assembler scopes retrieval, then consumes its result.</p></div>
+        <div class="card"><div class="tag agent">cycle 2 · async · slow</div><h3>Learning loop</h3><p class="muted">Module 6 stamps <code>assembly_ref</code>; the agent's outcome flows <code>ctx.episode.record</code> → Episode bus → <b>L5 / dataset gen</b> → <b>human-gated</b> weight deltas → back into module 3's trust score on future requests. The loop <i>improves</i> the recipe; it never <i>improvises</i> live (ADR-0003).</p></div>
+        <div class="card"><div class="tag ok">cycle 3 · outer</div><h3>Write-back loop</h3><p class="muted">The agent acts on the package and may write a fact back via a <code>MutationEnvelope</code> (carrying <code>assembly_ref</code>); it lands in a system of record, lineage-tagged and never treated as truth unless promoted, then re-enters as a future candidate through ingestion (Stage 2).</p></div>
+      </div>
+
+      <h2>Reading the three flow types</h2>
+      <table>
+        <tr><th>Flow</th><th>What moves</th><th>On the diagram</th><th>Timing</th></tr>
+        <tr><td><b>Control flow</b></td><td>execution passing module 1 → 6, plus branch/refuse exits</td><td>solid dark spine; red dotted branches</td><td>per request, in order</td></tr>
+        <tr><td><b>Data in</b></td><td>config-as-code (catalogs, taxonomy, precedence) + runtime reads (PolicyDecision, candidates)</td><td>dashed teal, left + right → modules</td><td>read at the module that needs it</td></tr>
+        <tr><td><b>Emit / out</b></td><td>ContextPackage → agent; AuditRecord + lineage</td><td>solid orange, → bottom + right</td><td>at finalize / return</td></tr>
+        <tr><td><b>Learning cycle</b></td><td>outcome → deltas → weights</td><td>thick purple loop (M6 → bus → L5 → M3)</td><td>offline, human-gated</td></tr>
+      </table>
+
+      <div class="band core"><div class="blabel">The shape in one sentence</div><p style="color:#dce4ef">A straight control-flow pipeline (1→6) with data read in at each step, wrapped by three loops: a fast synchronous retrieval loop with 3D, a slow human-gated learning loop through episodic memory, and an outer write-back loop into the systems of record — which is exactly why the same modules behave differently as the customer's data and outcomes accrue.</p></div>
+    </section>
+
+  </main>
+</div>
+<div id="pop"></div>
+
+<script>
+(function(){
+  "use strict";
+  var pages=["overview","boundary","questions","lifecycle","architecture","weights","examples","eval","ctxarch","builddeploy","internals","awsdeploy","reposkel","package","agentuse","exits","sysdiagram"];
+  var nav=document.getElementById("nav");
+  var navBtns=Array.prototype.slice.call(nav.querySelectorAll("button[data-p]"));
+  function safe(fn){try{fn();}catch(e){}}
+  function currentPage(){var s=document.querySelector(".page.show");return s?s.id:"overview";}
+  var pop=document.getElementById("pop");
+  function hidePop(){pop.style.display="none";}
+
+  function show(id,push){
+    if(pages.indexOf(id)<0)id="overview";
+    document.querySelectorAll(".page").forEach(function(p){p.classList.toggle("show",p.id===id);});
+    navBtns.forEach(function(b){b.classList.toggle("active",b.getAttribute("data-p")===id);});
+    safe(function(){window.scrollTo(0,0);});
+    if(push)safe(function(){history.pushState({p:id},"","#"+id);});
+    hidePop();
+  }
+  navBtns.forEach(function(b){b.addEventListener("click",function(){show(b.getAttribute("data-p"),true);
+    safe(function(){if(window.innerWidth<=760)nav.classList.remove("open");});
+  });});
+  document.querySelectorAll("[data-go]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();show(a.getAttribute("data-go"),true);});});
+
+  document.addEventListener("keydown",function(e){
+    if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+    var cur=pages.indexOf(currentPage());
+    if(e.key==="ArrowDown"){e.preventDefault();show(pages[Math.min(pages.length-1,cur+1)],true);}
+    else if(e.key==="ArrowUp"){e.preventDefault();show(pages[Math.max(0,cur-1)],true);}
+    else if(e.key==="Escape"){hidePop();}
+  });
+
+  function fromHash(){var h="";safe(function(){h=(location.hash||"").replace("#","");});return h;}
+  safe(function(){window.addEventListener("popstate",function(){show(fromHash()||"overview",false);});});
+  show(fromHash()||"overview",false);
+
+  var root=document.documentElement;
+  var saved=null; safe(function(){saved=localStorage.getItem("asm-theme");});
+  if(saved)root.setAttribute("data-theme",saved);
+  document.getElementById("theme").addEventListener("click",function(){
+    var cur=root.getAttribute("data-theme");
+    var next=(cur==="dark")?"light":(cur==="light"?"auto":"dark");
+    root.setAttribute("data-theme",next);
+    safe(function(){localStorage.setItem("asm-theme",next);});
+  });
+
+  var menu=document.getElementById("menu");
+  if(menu)menu.addEventListener("click",function(){nav.classList.toggle("open");});
+
+  document.addEventListener("click",function(e){
+    var t=e.target;
+    if(t&&t.classList&&t.classList.contains("g")){
+      e.stopPropagation();
+      pop.innerHTML="<b>"+(t.textContent)+"</b><br>"+t.getAttribute("data-def");
+      pop.style.display="block";
+      var r=t.getBoundingClientRect();
+      var top=r.bottom+window.scrollY+8;
+      var left=Math.min(r.left+window.scrollX, window.scrollX+document.documentElement.clientWidth-330);
+      pop.style.top=top+"px"; pop.style.left=Math.max(8,left)+"px";
+    } else if(t!==pop && !pop.contains(t)){ hidePop(); }
+  });
+})();
+</script>
+</body>
+</html>

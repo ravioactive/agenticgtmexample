@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ruvu.ai/contracts/context-package.schema.json",
+  "title": "ContextPackage",
+  "description": "The Assembler's self-describing output: the contract every agent validates against and the eval harness asserts against (resolves red-team F5). One package per request. Every fact carries receipts (source, valid/transaction time, freshness, lineage, confidence). GOVERNANCE (F8): all sections, including semantic_metrics.variant_index and descriptor metadata, are post-redaction; disambiguation runs AFTER the PolicyDecision filter, so siblings the caller may not see never appear. CONFIDENCE (F9): package_confidence is a min-bounded weighted mean (see meta.package_confidence).",
+  "type": "object",
+  "required": ["meta", "sections", "provenance_index"],
+  "additionalProperties": false,
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["assembly_ref", "recipe_id", "recipe_version", "as_of", "grain", "lineage_id", "package_confidence", "coverage"],
+      "additionalProperties": false,
+      "properties": {
+        "assembly_ref": { "type": "string", "description": "recipe_id@recipe_version#package_hash; the write-back loop links outcomes to this" },
+        "recipe_id": { "type": "string" },
+        "recipe_version": { "type": "string" },
+        "motion": { "type": "string", "enum": ["self_serve", "sales_assisted", "agnostic"] },
+        "jtbd_ref": { "type": "string" },
+        "as_of": { "type": "string", "description": "bi-temporal as-of the package answers (valid-time)" },
+        "grain": { "type": "string", "enum": ["individual", "workspace", "domain", "account", "mixed"] },
+        "lineage_id": { "type": "string", "description": "minted at ingress (F6)" },
+        "recipe_confidence": { "type": "number", "minimum": 0, "maximum": 1, "description": "3A lifecycle/motion classification confidence; low => generic_fallback was used" },
+        "package_confidence": {
+          "type": "number", "minimum": 0, "maximum": 1,
+          "description": "min-bounded weighted mean: weighted mean of per-fact confidence weighted by tokens-in-package, then lower-bounded by the minimum confidence among satisfied pinned+required elements. One untrustworthy required fact therefore caps the package."
+        },
+        "coverage": {
+          "type": "object",
+          "description": "Which required elements were satisfied (F: required_floor accounting).",
+          "required": ["required_satisfied", "required_total"],
+          "additionalProperties": false,
+          "properties": {
+            "required_satisfied": { "type": "integer", "minimum": 0 },
+            "required_total": { "type": "integer", "minimum": 0 },
+            "missing": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "evictions": {
+          "type": "array",
+          "description": "Candidates dropped to fit the token budget (F4 accounting).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "element_id": { "type": "string" },
+              "reason": { "type": "string", "enum": ["budget", "sub_budget_cap", "below_trust", "redacted", "stale_withheld", "source_unavailable"] },
+              "trust": { "type": "number" },
+              "tokens": { "type": "integer" }
+            }
+          }
+        }
+      }
+    },
+    "sections": {
+      "type": "object",
+      "description": "The assembled, typed context, keyed by element id. Only elements that survived governance + packing appear.",
+      "additionalProperties": false,
+      "properties": {
+        "semantic_metrics": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/metricFact" }
+        },
+        "graph_facts": { "type": "array", "items": { "$ref": "#/$defs/fact" } },
+        "vector_chunks": { "type": "array", "items": { "$ref": "#/$defs/chunk" } },
+        "doc_refs": { "type": "array", "items": { "$ref": "#/$defs/docRef" } },
+        "episodic_summary": { "type": "array", "items": { "$ref": "#/$defs/fact" } },
+        "session_user": { "type": "object" }
+      }
+    },
+    "provenance_index": {
+      "type": "array",
+      "description": "Pinned: per-fact provenance, addressable by ref.",
+      "items": { "$ref": "#/$defs/provenance" }
+    }
+  },
+  "$defs": {
+    "provenance": {
+      "type": "object",
+      "required": ["ref", "source", "as_of", "lineage_id"],
+      "additionalProperties": false,
+      "properties": {
+        "ref": { "type": "string" },
+        "source": { "type": "string" },
+        "valid_time": { "type": "string" },
+        "transaction_time": { "type": "string" },
+        "as_of": { "type": "string" },
+        "freshness": { "type": "string" },
+        "stale": { "type": "boolean", "default": false },
+        "lineage_id": { "type": "string" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "metricFact": {
+      "type": "object",
+      "required": ["requested", "resolved", "value", "unit", "descriptor", "provenance_ref"],
+      "additionalProperties": false,
+      "properties": {
+        "requested": { "type": "string", "description": "what the recipe/agent asked for (id, alias, or bare domain)" },
+        "resolved": { "type": "string", "description": "the metric_id actually returned" },
+        "value": { "type": ["number", "string", "null"] },
+        "unit": { "type": "string" },
+        "descriptor": {
+          "type": "object",
+          "description": "Governed definition shipped with the value (post-redaction).",
+          "required": ["definition", "owner", "version"],
+          "additionalProperties": false,
+          "properties": {
+            "definition": { "type": "string" },
+            "formula_ref": { "type": "string" },
+            "owner": { "type": "string" },
+            "version": { "type": "string" }
+          }
+        },
+        "ambiguous_metric": { "type": "boolean", "default": false },
+        "variant_index": {
+          "type": "array",
+          "description": "Sibling metrics in the family the agent could have meant. POST-REDACTION (F8): siblings the caller may not access are excluded entirely.",
+          "items": {
+            "type": "object",
+            "required": ["id", "def"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "def": { "type": "string" },
+              "use_when": { "type": "string" }
+            }
+          }
+        },
+        "provenance_ref": { "type": "string" }
+      }
+    },
+    "fact": {
+      "type": "object",
+      "required": ["value", "provenance_ref"],
+      "additionalProperties": false,
+      "properties": {
+        "key": { "type": "string" },
+        "value": {},
+        "provenance_ref": { "type": "string" }
+      }
+    },
+    "chunk": {
+      "type": "object",
+      "required": ["text", "provenance_ref"],
+      "additionalProperties": false,
+      "properties": {
+        "text": { "type": "string" },
+        "score": { "type": "number" },
+        "provenance_ref": { "type": "string" }
+      }
+    },
+    "docRef": {
+      "type": "object",
+      "required": ["uri", "provenance_ref"],
+      "additionalProperties": false,
+      "properties": {
+        "uri": { "type": "string", "description": "lazy original via MCP resource" },
+        "title": { "type": "string" },
+        "provenance_ref": { "type": "string" }
+      }
+    }
+  }
+}

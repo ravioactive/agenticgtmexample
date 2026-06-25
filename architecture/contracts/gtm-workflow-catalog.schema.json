@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ruvu.ai/contracts/gtm-workflow-catalog.schema.json",
+  "title": "GTMWorkflowCatalog",
+  "description": "The executable form of a canonical GTM workflow: a keyed map of lifecycle event + deliverable to AssemblyRecipe, with the default (shipped) library and tenant override/inheritance rules. Swapping this catalog is how the same Assembler runs a different motion (SMB subscription vs enterprise stages). RESOLUTION ORDER (ADR-0010): extends parent < default catalog < tenant_override deep-merge, with inheritance.locked_fields enforced last as a hard ceiling a tenant override cannot change.",
+  "type": "object",
+  "required": ["catalog_id", "motion", "version", "recipes", "binding"],
+  "additionalProperties": false,
+  "properties": {
+    "catalog_id": { "type": "string", "description": "e.g. smb_direct_subscription" },
+    "motion": { "type": "string", "enum": ["smb_direct_subscription", "enterprise_account", "b2c_individual", "custom"] },
+    "version": { "type": "string" },
+    "tier": { "type": "string", "enum": ["default", "tenant_override"], "default": "default", "description": "default = shipped opinionated library; tenant_override = customer delta on top" },
+    "extends_catalog": { "type": "string", "description": "For tenant_override catalogs: the default catalog_id it overrides" },
+    "recipes": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Recipes defined or overridden by this catalog (see assembly-recipe.schema.json)",
+      "items": { "$ref": "https://ruvu.ai/contracts/assembly-recipe.schema.json" }
+    },
+    "binding": {
+      "type": "object",
+      "description": "How a RequestContext.intent.lifecycle_event resolves to a recipe.",
+      "required": ["map", "fallback_recipe", "low_confidence_threshold"],
+      "additionalProperties": false,
+      "properties": {
+        "map": {
+          "type": "object",
+          "description": "lifecycle_event -> deliverable -> recipe_id",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          }
+        },
+        "fallback_recipe": { "type": "string", "description": "recipe_id used on recipe-miss / unknown event" },
+        "low_confidence_threshold": { "type": "number", "minimum": 0, "maximum": 1, "description": "below this 3A classification confidence, bind fallback and flag" }
+      }
+    },
+    "inheritance": {
+      "type": "object",
+      "description": "How tenant_override merges over default.",
+      "additionalProperties": false,
+      "properties": {
+        "merge_strategy": { "type": "string", "enum": ["deep_merge", "replace"], "default": "deep_merge" },
+        "locked_fields": { "type": "array", "items": { "type": "string" }, "description": "recipe fields a tenant may NOT override (e.g. required_floor for financial recipes)" }
+      }
+    }
+  }
+}

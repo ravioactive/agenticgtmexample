@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Context Layer — RuVu · v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0F1318; --panel:#171C24; --panel2:#1D2330; --line:#2A3242;
+  --txt:#E8EBF1; --mut:#9AA3B4; --dim:#6B7384;
+  --amber:#F5A623; --amber2:#FFC65C;
+  --mag:#EC4899; --grn:#22C08A; --ind:#8B93F8; --red:#F26D6D;
+  --radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:'IBM Plex Sans',-apple-system,Segoe UI,sans-serif;overflow:hidden}
+::selection{background:rgba(245,166,35,.3)}
+
+#progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--amber),var(--amber2));z-index:50;transition:width .35s ease;width:0}
+#counter{position:fixed;bottom:18px;right:24px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--dim);z-index:50;letter-spacing:.08em}
+#hint{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--dim);z-index:50;font-family:'IBM Plex Mono',monospace;letter-spacing:.06em;opacity:.8}
+
+#rail{position:fixed;left:0;top:0;bottom:0;width:64px;border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;gap:10px;padding:0 14px;z-index:40;background:rgba(15,19,24,.7);backdrop-filter:blur(4px)}
+.rp{height:30px;border-radius:7px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--dim);transition:all .4s ease}
+.rp[data-p="1"].on,.rp[data-p="2"].on{border-color:var(--mag);color:var(--mag);box-shadow:0 0 14px rgba(236,72,153,.25)}
+.rp[data-p="3"].on,.rp[data-p="4"].on{border-color:var(--grn);color:var(--grn);box-shadow:0 0 14px rgba(34,192,138,.25)}
+.rp[data-p="5"].on{border-color:var(--amber);color:var(--amber);box-shadow:0 0 18px rgba(245,166,35,.45);background:rgba(245,166,35,.08)}
+.rp[data-p="6"].on{border-color:var(--ind);color:var(--ind);box-shadow:0 0 14px rgba(139,147,248,.25)}
+.rp[data-p="7"].on{border-color:var(--txt);color:var(--txt)}
+.rp.pulse{animation:railpulse 2.4s ease-in-out infinite}
+@keyframes railpulse{0%,100%{box-shadow:0 0 10px rgba(245,166,35,.25)}50%{box-shadow:0 0 24px rgba(245,166,35,.6)}}
+
+.slide{position:absolute;inset:0;padding:50px 70px 56px 130px;display:none;flex-direction:column;overflow:hidden}
+.slide.active{display:flex;animation:slidein .45s ease}
+@keyframes slidein{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);margin-bottom:13px}
+.eyebrow.m{color:var(--mag)} .eyebrow.g{color:var(--grn)} .eyebrow.i{color:var(--ind)}
+h1{font-family:'Space Grotesk',sans-serif;font-size:52px;line-height:1.06;font-weight:700;letter-spacing:-.015em}
+h2{font-family:'Space Grotesk',sans-serif;font-size:33px;line-height:1.12;font-weight:600;letter-spacing:-.01em;margin-bottom:6px}
+h3{font-family:'Space Grotesk',sans-serif;font-size:16.5px;font-weight:600}
+.sub{color:var(--mut);font-size:16px;line-height:1.55;max-width:900px;margin-top:8px}
+.body-wrap{flex:1;display:flex;flex-direction:column;justify-content:flex-start;margin-top:22px;min-height:0}
+strong{color:var(--txt);font-weight:600}
+em{color:var(--amber2);font-style:normal}
+.mono{font-family:'IBM Plex Mono',monospace}
+
+.frag{opacity:0;transform:translateY(12px);transition:opacity .45s ease,transform .45s ease}
+.frag.show{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.frag{transition:none;transform:none}.slide.active{animation:none}.rp.pulse{animation:none}}
+
+.grid{display:grid;gap:15px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 21px}
+.card h3{margin-bottom:7px}
+.card p{color:var(--mut);font-size:13.5px;line-height:1.55}
+.card .tag{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding:3px 9px;border-radius:99px;margin-bottom:11px;border:1px solid}
+.tag.a{color:var(--amber);border-color:rgba(245,166,35,.45);background:rgba(245,166,35,.07)}
+.tag.m{color:var(--mag);border-color:rgba(236,72,153,.45);background:rgba(236,72,153,.07)}
+.tag.g{color:var(--grn);border-color:rgba(34,192,138,.45);background:rgba(34,192,138,.07)}
+.tag.i{color:var(--ind);border-color:rgba(139,147,248,.45);background:rgba(139,147,248,.07)}
+.tag.r{color:var(--red);border-color:rgba(242,109,109,.45);background:rgba(242,109,109,.07)}
+.accent-top{border-top:3px solid var(--amber)}
+.accent-top.m{border-top-color:var(--mag)}.accent-top.g{border-top-color:var(--grn)}.accent-top.i{border-top-color:var(--ind)}
+
+pre{background:#0B0E13;border:1px solid var(--line);border-radius:10px;padding:13px 15px;font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.58;color:#C9D2E3;overflow:auto}
+pre .k{color:var(--mag)} pre .s{color:var(--grn)} pre .n{color:var(--amber2)} pre .c{color:var(--dim)} pre .f{color:var(--ind)}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);text-align:left;padding:7px 11px;border-bottom:1px solid var(--line)}
+td{padding:8px 11px;border-bottom:1px solid rgba(42,50,66,.55);color:var(--mut);vertical-align:top;line-height:1.45}
+td:first-child{color:var(--txt);font-weight:500}
+tr:last-child td{border-bottom:none}
+
+.flow{display:flex;align-items:stretch;gap:0;margin-top:6px}
+.fstep{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px 13px;transition:border-color .4s,box-shadow .4s}
+.fstep .num{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--dim);letter-spacing:.12em}
+.fstep h3{font-size:14px;margin:5px 0 6px}
+.fstep p{font-size:11.5px;color:var(--mut);line-height:1.5}
+.farrow{width:32px;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:18px;flex:none}
+.slide.active .fstep{animation:stepglow 9s ease-in-out infinite}
+.slide.active .fstep:nth-child(1){animation-delay:0s}
+.slide.active .fstep:nth-child(3){animation-delay:1.8s}
+.slide.active .fstep:nth-child(5){animation-delay:3.6s}
+.slide.active .fstep:nth-child(7){animation-delay:5.4s}
+.slide.active .fstep:nth-child(9){animation-delay:7.2s}
+@keyframes stepglow{0%,18%,100%{border-color:var(--line);box-shadow:none}6%,12%{border-color:var(--amber);box-shadow:0 0 22px rgba(245,166,35,.35)}}
+@media (prefers-reduced-motion:reduce){.slide.active .fstep{animation:none}}
+
+.stack{display:flex;flex-direction:column;gap:8px}
+.layer{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:10px 17px}
+.layer .ln{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--dim);width:150px;flex:none;letter-spacing:.08em;text-transform:uppercase}
+.layer .lc{font-size:13px;color:var(--mut);line-height:1.45}
+.layer .lc strong{color:var(--txt)}
+.layer .lat{margin-left:auto;flex:none;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--dim);background:#0B0E13;border:1px solid var(--line);border-radius:6px;padding:3px 8px}
+.layer.am{border-left-color:var(--amber);background:linear-gradient(90deg,rgba(245,166,35,.07),var(--panel) 45%)}
+.layer.mg{border-left-color:var(--mag)} .layer.gn{border-left-color:var(--grn)} .layer.id{border-left-color:var(--ind)}
+.layer.spine{border:1px solid rgba(245,166,35,.6);border-left:4px solid var(--amber);box-shadow:0 0 18px rgba(245,166,35,.15)}
+
+.title-slide{justify-content:center}
+.tplanes{display:flex;flex-direction:column;gap:7px;width:300px;position:absolute;right:80px;top:50%;transform:translateY(-50%)}
+.tp{height:38px;border-radius:9px;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;padding:0 16px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--dim);opacity:0;animation:tpin .5s ease forwards}
+.tp:nth-child(1){animation-delay:.15s}.tp:nth-child(2){animation-delay:.3s}.tp:nth-child(3){animation-delay:.45s}.tp:nth-child(4){animation-delay:.6s}.tp:nth-child(5){animation-delay:.75s}.tp:nth-child(6){animation-delay:.9s}.tp:nth-child(7){animation-delay:1.05s}
+@keyframes tpin{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.tp.hero{border-color:var(--amber);color:var(--amber);background:rgba(245,166,35,.08);box-shadow:0 0 26px rgba(245,166,35,.35);animation:tpin .5s ease forwards, railpulse 2.6s ease-in-out 1.3s infinite}
+@media (prefers-reduced-motion:reduce){.tp{animation:none;opacity:1}.tp.hero{animation:none}}
+
+.kicker{font-family:'IBM Plex Mono',monospace;color:var(--amber);letter-spacing:.22em;text-transform:uppercase;font-size:13px;margin-bottom:22px}
+.brand{position:absolute;bottom:50px;left:130px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--dim);letter-spacing:.1em}
+
+.two-col{display:grid;grid-template-columns:1.05fr .95fr;gap:26px;flex:1;min-height:0}
+.note{border-left:3px solid var(--amber);background:rgba(245,166,35,.06);padding:11px 15px;border-radius:0 10px 10px 0;font-size:13px;color:var(--mut);line-height:1.55}
+.note strong{color:var(--amber2)}
+.note.m{border-left-color:var(--mag);background:rgba(236,72,153,.06)} .note.m strong{color:var(--mag)}
+.note.g{border-left-color:var(--grn);background:rgba(34,192,138,.06)} .note.g strong{color:var(--grn)}
+.qline{font-family:'Space Grotesk',sans-serif;font-size:18px;line-height:1.45;color:var(--txt);border-left:3px solid var(--amber);padding:6px 0 6px 18px;margin:12px 0}
+.qline span{color:var(--dim);font-size:12.5px;font-family:'IBM Plex Mono',monospace;display:block;margin-top:6px;letter-spacing:.05em}
+ul.tight{list-style:none}
+ul.tight li{padding:6px 0 6px 22px;position:relative;color:var(--mut);font-size:13.5px;line-height:1.5;border-bottom:1px solid rgba(42,50,66,.4)}
+ul.tight li:last-child{border-bottom:none}
+ul.tight li::before{content:"▸";position:absolute;left:2px;color:var(--amber)}
+.bigword{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:600;line-height:1.25}
+.bigword em{color:var(--amber)}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<div id="counter"></div>
+<div id="hint">← → / space / click to advance</div>
+
+<aside id="rail">
+  <div class="rp" data-p="1">P1</div><div class="rp" data-p="2">P2</div><div class="rp" data-p="3">P3</div>
+  <div class="rp" data-p="4">P4</div><div class="rp" data-p="5">P5</div><div class="rp" data-p="6">P6</div><div class="rp" data-p="7">P7</div>
+</aside>
+
+<!-- 1 · TITLE -->
+<section class="slide title-slide" data-planes="5">
+  <div class="kicker">RuVu · Agentic GTM Architecture · v3</div>
+  <h1>The Context Layer.<br>The system of record<br>for agentic GTM.</h1>
+  <p class="sub" style="margin-top:24px;max-width:620px">Agents are becoming interchangeable. The governed, resolved, provenance-tagged context they reason over is not. This is the low-level design — and why it's the moat.</p>
+  <div class="tplanes">
+    <div class="tp">PLANE 01 · INTERACTION</div>
+    <div class="tp">PLANE 02 · ORCHESTRATION</div>
+    <div class="tp">PLANE 03 · AGENT CAPABILITIES</div>
+    <div class="tp">PLANE 04 · TOOLS / MCP GATEWAY</div>
+    <div class="tp hero">PLANE 05 · CONTEXT &amp; MEMORY ◀</div>
+    <div class="tp">PLANE 06 · DATA &amp; SYSTEMS</div>
+    <div class="tp">PLANE 07 · GOVERNANCE</div>
+  </div>
+  <div class="brand">ruvu.ai · agentic AI for enterprise GTM</div>
+</section>
+
+<!-- 2 · THESIS -->
+<section class="slide" data-planes="5">
+  <div class="eyebrow">The Thesis</div>
+  <h2>Agents don't fail at reasoning. They fail at context.</h2>
+  <div class="body-wrap">
+    <div class="grid g3">
+      <div class="card frag accent-top">
+        <div class="tag a">Observation 01</div>
+        <h3>Models are commoditizing</h3>
+        <p>Every agent runtime — Agentforce, Sierra, Glean, custom builds — sits on the same handful of frontier models. Reasoning quality is converging. Switching cost on the agent is falling toward zero.</p>
+      </div>
+      <div class="card frag accent-top">
+        <div class="tag a">Observation 02</div>
+        <h3>Context is not commoditizing</h3>
+        <p>Your metric definitions, account relationships, call history, deal trajectories — resolved, governed, and assembled per-question — exist nowhere off the shelf. This is the asset that compounds.</p>
+      </div>
+      <div class="card frag accent-top">
+        <div class="tag a">Observation 03</div>
+        <h3>GTM is the hardest case</h3>
+        <p>Contested metric definitions, conflicting sources of truth, bi-temporal state, identity fragmentation across CRM, MAP, product telemetry, and support. Generic RAG produces confident wrong answers here.</p>
+      </div>
+    </div>
+    <div class="note frag" style="margin-top:20px"><strong>The pitch in one sentence:</strong> we build the layer that turns your fragmented GTM data estate into a single, governed, agent-readable context — so any agent runtime you choose, today or in three years, reasons over the truth.</div>
+  </div>
+</section>
+
+<!-- 3 · PROBLEM -->
+<section class="slide" data-planes="56">
+  <div class="eyebrow">The Problem · Why GTM Data Breaks Agents</div>
+  <h2>Four structural failures generic RAG cannot survive</h2>
+  <div class="body-wrap">
+    <div class="grid g2">
+      <div class="card frag"><div class="tag r">Failure 01</div><h3>Contested definitions</h3>
+        <p>"Pipeline coverage," "NRR," "win rate" — RevOps, Finance, and Sales each hold a different formula. An LLM writing raw SQL picks one arbitrarily and returns a number the CFO won't recognize. <strong>Trust dies on the first wrong metric.</strong></p></div>
+      <div class="card frag"><div class="tag r">Failure 02</div><h3>Identity fragmentation</h3>
+        <p>"Acme Corp" in the CRM, "Acme Corporation" in the warehouse, <span class="mono">acme.com</span> in product logs, "Acme" in a Gong transcript. Without resolution, the agent retrieves four partial pictures and stitches a fiction.</p></div>
+      <div class="card frag"><div class="tag r">Failure 03</div><h3>Bi-temporal state</h3>
+        <p>The deal's stage <strong>today</strong> ≠ its stage <strong>when the forecast locked</strong>. GTM questions are full of "as-of" reasoning. Most RAG systems store only current state — structurally amnesiac about time.</p></div>
+      <div class="card frag"><div class="tag r">Failure 04</div><h3>Conflicting truth</h3>
+        <p>CRM says $200K. CPQ says $180K. The rep's forecast says $150K. Without a per-field source-of-truth precedence policy, the agent silently picks one — and can't explain why when challenged.</p></div>
+    </div>
+    <div class="note frag" style="margin-top:18px"><strong>Diagnostic question for the room:</strong> "When a rep asks your current tooling for the expansion potential of one account — how many systems does a human reconcile by hand, and do two reps asking the same question get the same answer?"</div>
+  </div>
+</section>
+
+<!-- 4 · REFRAME -->
+<section class="slide" data-planes="5">
+  <div class="eyebrow">The Reframe</div>
+  <h2>Not a pile of databases. Four retrieval problems.</h2>
+  <p class="sub">Each substrate answers a different <em>shape</em> of question, with different freshness, governance, and grounding requirements. Routing a question to the wrong substrate is the #1 source of agentic GTM failure.</p>
+  <div class="body-wrap">
+    <div class="card frag" style="padding:8px 6px">
+      <table>
+        <tr><th style="width:23%">Question shape</th><th style="width:27%">Example</th><th style="width:21%">Substrate</th><th>Why not the others</th></tr>
+        <tr><td>How much / how many</td><td class="mono" style="font-size:11.5px">"NRR for EMEA mid-market, QoQ"</td><td><span class="tag a" style="margin:0">Semantic layer</span></td><td>Vectors approximate; graphs don't aggregate. Numbers must be deterministic &amp; reproducible.</td></tr>
+        <tr><td>Who / how connected</td><td class="mono" style="font-size:11.5px">"Accounts w/ open opp + escalation + champion who changed roles"</td><td><span class="tag g" style="margin:0">Knowledge graph</span></td><td>Multi-hop joins. Similarity search is structurally blind to relationships.</td></tr>
+        <tr><td>What was said / written</td><td class="mono" style="font-size:11.5px">"Objections raised on the last 3 Acme calls"</td><td><span class="tag i" style="margin:0">Vector store</span></td><td>Unstructured prose. SQL and graph can't search meaning. Raw originals live in the document store.</td></tr>
+        <tr><td>What happened before</td><td class="mono" style="font-size:11.5px">"Which expansion plays converted for accounts like this"</td><td><span class="tag m" style="margin:0">Episodic + user memory</span></td><td>Trajectories and outcomes — agent actions linked to results, scoped per rep/account team.</td></tr>
+      </table>
+    </div>
+    <div class="bigword frag" style="margin-top:24px">Real GTM questions decompose into <em>all four at once</em> — which is why the layer above them is where the engineering actually lives.</div>
+  </div>
+</section>
+
+<!-- 5 · SEMANTIC -->
+<section class="slide" data-planes="5">
+  <div class="eyebrow">Substrate 01 · Low-Level Design</div>
+  <h2>Semantic layer — the metrics spine</h2>
+  <div class="body-wrap">
+    <div class="two-col">
+      <div>
+        <ul class="tight">
+          <li class="frag"><strong>Rule zero: the agent never writes raw SQL against fact tables.</strong> It requests a named metric + dimensions; the layer compiles deterministic SQL.</li>
+          <li class="frag">Every metric is a governed entity: owner, definition, valid dimensions, valid time grains, change history. One definition of <span class="mono">net_revenue_retention</span> — Finance-signed.</li>
+          <li class="frag">Same question → same answer, every time, for every agent and every human. Reproducibility is what makes Plane 07 audit real.</li>
+          <li class="frag">Exposed as a typed tool: <span class="mono">ctx.metric(name, dims, grain, as_of)</span> — the <span class="mono">as_of</span> parameter makes it bi-temporal by design.</li>
+        </ul>
+        <div class="note frag" style="margin-top:15px"><strong>Defense line:</strong> "Every number our agents produce traces to a versioned, owner-signed definition. If your CFO disputes it, we point to the spec — not the model."</div>
+      </div>
+      <div class="frag">
+        <pre><span class="c"># metric spec (MetricFlow / Cube style)</span>
+<span class="k">metric:</span> <span class="n">net_revenue_retention</span>
+<span class="k">owner:</span> <span class="s">revops@company.com</span>
+<span class="k">type:</span> ratio
+<span class="k">numerator:</span>
+  <span class="k">measure:</span> <span class="n">arr_retained_plus_expansion</span>
+<span class="k">denominator:</span>
+  <span class="k">measure:</span> <span class="n">arr_cohort_start</span>
+<span class="k">dimensions:</span> [region, segment, product_line]
+<span class="k">grains:</span> [month, quarter]
+<span class="k">version:</span> 4   <span class="c"># changed 2026-03: excl. usage overage</span>
+
+<span class="c"># agent-facing call</span>
+<span class="f">ctx.metric</span>(<span class="s">"net_revenue_retention"</span>,
+  dims={<span class="s">"region"</span>:<span class="s">"EMEA"</span>,<span class="s">"segment"</span>:<span class="s">"mid_market"</span>},
+  grain=<span class="s">"quarter"</span>, as_of=<span class="s">"2026-04-01"</span>)
+<span class="c"># → {value: 1.12, definition_v: 4, lineage_id: ...}</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · GRAPH -->
+<section class="slide" data-planes="5">
+  <div class="eyebrow g">Substrate 02 · Low-Level Design</div>
+  <h2>Knowledge graph — the relationship spine</h2>
+  <div class="body-wrap">
+    <div class="two-col">
+      <div>
+        <ul class="tight">
+          <li class="frag"><strong>Not hand-built.</strong> The KG is a <em>materialized relationship view</em> projected from the warehouse — same pipelines, same tests, same lineage as Plane 06.</li>
+          <li class="frag">Entities: Account, Contact, Opportunity, Product, Entitlement, SupportCase. Typed edges: <span class="mono">champion_of</span>, <span class="mono">renews_on</span>, <span class="mono">escalated</span>, <span class="mono">expanded_to</span> — with validity intervals, so org changes are first-class.</li>
+          <li class="frag">Refresh matched to edge volatility: opportunity-stage edges near-real-time via CDC; org-chart edges daily. One SLA per edge type, not one SLA for the graph.</li>
+          <li class="frag">Holds the <strong>canonical ID registry</strong> — the spine entity resolution writes to and every other layer keys against.</li>
+        </ul>
+        <div class="note g frag" style="margin-top:15px"><strong>Defense line:</strong> "Vector search is structurally blind to multi-hop questions. 'Champion changed roles + renewal in 90 days + open escalation' is a graph traversal — three systems joined in one query."</div>
+      </div>
+      <div class="frag">
+        <pre><span class="c">// the question vectors can't answer (Cypher)</span>
+<span class="k">MATCH</span> (a:<span class="n">Account</span>)-[:HAS_OPP]-&gt;(o:<span class="n">Opportunity</span> {status:<span class="s">"open"</span>}),
+      (a)-[r:RENEWS_ON]-&gt;(d:<span class="n">Date</span>),
+      (a)&lt;-[:ESCALATED]-(c:<span class="n">SupportCase</span> {open:<span class="k">true</span>}),
+      (p:<span class="n">Person</span>)-[ch:CHAMPION_OF]-&gt;(a)
+<span class="k">WHERE</span> d.value &lt; date() + duration(<span class="s">'P90D'</span>)
+  <span class="k">AND</span> ch.role_changed_at &gt; date() - duration(<span class="s">'P60D'</span>)
+<span class="k">RETURN</span> a.canonical_id, a.name,
+       o.amount, d.value, p.name
+<span class="k">ORDER BY</span> o.amount <span class="k">DESC</span>
+
+<span class="c">// projection: warehouse → graph via dbt + CDC
+// every node carries canonical_id + lineage_id</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · VECTOR -->
+<section class="slide" data-planes="5">
+  <div class="eyebrow i">Substrate 03 · Low-Level Design</div>
+  <h2>Vector store — the unstructured spine</h2>
+  <div class="body-wrap">
+    <div class="two-col">
+      <div>
+        <ul class="tight">
+          <li class="frag">Corpus: call transcripts (Gong/Chorus), discovery notes, emails, battle cards, competitive intel, support threads. <strong>Raw originals live in the document store (S3)</strong> — chunks always carry a <span class="mono">doc_uri</span> back to the source.</li>
+          <li class="frag"><strong>Chunking is semantic, not mechanical.</strong> Calls chunk by speaker turn / topic segment — a fixed 512-token window splits an objection from its context and poisons retrieval.</li>
+          <li class="frag">Every chunk carries metadata: <span class="mono">canonical_account_id, opportunity_id, date, source_type, speaker_role, acl_scope</span>. <strong>Filter first, then embed-search</strong> — the difference between <em>relevant</em> and <em>plausible-but-wrong</em>.</li>
+          <li class="frag">Hybrid retrieval: BM25 + dense vectors, fused, cross-encoder reranked. Dense alone misses exact terms (SKUs, legal phrases); keyword alone misses paraphrase.</li>
+        </ul>
+        <div class="note frag" style="margin-top:15px;border-left-color:var(--ind);background:rgba(139,147,248,.06)"><strong style="color:var(--ind)">Defense line:</strong> "Retrieval is scoped by resolved entity ID before similarity ever runs. The agent physically cannot pull another account's transcript into this account's answer."</div>
+      </div>
+      <div class="frag">
+        <pre><span class="c"># chunk record</span>
+{
+  <span class="k">"chunk_id"</span>: <span class="s">"gong_8841_t17"</span>,
+  <span class="k">"text"</span>: <span class="s">"...if procurement pushes the SSO
+   requirement we lose Q3..."</span>,
+  <span class="k">"embedding"</span>: [...],
+  <span class="k">"meta"</span>: {
+    <span class="k">"canonical_account_id"</span>: <span class="n">"acct_00912"</span>,
+    <span class="k">"opportunity_id"</span>: <span class="n">"opp_5520"</span>,
+    <span class="k">"source_type"</span>: <span class="s">"call_transcript"</span>,
+    <span class="k">"speaker_role"</span>: <span class="s">"economic_buyer"</span>,
+    <span class="k">"date"</span>: <span class="s">"2026-05-28"</span>,
+    <span class="k">"doc_uri"</span>: <span class="s">"ctx://doc/gong_8841"</span>,
+    <span class="k">"acl_scope"</span>: <span class="s">"account_team:acct_00912"</span>
+  }
+}
+<span class="c"># filter(acct, date≥, acl) → hybrid search
+# → rerank top-50 → top-8 to assembler</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · MEMORY -->
+<section class="slide" data-planes="5">
+  <div class="eyebrow m">Substrate 04 · Low-Level Design</div>
+  <h2>Episodic + user memory — the trajectory spine</h2>
+  <div class="body-wrap">
+    <div class="two-col">
+      <div>
+        <ul class="tight">
+          <li class="frag"><strong>Episodic memory stores outcomes, not just actions.</strong> "Sequence X on persona Y → meeting booked / ghosted." Without the outcome link, the agent never improves — it just repeats.</li>
+          <li class="frag">User memory: the rep's accounts, style, preferences, standing instructions. Loaded by identity at session start, never by similarity. Session state lives in Redis at µs–ms latency.</li>
+          <li class="frag"><strong>Scoping is a governance requirement, not a nicety.</strong> Rep memory is private to the rep. Account history is shared within the account team. Enforced at the store, not in the prompt.</li>
+          <li class="frag">Every episode links to the <span class="mono">assembly_id</span> that produced the action — <strong>outcomes are traceable to the context that drove them.</strong> Nightly consolidation distills episodes into play-efficacy patterns per segment.</li>
+        </ul>
+        <div class="note m frag" style="margin-top:15px"><strong>Defense line:</strong> "This is the substrate that makes the system compound. Month 1 it retrieves. Month 6 it knows which plays convert in your segments — and can show the receipts."</div>
+      </div>
+      <div class="frag">
+        <pre><span class="c"># episodic record — action linked to outcome</span>
+{
+  <span class="k">"episode_id"</span>: <span class="s">"ep_77231"</span>,
+  <span class="k">"agent"</span>: <span class="s">"sierra_csm_assistant"</span>,
+  <span class="k">"account"</span>: <span class="n">"acct_00912"</span>,
+  <span class="k">"assembly_ref"</span>: <span class="n">"asm_55102"</span>,
+  <span class="k">"action"</span>: {
+    <span class="k">"type"</span>: <span class="s">"renewal_play"</span>,
+    <span class="k">"variant"</span>: <span class="s">"exec_sponsor_review"</span>
+  },
+  <span class="k">"outcome"</span>: {
+    <span class="k">"type"</span>: <span class="s">"renewal_call_booked"</span>,
+    <span class="k">"lag_days"</span>: 2
+  },
+  <span class="k">"scope"</span>: <span class="s">"account_team:acct_00912"</span>
+}
+<span class="c"># consolidation: nightly job distills episodes
+# → "play efficacy" records per segment/persona</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 · CONTEXT BASE (NEW) -->
+<section class="slide" data-planes="45">
+  <div class="eyebrow">The Product View · Context Base</div>
+  <h2>Six layers. One Context API. N tenants.</h2>
+  <p class="sub">Each layer pluggable, tenant-scoped, versioned. The agent never sees a database — it sees a small, typed tool surface. The spine in the middle is the part most architectures forget to draw.</p>
+  <div class="body-wrap">
+    <div class="stack">
+      <div class="layer gn frag"><div class="ln">Context API · P4</div><div class="lc"><span class="mono">ctx.metric · ctx.graph.path · ctx.search · ctx.doc · ctx.recall · ctx.user.prefs · ctx.assemble</span> + <strong><span class="mono">ctx.episode.record</span> (the write path)</strong> — all with <span class="mono">as_of</span></div><div class="lat">8 tools</div></div>
+      <div class="layer spine frag"><div class="ln">Resolution spine</div><div class="lc"><strong>Layer 0 — canonical ID registry · decompose · ∥ retrieve · rank/budget · assemble w/ provenance.</strong> The engine between API and storage.</div><div class="lat">core IP</div></div>
+      <div class="layer am frag"><div class="ln">L1 · Semantic</div><div class="lc">Typed metrics &amp; dimensions — <strong>Cube / dbt MetricFlow</strong></div><div class="lat">~ms</div></div>
+      <div class="layer am frag"><div class="ln">L2 · Knowledge graph</div><div class="lc">Entities + relationships + ID registry — <strong>Neo4j / Memgraph</strong></div><div class="lat">~ms–s</div></div>
+      <div class="layer am frag"><div class="ln">L3 · Vector store</div><div class="lc">Embedded chunks of unstructured text — <strong>Qdrant / Pinecone</strong></div><div class="lat">~ms</div></div>
+      <div class="layer am frag"><div class="ln">L4 · Document store</div><div class="lc">Raw originals — <strong>S3 / blob</strong>, exposed lazily as MCP <em>resources</em> (<span class="mono">ctx://doc/…</span>): packages carry URIs, not bytes</div><div class="lat">~s · lazy</div></div>
+      <div class="layer am frag"><div class="ln">L5 · Episodic memory</div><div class="lc">Past traces &amp; outcomes — <strong>Postgres JSONB + Langfuse</strong></div><div class="lat">~ms</div></div>
+      <div class="layer am frag"><div class="ln">L6 · User / session</div><div class="lc">Conversation state &amp; durable preferences — <strong>Redis + Postgres</strong></div><div class="lat">~µs–ms</div></div>
+    </div>
+    <div class="note frag" style="margin-top:14px"><strong>Domain packs make it horizontal:</strong> a pack registers entities, metric specs, chunkers, and outcome taxonomies against the same six layers and the same API. Four GTM packs ship pre-built — Marketing/Demand, Sales/Pipeline, CS/Renewal, RevOps/Forecast (detailed ahead) — and the shape extends to Finance, HR, Eng. Same shape, N tenants.</div>
+  </div>
+</section>
+
+<!-- 10 · RESOLUTION FLOW -->
+<section class="slide" data-planes="5">
+  <div class="eyebrow">Layer 0 · The Part Nobody Else Articulates</div>
+  <h2>The resolution &amp; assembly spine</h2>
+  <p class="sub">Above the storage layers sits the engine that earns the fee: decompose the question, resolve identity, retrieve in parallel, rank against a token budget, assemble with provenance.</p>
+  <div class="body-wrap">
+    <div class="flow">
+      <div class="fstep"><div class="num">STEP 01</div><h3>Decompose</h3><p>"Renewal brief for Acme" → quantitative + relational + qualitative + trajectory sub-questions, each typed to a layer.</p></div>
+      <div class="farrow">→</div>
+      <div class="fstep"><div class="num">STEP 02</div><h3>Resolve</h3><p>"Acme" → <span class="mono">acct_00912</span> (conf 0.99). Two candidates above threshold? Return disambiguation — never guess.</p></div>
+      <div class="farrow">→</div>
+      <div class="fstep"><div class="num">STEP 03</div><h3>Retrieve ∥</h3><p>All layers hit concurrently, scoped by canonical ID + caller's ACL. Per-layer timeouts; one slow layer can't stall the package.</p></div>
+      <div class="farrow">→</div>
+      <div class="fstep"><div class="num">STEP 04</div><h3>Rank &amp; budget</h3><p>Trust-per-token greedy packing into a fixed budget. Metrics always in; chunks compete for what's left.</p></div>
+      <div class="farrow">→</div>
+      <div class="fstep"><div class="num">STEP 05</div><h3>Assemble</h3><p>One grounded package. Every fact: source, as-of, freshness, lineage ID. The agent reasons over <em>that</em>.</p></div>
+    </div>
+    <div class="grid g2" style="margin-top:18px">
+      <div class="note frag"><strong>Why this is the whole game:</strong> naive RAG dumps everything retrieved into the prompt — quality and cost degrade as accounts scale. Controlled assembly keeps both flat. Provenance created at assembly is what makes Plane 07 lineage <em>real</em> instead of reconstructed.</div>
+      <div class="note frag"><strong>Whiteboard move:</strong> draw this live. It demonstrates you think in mechanisms — and it's the band most vendors' architecture slides conspicuously omit between "API" and "databases."</div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · ENTITY RESOLUTION -->
+<section class="slide" data-planes="56">
+  <div class="eyebrow">Deep Dive · The Hard Problem Inside</div>
+  <h2>Entity resolution — one account, one ID, everywhere</h2>
+  <div class="body-wrap">
+    <div class="two-col">
+      <div>
+        <ul class="tight">
+          <li class="frag"><strong>The problem:</strong> "Acme Corp" (CRM) = "Acme Corporation" (warehouse) = <span class="mono">acme.com</span> (product logs) = "Acme" (transcript). Four keys, one company. Unresolved, the agent assembles four partial fictions.</li>
+          <li class="frag"><strong>The method:</strong> deterministic rules first (domain, DUNS, tax ID), then probabilistic matching (Splink — Fellegi-Sunter, <em>explainable</em> match weights) for the long tail. Below-threshold pairs queue for human review.</li>
+          <li class="frag"><strong>The artifact:</strong> a canonical ID registry — crosswalk mapping every source key to one <span class="mono">canonical_account_id</span> with confidence, method, effective dates. Lives in the graph; every layer keys against it.</li>
+          <li class="frag"><strong>The maintenance reality:</strong> M&amp;A, rebrands, domain changes. Resolution is a monitored pipeline (match-rate &amp; conflict-rate alarms), not a one-time migration. Saying this signals you've operated one.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="frag">
+        <pre><span class="c"># crosswalk registry (simplified)</span>
+canonical_id   source        source_key       conf
+<span class="n">acct_00912</span>     salesforce    001Dn00000xK9   1.00
+<span class="n">acct_00912</span>     marketo       mkto_88213       0.99
+<span class="n">acct_00912</span>     product_db    org_acme_com     1.00
+<span class="n">acct_00912</span>     gong          "Acme"           0.93
+<span class="n">acct_00912</span>     zendesk       zd_4471          0.97
+<span class="c"># deterministic(domain) ∨ splink(p>0.9)
+# below 0.9 → human review queue</span></pre>
+        </div>
+        <div class="note frag" style="margin-top:15px"><strong>Why lead with this at Adobe:</strong> Marketo + CRM + Adobe Analytics + acquired-company systems, all with different account keys. This is the pain they feel in their bones — name it and the room leans in.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 · ECONOMICS -->
+<section class="slide" data-planes="5">
+  <div class="eyebrow">Deep Dive · Context Window Economics</div>
+  <h2>You cannot dump the warehouse into the prompt</h2>
+  <div class="body-wrap">
+    <div class="two-col">
+      <div>
+        <ul class="tight">
+          <li class="frag">Retrieval returns more than reasoning can use. Past a point, <strong>more context degrades answer quality</strong> (lost-in-the-middle) while cost and latency climb linearly.</li>
+          <li class="frag">The assembler enforces a <strong>trust-weighted budget</strong>: high-trust/low-token facts always included; verbose low-trust chunks compete for the remainder.</li>
+          <li class="frag">Budget is a contract per use case — a forecasting agent gets a deep budget; an in-the-moment "should I email now" agent gets a shallow, fast one.</li>
+          <li class="frag">Result: <strong>flat cost and flat quality as account complexity scales</strong> — the claim procurement actually cares about.</li>
+        </ul>
+        <div class="note frag" style="margin-top:15px"><strong>Defense line:</strong> "Naive RAG cost scales with data volume. Assembled context scales with the question. That's the difference between a demo and a deployable unit-economics story."</div>
+      </div>
+      <div class="frag">
+        <pre><span class="c"># assembly budget — renewal brief
+# total: 12,000 tokens</span>
+<span class="n">semantic_metrics</span>     <span class="s">~600 tok</span>   <span class="c"># always in</span>
+<span class="n">graph_facts</span>          <span class="s">~900 tok</span>   <span class="c"># renewal, roles, escalation</span>
+<span class="n">memory_summary</span>       <span class="s">~700 tok</span>   <span class="c"># play efficacy, rep prefs</span>
+<span class="n">vector_chunks</span>        <span class="s">~6,400 tok</span> <span class="c"># top-8 reranked, per-chunk cap</span>
+<span class="n">provenance_index</span>     <span class="s">~400 tok</span>   <span class="c"># source + as_of per fact</span>
+<span class="n">headroom</span>             <span class="s">~3,000 tok</span> <span class="c"># reasoning + tool round-trips</span>
+
+<span class="c"># packing order = trust ÷ tokens, greedy
+# doc store NOT packed — URIs only, fetched
+# on demand as MCP resources</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 · REFERENCE ARCHITECTURE -->
+<section class="slide" data-planes="567">
+  <div class="eyebrow">The Reference Architecture · End to End</div>
+  <h2>Low-level design, Plane 06 → Plane 04</h2>
+  <div class="body-wrap">
+    <div class="stack">
+      <div class="layer id frag"><div class="ln">Sources · P6</div><div class="lc"><strong>CRM · MAP · CPQ · product telemetry · support · calls · billing</strong> — Salesforce, Marketo, Gong, Zendesk, Stripe, app events</div></div>
+      <div class="layer id frag"><div class="ln">Ingestion</div><div class="lc"><strong>Fivetran/Airbyte</strong> (batch ELT) + <strong>Debezium → Kafka</strong> (CDC on opportunity/stage/case tables — the edges that need near-real-time)</div></div>
+      <div class="layer id frag"><div class="ln">Warehouse + transform</div><div class="lc"><strong>Snowflake / Databricks</strong> + <strong>dbt</strong> — tests, docs, lineage. Bi-temporal snapshots (<span class="mono">valid_from/valid_to</span>) for as-of queries</div></div>
+      <div class="layer am frag"><div class="ln">Storage · P5</div><div class="lc"><strong>L1 Cube/dbt-SL · L2 Neo4j/Memgraph (+ID registry) · L3 Qdrant · L4 S3 docs · L5 Postgres episodic · L6 Redis+PG session</strong></div></div>
+      <div class="layer spine frag"><div class="ln">Spine · P5</div><div class="lc"><strong>Resolution &amp; assembly service</strong> — FastAPI + LangGraph: decompose → resolve (Splink registry) → ∥ retrieve → rank/budget → assemble w/ provenance · <strong>plus the write path: episode ingestion + nightly consolidation</strong></div></div>
+      <div class="layer gn frag"><div class="ln">Exposure · P4</div><div class="lc"><strong>One MCP server, 8 tools</strong> (7 read, 1 write) + REST adapter for non-MCP runtimes. OAuth token exchange (RFC 8693) — caller identity flows to row-level security</div></div>
+      <div class="layer mg frag"><div class="ln">Consumers · P1–3</div><div class="lc"><strong>Any agent runtime</strong> — Agentforce (native MCP client), Claude, custom LangGraph agents, Sierra (via adapter), embedded copilots</div></div>
+      <div class="layer frag" style="border-left-color:var(--txt)"><div class="ln">Governance · P7</div><div class="lc"><strong>Cross-cutting:</strong> OpenLineage answer-level lineage · immutable audit of every assembly · OPA policy · eval gates (next slides) · drift monitors on resolution quality</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 · TECH STACK -->
+<section class="slide" data-planes="5">
+  <div class="eyebrow">The Build Sheet · Defensible Choices</div>
+  <h2>Tech stack — and why each choice survives scrutiny</h2>
+  <div class="body-wrap">
+    <div class="card frag" style="padding:6px 6px">
+      <table>
+        <tr><th style="width:17%">Layer</th><th style="width:23%">Primary</th><th style="width:21%">Alternative</th><th>The defense</th></tr>
+        <tr><td>Semantic (L1)</td><td>Cube (REST/GraphQL/SQL APIs)</td><td>dbt Semantic Layer · AtScale</td><td>Cube's API surface is the most agent-friendly; dbt-SL if the client is already deep in dbt — meet them where they are.</td></tr>
+        <tr><td>Graph (L2)</td><td>Neo4j (enterprise RBAC)</td><td>Memgraph · Kuzu (pilot)</td><td>Start embedded/cheap in pilot, graduate at scale. The schema ports; the spend follows proof.</td></tr>
+        <tr><td>Vector (L3)</td><td>Qdrant</td><td>pgvector (pilot) · Pinecone</td><td>Hybrid search + rerank matters more than vendor. pgvector = one less system in phase 1.</td></tr>
+        <tr><td>Documents (L4)</td><td>S3 + presigned URIs</td><td>Any blob store</td><td>Exposed as MCP <em>resources</em> — packages carry URIs, not bytes. Citations resolve to real originals, lazily.</td></tr>
+        <tr><td>Episodic (L5)</td><td>Postgres JSONB + Langfuse</td><td>Zep · Mem0</td><td>Memory is a data-model problem, not a product category. Own the schema; traces in Langfuse for free observability.</td></tr>
+        <tr><td>Session (L6)</td><td>Redis + Postgres</td><td>—</td><td>µs-class session reads; durable prefs in PG. Boring on purpose.</td></tr>
+        <tr><td>Entity resolution</td><td>Splink (probabilistic, OSS)</td><td>Zingg · Senzing</td><td>Fellegi-Sunter with <em>explainable</em> match weights — auditable, which matters when the registry feeds governance.</td></tr>
+        <tr><td>CDC / streaming</td><td>Debezium + Kafka</td><td>Snowflake Streams / Dynamic Tables</td><td>Only volatile edges (stage, escalation) need streaming. Don't gold-plate the rest.</td></tr>
+        <tr><td>Spine + exposure</td><td>FastAPI · LangGraph · MCP server</td><td>TypeScript + MCP SDK</td><td>Streamable HTTP, stateless JSON. One protocol for every MCP-native runtime; REST adapter covers the rest.</td></tr>
+        <tr><td>Govern + evals</td><td>OpenLineage · OPA · golden-question harness</td><td>Braintrust · LangSmith</td><td>Eval harness ships in phase 1, not phase 4 — regressions caught before reps are.</td></tr>
+      </table>
+    </div>
+    <div class="note frag" style="margin-top:12px"><strong>The meta-defense:</strong> every primary is swappable behind the Context API. "We're opinionated about the architecture and agnostic about the vendors — including the agent vendor." That sentence wins enterprise rooms.</div>
+  </div>
+</section>
+
+<!-- 15 · RUNTIMES -->
+<section class="slide" data-planes="45">
+  <div class="eyebrow g">Interop · The Question You'll Definitely Get</div>
+  <h2>How this behaves with Agentforce, Sierra, &amp; co.</h2>
+  <div class="body-wrap">
+    <div class="grid g3">
+      <div class="card frag accent-top g">
+        <div class="tag g">MCP-native runtimes</div>
+        <h3>Agentforce · Claude · ChatGPT · Glean</h3>
+        <p>Agentforce ships a <strong>native MCP client</strong> (pilot July 2025 → beta Jan 2026) with a server registry, allowlists, and identity controls. The Context Base registers as one MCP server — <strong>zero custom code on their side.</strong></p>
+      </div>
+      <div class="card frag accent-top g">
+        <div class="tag g">The constraint that helps us</div>
+        <h3>~20 tools per agent</h3>
+        <p>Agentforce agents support roughly 20 simultaneous MCP tools. The Context Base costs <strong>eight</strong>. Connector-per-system (Salesforce + Gong + Marketo + Zendesk + warehouse…) blows the budget before the agent has any actual skills.</p>
+      </div>
+      <div class="card frag accent-top g">
+        <div class="tag g">Closed runtimes</div>
+        <h3>Sierra &amp; proprietary SDKs</h3>
+        <p>Sierra integrates via its own Agent SDK and APIs. Same resolution service, thin <strong>REST/OpenAPI adapter</strong> over it. The layers, registry, and governance don't change — only the last-mile shim does.</p>
+      </div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="note g frag"><strong>Behavior contract, regardless of runtime:</strong> caller identity passes through (OAuth token exchange → row-level security below the prompt — <em>unpromptable</em>), every result returns value + source + freshness + lineage ID, and the audit log records which agent assembled what for whom.</div>
+      <div class="note frag"><strong>The strategic line:</strong> "Agentforce, Sierra, whatever ships next year — the agent is a consumer. Your context layer outlives every one of them. That's why it's the asset you own, not the vendor's."</div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 · API SURFACE -->
+<section class="slide" data-planes="45">
+  <div class="eyebrow g">Interop · The Contract Surface</div>
+  <h2>Eight tools. Seven read, one write. That's the interface.</h2>
+  <div class="body-wrap">
+    <div class="two-col">
+      <div>
+        <div class="frag">
+        <pre><span class="c"># READ — readOnlyHint: true, idempotent</span>
+<span class="f">ctx.metric</span>(name, dims, grain, <span class="n">as_of</span>)
+<span class="f">ctx.graph.path</span>(entity, pattern, <span class="n">as_of</span>)
+<span class="f">ctx.search</span>(query, entity_scope, date_range)
+<span class="f">ctx.doc</span>(uri)            <span class="c"># lazy originals (MCP resources)</span>
+<span class="f">ctx.recall</span>(scope, pattern_type)
+<span class="f">ctx.user.prefs</span>()
+<span class="f">ctx.assemble</span>(question, budget, <span class="n">as_of</span>, purpose)
+                        <span class="c"># the one-shot full pipeline</span>
+
+<span class="c"># WRITE — separately scoped (ctx:write:episode)</span>
+<span class="f">ctx.episode.record</span>(account, action, outcome,
+                   <span class="n">assembly_ref</span>)
+<span class="c"># outcomes must link to the assembly that
+# produced the action — the loop closes</span></pre>
+        </div>
+      </div>
+      <div>
+        <ul class="tight">
+          <li class="frag"><strong>Two consumption modes.</strong> Sophisticated agents compose the primitives; simpler runtimes call <span class="mono">ctx.assemble</span> and get the package in one round trip.</li>
+          <li class="frag"><strong>Every response self-describes:</strong> value, source system, as-of timestamp, freshness SLA, lineage ID, confidence — returned as MCP <span class="mono">structuredContent</span> against a declared <span class="mono">outputSchema</span>.</li>
+          <li class="frag"><strong>MCP annotations do the trust work:</strong> <span class="mono">readOnlyHint</span> on seven tools, one explicit write — platform teams approve fast because the claims are verifiable in the audit log.</li>
+          <li class="frag"><strong>Same eight tools for humans.</strong> The analyst notebook and the agent hit the same interface — one truth for carbon and silicon alike.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 17 · END-TO-END TRACE (NEW) -->
+<section class="slide" data-planes="45">
+  <div class="eyebrow">The Live Demo Slide · One Question, Traced</div>
+  <h2>"Build me Acme's renewal brief" — end to end</h2>
+  <div class="body-wrap">
+    <div class="frag">
+    <pre style="font-size:11.5px;line-height:1.55">CSM → agent → <span class="n">[MCP gateway: validate JWT (RFC 8693 exchange), allowlist, rate, audit]</span>
+  → <span class="f">ctx.assemble</span>(<span class="s">"Renewal brief for Acme…"</span>, budget=12k, as_of=now, purpose=<span class="s">"renewal_brief"</span>)
+      → decompose: metrics + relationships + evidence + trajectory sub-queries
+      → resolve: <span class="s">"Acme"</span> → <span class="n">acct_00912</span> (registry, conf 0.99 — two candidates would return disambiguation)
+      → ∥ retrieve (each scoped by canonical ID + caller ACL):
+           <span class="n">L1 semantic</span>   ~150–400 ms    NRR 1.08 (def v4) · seat utilization · ticket volume
+           <span class="n">L2 graph</span>      ~50–200 ms     renews 2026-08-24 · champion role-changed · open sev-high escalation
+           <span class="n">L3 vector</span>     ~300–600 ms    top-8 chunks: <span class="s">"…SSO requirement or we lose Q3…"</span> (econ buyer)
+           <span class="n">L5 episodic</span>   ~10–50 ms      play <span class="s">exec_sponsor_review</span>: 64% conversion, n=22, this segment
+           <span class="n">L6 user</span>       ~1–10 ms       CSM prefs + standing instructions
+           <span class="n">L4 docs</span>       lazy           URIs only (<span class="s">ctx://doc/gong_8841</span>) — fetched on demand
+      → rank &amp; budget (trust/token greedy) → assemble + provenance index
+  ← structured package · <span class="n">p95 end-to-end: 1.2–2.5 s</span> · audit: <span class="n">asm_55102</span>
+  → agent drafts brief — every claim cites a lineage_id or doc_uri
+  → play runs · call booked → <span class="f">ctx.episode.record</span>(outcome, assembly_ref=<span class="n">asm_55102</span>)  <span class="c"># the loop closes</span></pre>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="note frag"><strong>Graceful degradation, rehearsed:</strong> vector timeout → package ships flagged <span class="mono">degraded:["L3"]</span>, agent says so · stale CDC → freshness warning surfaced · insufficient scope → <span class="mono">redacted_fields</span> populated, never silent · ambiguous entity → ask, never guess.</div>
+      <div class="note frag"><strong>The replay:</strong> when the VP of Sales challenges a number in the brief, replay <span class="mono">asm_55102</span> from the audit log — exactly what was assembled, from where, at what freshness. "The AI said so" becomes a defensible system of record.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 18 · DIVISION OF LABOR (NEW) -->
+<section class="slide" data-planes="35">
+  <div class="eyebrow m">The Boundary · Agent Context vs. Enterprise Context</div>
+  <h2>The platform consumes context. It never masters it.</h2>
+  <p class="sub">Use Sierra's (or Agentforce's) native capabilities fully — you're paying for a Ferrari. But draw a hard line between the <em>agent's</em> context and the <em>enterprise's</em> context.</p>
+  <div class="body-wrap">
+    <div class="card frag" style="padding:8px 6px">
+      <table>
+        <tr><th style="width:38%">Concern</th><th style="width:27%">Owner</th><th>Why</th></tr>
+        <tr><td>Conversational &amp; session state, turn memory</td><td><span class="tag m" style="margin:0">Agent platform</span></td><td>Native, tuned, part of what you pay for.</td></tr>
+        <tr><td>Persona, tone, channel UX, escalation logic</td><td><span class="tag m" style="margin:0">Agent platform</span></td><td>The delightful last-mile experience.</td></tr>
+        <tr><td>Customer identity &amp; entity resolution</td><td><span class="tag a" style="margin:0">Context layer</span></td><td>Must be consistent across <em>all</em> agents, all channels.</td></tr>
+        <tr><td>Governed metrics, definitions, entitlements</td><td><span class="tag a" style="margin:0">Context layer</span></td><td>One truth for agents and humans alike.</td></tr>
+        <tr><td>Relationships, history, buying behavior</td><td><span class="tag a" style="margin:0">Context layer</span></td><td>Outlives any single platform.</td></tr>
+        <tr><td>Cross-agent episodic outcomes</td><td><span class="tag a" style="margin:0">Context layer</span></td><td>Learning must be shared, not siloed per vendor — a Sierra agent's outcome improves an Agentforce agent's next move.</td></tr>
+      </table>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="note m frag"><strong>Caching rule:</strong> the platform may cache enterprise facts within a session, with TTLs honoring each fact's freshness stamp. Durable customer intelligence lives only in the context layer.</div>
+      <div class="note frag"><strong>Credibility anchor:</strong> we built this pattern at Salesforce — the "truth profile," enterprise context deliberately outside any agent platform. If the runtime is replaced in three years, you lose a runtime — <strong>not your customer intelligence.</strong></div>
+    </div>
+  </div>
+</section>
+
+<!-- 19 · GOVERNANCE + EVALS -->
+<section class="slide" data-planes="57">
+  <div class="eyebrow">Governance · The Context Layer Is the Unit Under Test</div>
+  <h2>Four eval gates, one shared substrate</h2>
+  <div class="body-wrap">
+    <div class="grid g4">
+      <div class="card frag"><div class="tag a">PR gate</div><h3>Is this safe to merge?</h3><p>&lt;5 min, deterministic: resolution fixtures ("Acme Corporation" → <span class="mono">acct_00912</span>), metric-spec snapshots, <span class="mono">ctx.*</span> schema contract tests. <strong>Fast · narrow · cheap.</strong></p></div>
+      <div class="card frag"><div class="tag a">Release gate</div><h3>Better than last version?</h3><p>~300 golden GTM questions with verified answers run end-to-end through <span class="mono">ctx.assemble</span>, n-runs, slice analysis by segment &amp; layer. <strong>Slow · broad · rigorous.</strong></p></div>
+      <div class="card frag"><div class="tag a">Operation</div><h3>Still good in prod?</h3><p>Sampled live traces judged for groundedness — does every claim trace to a packaged fact? Drift alarms on resolution match-rate and freshness-SLA violations. <strong>Always-on.</strong></p></div>
+      <div class="card frag"><div class="tag a">Roadmap</div><h3>Where's the worst slice?</h3><p>Quarterly worst-slice audit — which segment, source, or question shape underperforms — feeds next quarter's domain-pack work. <strong>Diagnostic · strategic.</strong></p></div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="note frag"><strong>Answer-level lineage:</strong> every assembly emits OpenLineage events — answer → facts → source rows → pipeline runs → definition versions. Immutable, replayable by <span class="mono">assembly_id</span>. Access control enforced below the prompt at every layer.</div>
+      <div class="note frag"><strong>The line for the room:</strong> "Our eval harness treats the context layer as the unit under test — agents come and go above it, and the golden questions don't care which runtime asked."</div>
+    </div>
+  </div>
+</section>
+
+<!-- A · CANONICAL MODEL -->
+<section class="slide" data-planes="5">
+  <div class="eyebrow">The Accelerator · RuVu GTM Context Packs</div>
+  <h2>You're not starting from scratch. The canonical model ships on day one.</h2>
+  <div class="body-wrap" style="margin-top:14px">
+    <div class="frag" style="background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px">
+    <svg viewBox="0 0 1100 412" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;font-family:'IBM Plex Mono',monospace">
+      <!-- edges -->
+      <g stroke="#2A3242" stroke-width="1.5" fill="none">
+        <line x1="180" y1="78" x2="470" y2="172"/>
+        <line x1="400" y1="66" x2="520" y2="160"/>
+        <line x1="730" y1="66" x2="600" y2="160"/>
+        <line x1="935" y1="80" x2="650" y2="172"/>
+        <line x1="190" y1="208" x2="450" y2="200"/>
+        <line x1="920" y1="208" x2="670" y2="200"/>
+        <line x1="270" y1="338" x2="480" y2="238"/>
+        <line x1="555" y1="330" x2="555" y2="240"/>
+        <line x1="810" y1="338" x2="630" y2="238"/>
+      </g>
+      <!-- edge labels -->
+      <g font-size="10.5" fill="#6B7384">
+        <text x="268" y="112">works_at · champion_of [t]</text>
+        <text x="408" y="118">has_opp</text>
+        <text x="624" y="118">entitled_to · renews_on</text>
+        <text x="772" y="130">subscribes_to</text>
+        <text x="262" y="196">influenced_by (weight)</text>
+        <text x="716" y="196">emits (telemetry)</text>
+        <text x="318" y="296">logged (doc_uri)</text>
+        <text x="562" y="292">escalated</text>
+        <text x="676" y="296">acted_on (assembly_ref)</text>
+      </g>
+      <!-- nodes -->
+      <g font-size="13" font-weight="600">
+        <rect x="60" y="36" width="180" height="46" rx="9" fill="#171C24" stroke="#EC4899"/>
+        <text x="150" y="58" text-anchor="middle" fill="#E8EBF1">Person / Contact</text>
+        <text x="150" y="74" text-anchor="middle" fill="#6B7384" font-size="10" font-weight="400">role · persona · buying_role</text>
+
+        <rect x="316" y="24" width="172" height="46" rx="9" fill="#171C24" stroke="#22C08A"/>
+        <text x="402" y="46" text-anchor="middle" fill="#E8EBF1">Opportunity</text>
+        <text x="402" y="62" text-anchor="middle" fill="#6B7384" font-size="10" font-weight="400">stage history · amount · forecast cat</text>
+
+        <rect x="646" y="24" width="190" height="46" rx="9" fill="#171C24" stroke="#22C08A"/>
+        <text x="741" y="46" text-anchor="middle" fill="#E8EBF1">Contract / Entitlement</text>
+        <text x="741" y="62" text-anchor="middle" fill="#6B7384" font-size="10" font-weight="400">term · seats · renewal date</text>
+
+        <rect x="876" y="40" width="160" height="46" rx="9" fill="#171C24" stroke="#22C08A"/>
+        <text x="956" y="62" text-anchor="middle" fill="#E8EBF1">Product / SKU</text>
+        <text x="956" y="78" text-anchor="middle" fill="#6B7384" font-size="10" font-weight="400">edition · module · price book</text>
+
+        <rect x="30" y="186" width="170" height="46" rx="9" fill="#171C24" stroke="#EC4899"/>
+        <text x="115" y="208" text-anchor="middle" fill="#E8EBF1">Campaign / Touch</text>
+        <text x="115" y="224" text-anchor="middle" fill="#6B7384" font-size="10" font-weight="400">channel · cost · multi-touch wt</text>
+
+        <rect x="900" y="186" width="166" height="46" rx="9" fill="#171C24" stroke="#8B93F8"/>
+        <text x="983" y="208" text-anchor="middle" fill="#E8EBF1">Usage Signal</text>
+        <text x="983" y="224" text-anchor="middle" fill="#6B7384" font-size="10" font-weight="400">event · seat · feature · DAU</text>
+
+        <!-- ACCOUNT hub -->
+        <rect x="450" y="160" width="220" height="80" rx="12" fill="rgba(245,166,35,.10)" stroke="#F5A623" stroke-width="2"/>
+        <text x="560" y="192" text-anchor="middle" fill="#F5A623" font-size="16">ACCOUNT</text>
+        <text x="560" y="212" text-anchor="middle" fill="#FFC65C" font-size="10.5" font-weight="400">canonical_account_id</text>
+        <text x="560" y="227" text-anchor="middle" fill="#6B7384" font-size="10" font-weight="400">segment · region · hierarchy (parent_of)</text>
+
+        <rect x="178" y="332" width="184" height="46" rx="9" fill="#171C24" stroke="#8B93F8"/>
+        <text x="270" y="354" text-anchor="middle" fill="#E8EBF1">Interaction</text>
+        <text x="270" y="370" text-anchor="middle" fill="#6B7384" font-size="10" font-weight="400">call · email · meeting → ctx://doc/…</text>
+
+        <rect x="470" y="332" width="170" height="46" rx="9" fill="#171C24" stroke="#F26D6D"/>
+        <text x="555" y="354" text-anchor="middle" fill="#E8EBF1">Support Case</text>
+        <text x="555" y="370" text-anchor="middle" fill="#6B7384" font-size="10" font-weight="400">severity · open · CSAT</text>
+
+        <rect x="724" y="332" width="172" height="46" rx="9" fill="#171C24" stroke="#EC4899"/>
+        <text x="810" y="354" text-anchor="middle" fill="#E8EBF1">Episode</text>
+        <text x="810" y="370" text-anchor="middle" fill="#6B7384" font-size="10" font-weight="400">action → outcome · play variant</text>
+      </g>
+    </svg>
+    </div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="note frag"><strong>Every node, every edge:</strong> <span class="mono">canonical_id · lineage_id · valid_from / valid_to</span>. Bi-temporal and provenance-carrying by construction — "as-of" reasoning and audit aren't features bolted on later; they're columns.</div>
+      <div class="note frag"><strong>What ships in weeks 1–4:</strong> versioned metric-spec YAML, graph DDL + dbt projection models, the crosswalk registry schema, per-source chunker configs, episode taxonomies, and golden-question sets per pack. <strong>Clients start at v1, not at zero.</strong></div>
+    </div>
+  </div>
+</section>
+
+<!-- B · METRICS CATALOG -->
+<section class="slide" data-planes="5">
+  <div class="eyebrow">The Accelerator · Governed Metrics Catalog</div>
+  <h2>The metric definitions are the product. We bring the catalog.</h2>
+  <p class="sub">Each ships as versioned, owner-assignable spec YAML against the canonical model — the client edits formulas to match their reality; they don't invent the catalog.</p>
+  <div class="body-wrap">
+    <div class="card frag" style="padding:6px 6px">
+      <table>
+        <tr><th style="width:19%">Offering</th><th>Canonical metrics (v1 catalog — illustrative, not exhaustive)</th><th style="width:22%">Hard part we've pre-solved</th></tr>
+        <tr><td><span class="tag m" style="margin:0">Marketing / Demand</span></td><td><span class="mono" style="font-size:11.5px">mql_to_sql_conversion · pipeline_created_by_source · cac_by_channel · campaign_velocity · account_intent_score · marketing_influenced_pipeline</span></td><td>Multi-touch attribution weights as graph edges, not a black-box model — explainable influence.</td></tr>
+        <tr><td><span class="tag g" style="margin:0">Sales / Pipeline</span></td><td><span class="mono" style="font-size:11.5px">stage_conversion (per stage) · win_rate_by_segment · win_rate_vs_competitor · cycle_length · pipeline_coverage · asp · slippage_rate</span></td><td>Stage <em>history</em> is first-class (validity intervals) — conversion math survives stage redefinitions.</td></tr>
+        <tr><td><span class="tag a" style="margin:0">CS / Renewal</span></td><td><span class="mono" style="font-size:11.5px">nrr · grr · health_composite · time_to_value · seat_utilization · ticket_trend · expansion_whitespace</span></td><td>Health as a governed <em>composite</em> with versioned weights — disputable, auditable, not vibes.</td></tr>
+        <tr><td><span class="tag i" style="margin:0">RevOps / Forecast</span></td><td><span class="mono" style="font-size:11.5px">forecast_accuracy_by_week_in_qtr · slippage · pipeline_hygiene (stale_opps) · quota_attainment_dist · coverage_by_territory · pqa_score</span></td><td>ForecastSnapshot is bi-temporal by design — "what did we believe at week 3" is one <span class="mono">as_of</span> away.</td></tr>
+      </table>
+    </div>
+    <div class="note frag" style="margin-top:14px"><strong>The line for the room:</strong> "Most context-layer projects die in month two arguing about metric definitions. We arrive with the catalog, the contested-definition playbook, and the owner-signoff workflow — the argument happens in week two, once, on paper."</div>
+  </div>
+</section>
+
+<!-- C · PACK 01 MARKETING -->
+<section class="slide" data-planes="5">
+  <div class="eyebrow m">Context Pack 01 of 04</div>
+  <h2>Marketing &amp; Demand — attract</h2>
+  <div class="body-wrap">
+    <div class="grid g2">
+      <div class="card frag accent-top m">
+        <div class="tag m">Model additions</div>
+        <p><strong>Entities:</strong> Campaign, Touchpoint, Lead, IntentSignal (3rd-party), Segment.<br>
+        <strong>Edges:</strong> <span class="mono">influenced_by</span> (opp ↔ campaign, weighted multi-touch) · <span class="mono">member_of</span> (person → segment) · <span class="mono">converted_to</span> (lead → contact → opp, with timestamps).<br>
+        <strong>Corpus:</strong> campaign briefs, ad copy, webinar transcripts, form fills, web-session summaries.</p>
+      </div>
+      <div class="card frag accent-top m">
+        <div class="tag m">Episodes &amp; flagship agents</div>
+        <p><strong>Episode taxonomy:</strong> <span class="mono">nurture_play · event_followup · abm_sequence</span> → outcomes <span class="mono">meeting_booked / opp_created / no_response</span>.<br>
+        <strong>Flagship agents:</strong> ① campaign-to-pipeline attribution agent (explainable influence paths, not black-box scores) · ② account prioritization agent (intent × fit × whitespace).<br>
+        <strong>Golden set:</strong> ~60 verified questions.</p>
+      </div>
+    </div>
+    <div class="note m frag" style="margin-top:16px"><strong>The pack's killer question:</strong> "Which campaigns touched the opps that actually closed in enterprise EMEA last quarter — and what did those accounts read or attend in the 60 days before stage 2?" Graph + semantic + vector in one assembly; no martech dashboard answers it.</div>
+  </div>
+</section>
+
+<!-- D · PACK 02 SALES -->
+<section class="slide" data-planes="5">
+  <div class="eyebrow g">Context Pack 02 of 04</div>
+  <h2>Sales &amp; Pipeline — land</h2>
+  <div class="body-wrap">
+    <div class="grid g2">
+      <div class="card frag accent-top g">
+        <div class="tag g">Model additions</div>
+        <p><strong>Entities:</strong> Quote/CPQ line, CompetitorMention, StageTransition (first-class, with validity).<br>
+        <strong>Edges:</strong> <span class="mono">competes_with</span> (opp → competitor, sourced from transcripts) · <span class="mono">quoted_at</span> · <span class="mono">stalled_at_stage</span> · MEDDIC as typed edges: <span class="mono">economic_buyer_of · metrics_confirmed · paper_process_mapped</span>.<br>
+        <strong>Corpus:</strong> call transcripts, deal emails, proposals, battle cards, security questionnaires.</p>
+      </div>
+      <div class="card frag accent-top g">
+        <div class="tag g">Episodes &amp; flagship agents</div>
+        <p><strong>Episode taxonomy:</strong> <span class="mono">deal_play (exec_align · champion_build · competitive_displace · multithread)</span> → outcomes <span class="mono">won / lost / slipped / no_decision</span>.<br>
+        <strong>Flagship agents:</strong> ① deal-risk forensics agent (which signals preceded the last 20 slips) · ② next-best-action agent (play efficacy by segment, with receipts).<br>
+        <strong>Golden set:</strong> ~80 verified questions.</p>
+      </div>
+    </div>
+    <div class="note g frag" style="margin-top:16px"><strong>The pack's killer question:</strong> "Across deals we lost to Competitor X this year — what objection appeared first in transcripts, at which stage, and did any winning deal overcome the same one? Show me how." That's competitive intelligence as a query, not a quarterly deck.</div>
+  </div>
+</section>
+
+<!-- E · PACK 03 CS -->
+<section class="slide" data-planes="5">
+  <div class="eyebrow">Context Pack 03 of 04</div>
+  <h2>Customer Success &amp; Renewal — retain &amp; expand</h2>
+  <div class="body-wrap">
+    <div class="grid g2">
+      <div class="card frag accent-top">
+        <div class="tag a">Model additions</div>
+        <p><strong>Entities:</strong> HealthScore (governed composite, versioned weights), AdoptionMilestone, RenewalEvent, NPSResponse.<br>
+        <strong>Edges:</strong> <span class="mono">renews_on · escalated · adopted</span> (feature, date) · <span class="mono">sponsored_by</span> (exec sponsor, with validity — sponsor churn is a leading indicator).<br>
+        <strong>Corpus:</strong> QBR decks, support threads, NPS verbatims, onboarding notes, success plans.</p>
+      </div>
+      <div class="card frag accent-top">
+        <div class="tag a">Episodes &amp; flagship agents</div>
+        <p><strong>Episode taxonomy:</strong> <span class="mono">renewal_play (exec_sponsor_review · value_review) · save_play · expansion_play</span> → outcomes <span class="mono">renewed / expanded / downgraded / churned</span>.<br>
+        <strong>Flagship agents:</strong> ① renewal-brief agent (the live trace from the demo slide) · ② churn-forensics agent (the signal sequence preceding the last 15 churns).<br>
+        <strong>Golden set:</strong> ~70 verified questions.</p>
+      </div>
+    </div>
+    <div class="note frag" style="margin-top:16px"><strong>The pack's killer question:</strong> "Which renewals inside 120 days have a health composite that <em>dropped</em> since last quarter, an exec sponsor who changed roles, and no QBR on the calendar — ranked by ARR at risk?" Four layers, one assembly, zero spreadsheets.</div>
+  </div>
+</section>
+
+<!-- F · PACK 04 REVOPS -->
+<section class="slide" data-planes="5">
+  <div class="eyebrow i">Context Pack 04 of 04</div>
+  <h2>RevOps &amp; Forecast — predict &amp; plan</h2>
+  <div class="body-wrap">
+    <div class="grid g2">
+      <div class="card frag accent-top i">
+        <div class="tag i">Model additions</div>
+        <p><strong>Entities:</strong> ForecastSnapshot (bi-temporal by construction), Quota, Territory, ScenarioAdjustment.<br>
+        <strong>Edges:</strong> <span class="mono">forecasted_at</span> (opp → snapshot, <span class="mono">as_of</span>) · <span class="mono">assigned_to</span> (territory, validity — carve changes are first-class) · <span class="mono">rolled_up_to</span> (rep → team → region).<br>
+        <strong>Corpus:</strong> forecast-call transcripts, deal-review notes, planning documents, comp plans.</p>
+      </div>
+      <div class="card frag accent-top i">
+        <div class="tag i">Episodes &amp; flagship agents</div>
+        <p><strong>Episode taxonomy:</strong> <span class="mono">forecast_adjustment · hygiene_play · territory_rebalance</span> → outcomes measured as <span class="mono">accuracy_delta</span>.<br>
+        <strong>Flagship agents:</strong> ① forecast variance forensics agent ("what did we believe at week 3 vs. what closed — and which judgment calls were wrong") · ② <strong>quota-setting agent</strong> — the same build pattern as our DocuSign Phase 2 engagement.<br>
+        <strong>Golden set:</strong> ~60 verified questions.</p>
+      </div>
+    </div>
+    <div class="note frag" style="margin-top:16px;border-left-color:var(--ind);background:rgba(139,147,248,.06)"><strong style="color:var(--ind)">The pack's killer question:</strong> "Re-run the Q1 forecast as of week 3 with today's hindsight — which category of deal did we systematically overcall, in whose territory, and what did the forecast-call transcripts say about them at the time?" Only a bi-temporal model can even <em>pose</em> this.</div>
+  </div>
+</section>
+
+<!-- 20 · CANVA -->
+<section class="slide" data-planes="5">
+  <div class="eyebrow m">The Pitch · Tailored</div>
+  <h2>Canva — the PQL-to-account bridge</h2>
+  <div class="body-wrap">
+    <div class="two-col">
+      <div>
+        <ul class="tight">
+          <li class="frag"><strong>Their motion:</strong> textbook product-led-sales. Freemium lands millions of users; enterprise sales expands high-intent accounts. The product generates the richest first-party intent data in software.</li>
+          <li class="frag"><strong>Their gap:</strong> almost none of that telemetry is shaped into <em>account-level context a seller can act on</em>. Which 400 free users inside a Fortune-500 domain constitute one expansion play?</li>
+          <li class="frag"><strong>The mapping:</strong> L1 defines the PQA score (governed, Finance-trusted) · L2 resolves users → domains → accounts → buying committee → champion · L3 holds in-product signals + sales touches · L5 learns which expansion plays convert per segment.</li>
+          <li class="frag"><strong>First use case:</strong> the expansion-readiness agent — "accounts crossing the PQA threshold this week, who the champion is, and the play that worked for lookalikes."</li>
+        </ul>
+      </div>
+      <div>
+        <div class="qline frag">"Your product generates the richest first-party intent data in the industry — and almost none of it reaches your sellers as account context. The context layer is the bridge between your PLG telemetry and your enterprise motion."<span>THE OPENING LINE</span></div>
+        <div class="note m frag" style="margin-top:13px"><strong>Discovery probe:</strong> "When a free team inside an enterprise domain hits a usage milestone — how long until a seller knows, and what do they see when they look?" (The honest answer is days and a spreadsheet.)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 21 · ADOBE -->
+<section class="slide" data-planes="56">
+  <div class="eyebrow i">The Pitch · Tailored</div>
+  <h2>Adobe — cross-cloud account intelligence</h2>
+  <div class="body-wrap">
+    <div class="two-col">
+      <div>
+        <ul class="tight">
+          <li class="frag"><strong>Their motion:</strong> sales-led enterprise across Creative, Experience, and Document Cloud — heavy procurement, multi-product cross-sell, long cycles.</li>
+          <li class="frag"><strong>Their pain:</strong> a federated estate from years of acquisitions — Marketo, CRM, Adobe Analytics telemetry, Workfront, Frame.io — same customer, five systems, five keys. <strong>Lead with entity resolution; it's the pain they live in.</strong></li>
+          <li class="frag"><strong>The mapping:</strong> canonical ID registry unifies cross-cloud identity · bi-temporal L1 answers "as-of" forecast questions · L2 powers cross-sell propensity paths (CC → DC → EC) · the governance plane satisfies an org that will ask about audit before pilot.</li>
+          <li class="frag"><strong>First use case:</strong> the cross-sell intelligence agent — "Creative Cloud accounts with high Document Cloud propensity and a renewal inside two quarters" — today a multi-analyst, multi-week reconciliation.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="qline frag">"You don't have a data problem — you have a context-resolution problem. The truth exists across your clouds; it's just never assembled into one governed view an agent can reason over at the moment of the sales conversation."<span>THE OPENING LINE</span></div>
+        <div class="note frag" style="margin-top:13px;border-left-color:var(--ind);background:rgba(139,147,248,.06)"><strong style="color:var(--ind)">Discovery probe:</strong> "If I ask three systems what Coca-Cola spends with Adobe and when each contract renews — how many answers do I get back?" (More than one is the sale.)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 22 · DELIVERY & OBJECTIONS -->
+<section class="slide" data-planes="57">
+  <div class="eyebrow">Landing It · Delivery Plan + Objection Handling</div>
+  <h2>Phased, value-gated, and rip-and-replace-free</h2>
+  <div class="body-wrap">
+    <div class="grid g4">
+      <div class="card frag"><div class="tag a">Phase 1 · wks 1–4</div><h3>Foundation</h3><p>Outcome charter · source audit · canonical ID registry v1 (top 500 accounts) · 20 governed metrics · golden-question eval set ships <em>now</em>, not later.</p></div>
+      <div class="card frag"><div class="tag a">Phase 2 · wks 5–8</div><h3>Layers</h3><p>Graph projection live · corpus ingested + chunked · memory schema · spine v1 behind the eight tools.</p></div>
+      <div class="card frag"><div class="tag a">Phase 3 · wks 9–12</div><h3>First agent</h3><p>One flagship use case wired via MCP into their chosen runtime. Eval-gated launch to a pilot team.</p></div>
+      <div class="card frag"><div class="tag a">Phase 4 · ongoing</div><h3>Compound</h3><p>Write-back loop feeds L5 · new agents reuse the same layer at marginal cost ≈ a tool definition · quarterly worst-slice audit drives the roadmap.</p></div>
+    </div>
+    <div class="card frag" style="margin-top:16px;padding:10px 18px">
+      <table>
+        <tr><th style="width:30%">They'll say</th><th>You'll say</th></tr>
+        <tr><td>"Our data platform team can build this."</td><td>"They can — and they own it when we leave. We bring the resolution patterns, the metric governance playbook, and the eval harness that took us years of GTM systems to learn. We compress 18 months into 12 weeks on <em>your</em> stack."</td></tr>
+        <tr><td>"Sierra / Agentforce already does memory and context."</td><td>"It does — <em>agent</em> context, brilliantly. Conversational state, session memory, persona. Enterprise context — identity, governed metrics, cross-agent learning — is a different asset class, and it should outlive any runtime. Consume, never master."</td></tr>
+        <tr><td>"Doesn't Data Cloud do this?"</td><td>"It unifies data within Salesforce's gravity well. The context layer is runtime-neutral by design — it serves Agentforce as a first-class MCP citizen <em>and</em> every agent that isn't Salesforce. You keep the leverage."</td></tr>
+        <tr><td>"Why not just bigger context windows?"</td><td>"A bigger window doesn't resolve identity, govern definitions, or produce provenance. It makes the haystack larger. Assembly makes the needle arrive pre-threaded."</td></tr>
+        <tr><td>"Is this a rip-and-replace?"</td><td>"Zero. We build on your warehouse, your dbt models, your IdP. We add the spine that makes what you already own agent-ready."</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 23 · CLOSE -->
+<section class="slide title-slide" data-planes="5">
+  <div class="kicker">The Close</div>
+  <h1>Agents are interchangeable.<br><span style="color:var(--amber)">Context is the moat.</span></h1>
+  <p class="sub" style="margin-top:26px;max-width:680px">Every agent vendor will pitch you their runtime. We build the layer underneath that makes <strong>every</strong> runtime smarter about <strong>your</strong> business — governed, resolved, auditable, compounding, and owned by you.</p>
+  <div style="margin-top:38px" class="frag show">
+    <div class="qline" style="max-width:680px">One pilot. One flagship question your sellers can't answer today. Twelve weeks to an agent that answers it with receipts.<span>THE ASK</span></div>
+  </div>
+  <div class="brand">ruvu.ai · Hirak — Co-founder</div>
+</section>
+
+<script>
+(function(){
+  const slides=[...document.querySelectorAll('.slide')];
+  const rail=[...document.querySelectorAll('.rp')];
+  const progress=document.getElementById('progress');
+  const counter=document.getElementById('counter');
+  let i=0;
+
+  function setRail(s){
+    const planes=(s.dataset.planes||'').split('');
+    rail.forEach(r=>{
+      const p=r.dataset.p;
+      r.classList.toggle('on',planes.includes(p));
+      r.classList.toggle('pulse',p==='5'&&planes.includes('5'));
+    });
+  }
+  function frags(s){return [...s.querySelectorAll('.frag')]}
+  function show(n){
+    slides[i].classList.remove('active');
+    i=Math.max(0,Math.min(slides.length-1,n));
+    const s=slides[i];
+    s.classList.add('active');
+    setRail(s);
+    progress.style.width=((i+1)/slides.length*100)+'%';
+    counter.textContent=String(i+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
+  }
+  function next(){
+    const f=frags(slides[i]).filter(x=>!x.classList.contains('show'));
+    if(f.length){f[0].classList.add('show');return}
+    if(i<slides.length-1)show(i+1);
+  }
+  function prev(){
+    const f=frags(slides[i]).filter(x=>x.classList.contains('show'));
+    if(f.length){f[f.length-1].classList.remove('show');return}
+    if(i>0){show(i-1);frags(slides[i]).forEach(x=>x.classList.add('show'));}
+  }
+  addEventListener('keydown',e=>{
+    if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();next()}
+    else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();prev()}
+    else if(e.key==='Home')show(0);
+    else if(e.key==='End'){show(slides.length-1);frags(slides[i]).forEach(x=>x.classList.add('show'))}
+  });
+  addEventListener('click',e=>{
+    if(e.target.closest('a'))return;
+    (e.clientX>innerWidth*0.25)?next():prev();
+  });
+  let tx=null;
+  addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+  addEventListener('touchend',e=>{
+    if(tx===null)return;
+    const dx=e.changedTouches[0].clientX-tx;
+    if(Math.abs(dx)>50)(dx<0?next():prev());
+    tx=null;
+  },{passive:true});
+
+  show(0);
+})();
+</script>
+</body>
+</html>

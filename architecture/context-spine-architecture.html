@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Context Spine — Architecture & Lifecycle</title>
+<style>
+:root{
+  --bg:#f4f1ea; --panel:#ffffff; --panel-2:#faf8f3; --ink:#1b2430; --muted:#5c6675;
+  --line:#ddd6c8; --navy:#1a2433; --navy-ink:#eef1f6; --accent:#d9622c; --accent-2:#e8884f;
+  --ok:#2e7d57; --okbg:#e7f2ec; --warn:#9a6a16; --warnbg:#f6eed9; --bad:#b3452f; --badbg:#f6e4df;
+  --agent:#6a4ca8; --agentbg:#efe9f7; --det:#2f6f8f; --detbg:#e4eff4; --hybrid:#9a6a16; --hybridbg:#f6eed9;
+  --radius:12px; --shadow:0 1px 2px rgba(20,28,40,.06),0 8px 24px rgba(20,28,40,.06);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root[data-theme="auto"]{
+  --bg:#10151d; --panel:#19202b; --panel-2:#151b24; --ink:#e7e9ee; --muted:#9aa4b2;
+  --line:#2a3442; --navy:#0c1118; --navy-ink:#e7e9ee; --accent:#e8884f; --accent-2:#d9622c;
+  --ok:#5fb98c; --okbg:#16271f; --warn:#d6a851; --warnbg:#2a2316; --bad:#e08469; --badbg:#2c1a16;
+  --agent:#b69ae6; --agentbg:#221a33; --det:#7bb6d0; --detbg:#15242c; --hybrid:#d6a851; --hybridbg:#2a2316;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+}}
+:root[data-theme="dark"]{
+  --bg:#10151d; --panel:#19202b; --panel-2:#151b24; --ink:#e7e9ee; --muted:#9aa4b2;
+  --line:#2a3442; --navy:#0c1118; --navy-ink:#e7e9ee; --accent:#e8884f; --accent-2:#d9622c;
+  --ok:#5fb98c; --okbg:#16271f; --warn:#d6a851; --warnbg:#2a2316; --bad:#e08469; --badbg:#2c1a16;
+  --agent:#b69ae6; --agentbg:#221a33; --det:#7bb6d0; --detbg:#15242c; --hybrid:#d6a851; --hybridbg:#2a2316;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+.app{display:flex;min-height:100vh}
+/* sidebar */
+.side{width:248px;flex:0 0 248px;background:var(--navy);color:var(--navy-ink);position:sticky;top:0;height:100vh;overflow-y:auto;padding:20px 14px;display:flex;flex-direction:column;gap:6px}
+.brand{padding:6px 8px 14px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:8px}
+.brand b{font-size:15px;letter-spacing:.02em}
+.brand span{display:block;color:#9fb0c6;font-size:11.5px;margin-top:3px;text-transform:uppercase;letter-spacing:.14em}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:9px;color:#c6d0dd;font-size:13.5px}
+.nav button .num{font-family:var(--mono);font-size:11px;color:#8392a5;min-width:16px}
+.nav button:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav button.active{background:var(--accent);color:#fff}
+.nav button.active .num{color:#ffd9c4}
+.side .foot{margin-top:auto;padding-top:14px;border-top:1px solid rgba(255,255,255,.08);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tbtn{all:unset;cursor:pointer;font-size:12px;color:#c6d0dd;border:1px solid rgba(255,255,255,.16);padding:5px 9px;border-radius:8px}
+.tbtn:hover{background:rgba(255,255,255,.08);color:#fff}
+.hint{color:#7e8da6;font-size:11px;margin-top:8px;line-height:1.4}
+/* main */
+.main{flex:1;min-width:0;padding:34px 40px 90px;max-width:1080px}
+.page{display:none;animation:fade .25s ease}
+.page.show{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700}
+h1{font-size:30px;line-height:1.15;margin:.25em 0 .35em}
+h2{font-size:19px;margin:1.9em 0 .6em;padding-top:.2em}
+h3{font-size:15px;margin:1.4em 0 .4em}
+p{margin:.5em 0;color:var(--ink)}
+.lead{font-size:16px;color:var(--muted);max-width:70ch}
+.muted{color:var(--muted)}
+small{color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:820px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+.tag.agent{color:var(--agent);background:var(--agentbg);border-color:transparent}
+.tag.det{color:var(--det);background:var(--detbg);border-color:transparent}
+.tag.hybrid{color:var(--hybrid);background:var(--hybridbg);border-color:transparent}
+.tag.ok{color:var(--ok);background:var(--okbg);border-color:transparent}
+.tag.bad{color:var(--bad);background:var(--badbg);border-color:transparent}
+.tag.cfg{color:var(--det);background:transparent;border-color:var(--det)}
+/* architecture bands */
+.band{border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin:10px 0;background:var(--panel)}
+.band.core{background:var(--navy);border-color:var(--navy)}
+.band.core h4,.band.core .blabel{color:#9fb0c6}
+.band .blabel{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;font-weight:700}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:12.5px;min-width:0}
+.chip b{display:block;font-size:13px}
+.chip small{display:block;font-size:11px;margin-top:2px}
+.band.core .chip{background:#243044;border-color:#33415a;color:#dce4ef}
+.band.core .chip small{color:#9fb0c6}
+.chip.acc{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.flowdown{text-align:center;color:var(--muted);font-size:18px;line-height:1;margin:2px 0}
+.rail{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.railitem{flex:1;min-width:150px;border:1px dashed var(--line);border-radius:10px;padding:9px 11px;background:var(--panel-2);font-size:12px}
+/* contract */
+.contract{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--panel)}
+.contract h4{margin:0;padding:11px 14px;background:var(--panel-2);border-bottom:1px solid var(--line);font-family:var(--mono);font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.contract .body{padding:12px 14px}
+.kv{font-family:var(--mono);font-size:12px;color:var(--muted);margin:3px 0}
+.kv b{color:var(--ink);font-weight:600}
+.flowrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+.flowrow:last-child{border-bottom:0}
+.node{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.arrow{color:var(--accent);font-weight:700}
+.ct{font-family:var(--mono);font-size:11.5px;background:var(--agentbg);color:var(--agent);padding:2px 7px;border-radius:6px}
+/* timeline */
+.steps{counter-reset:s;border-left:2px solid var(--line);margin:10px 0;padding-left:0}
+.step{position:relative;padding:0 0 14px 42px;margin-left:8px}
+.step:before{counter-increment:s;content:counter(s);position:absolute;left:-15px;top:0;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.step h4{margin:0 0 3px}
+.step .meta{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.nested{border-left:2px dashed var(--accent);margin:8px 0 8px 6px;padding-left:14px}
+.fail{font-size:12px;color:var(--bad)}
+/* mapping table */
+.map{width:100%;border-collapse:collapse;font-size:13px}
+.map th,.map td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.map th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.map tr:last-child td{border-bottom:0}
+.map code{font-family:var(--mono);font-size:12px;background:var(--panel-2);padding:1px 5px;border-radius:5px}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+/* spectrum */
+.spectrum{display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin:14px 0}
+.spectrum>div{padding:14px}
+.spectrum .s-in{background:var(--agentbg)}
+.spectrum .s-core{background:var(--detbg)}
+.spectrum .s-out{background:var(--agentbg)}
+.spectrum h4{margin:0 0 8px;font-size:13px}
+.spectrum ul{margin:0;padding-left:16px;font-size:12.5px}
+@media(max-width:820px){.spectrum{grid-template-columns:1fr}}
+/* glossary term */
+.g{border-bottom:1px dotted var(--accent);cursor:help}
+#pop{position:absolute;z-index:50;max-width:300px;background:var(--navy);color:#eef1f6;border-radius:10px;padding:11px 13px;font-size:12.5px;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.35);display:none}
+#pop b{color:var(--accent-2)}
+.note{background:var(--panel-2);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:11px 14px;font-size:13px;margin:12px 0}
+.menubtn{display:none}
+@media(max-width:760px){
+  .app{flex-direction:column}
+  .side{position:relative;width:100%;height:auto;flex-basis:auto}
+  .nav{display:none}.nav.open{display:flex}
+  .menubtn{display:inline-block}
+  .main{padding:22px 18px 80px}
+  h1{font-size:24px}
+}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin:8px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:11px;height:11px;border-radius:3px;display:inline-block}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <b>Context Spine</b>
+      <span>Architecture &amp; Lifecycle</span>
+    </div>
+    <button class="tbtn menubtn" id="menu">☰ Menu</button>
+    <nav class="nav" id="nav">
+      <button data-p="overview" class="active"><span class="num">00</span> Overview</button>
+      <button data-p="arch"><span class="num">01</span> High-level architecture</button>
+      <button data-p="contracts"><span class="num">02</span> Contracts</button>
+      <button data-p="lifecycle"><span class="num">03</span> Request lifecycle</button>
+      <button data-p="knowledge"><span class="num">04</span> Knowledge representation</button>
+      <button data-p="agentic"><span class="num">05</span> Agentic patterns</button>
+    </nav>
+    <div class="foot">
+      <button class="tbtn" id="theme">◑ Theme</button>
+      <div class="hint">↑ / ↓ to move between pages. Dotted terms are <span class="g" data-def="A click-to-define glossary term. Click any dotted term to see its definition.">click-to-define</span>.</div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+  <!-- OVERVIEW -->
+  <section class="page show" id="overview">
+    <div class="eyebrow">Reference architecture</div>
+    <h1>The Context Spine, end to end</h1>
+    <p class="lead">A vendor-agnostic, <span class="g" data-def="Model Context Protocol. The open standard (Anthropic, adopted by OpenAI/Google/Microsoft) for how AI surfaces talk to context, tools, and data. The Spine exposes itself as MCP so any agent can consume it without rework.">MCP</span>-native context layer that sits between every AI surface and a company's GTM stack. It ingests each source, resolves identity across them, governs access centrally, and returns context with provenance attached. This document shows the components, the contracts that flow between them, the read and write request lifecycles, how ingested data is represented and indexed, and where agentic patterns belong.</p>
+
+    <div class="grid g3" style="margin-top:18px">
+      <div class="card"><div class="tag det">Deterministic spine</div><p style="margin:.6em 0 0">Identity, governance, orchestration, and audit are deterministic and auditable. Trust depends on them never improvising.</p></div>
+      <div class="card"><div class="tag agent">Agentic edges</div><p style="margin:.6em 0 0">LLM-driven reasoning concentrates at the two ends: ingestion + intent parsing on the input side, and assembly on the output side.</p></div>
+      <div class="card"><div class="tag cfg">Config-as-code</div><p style="margin:.6em 0 0">Each company plugs in its own stack through a versioned config bundle: metrics catalog, precedence, policies, match rules, connectors.</p></div>
+    </div>
+
+    <h2>How to read this</h2>
+    <p>The five pages move from structure to behavior to representation: the <a href="#arch" data-go="arch">layered architecture</a> and the <a href="#contracts" data-go="contracts">contracts</a> define what the pieces are and what passes between them; the <a href="#lifecycle" data-go="lifecycle">request lifecycle</a> shows them in motion for both reads and writes; <a href="#knowledge" data-go="knowledge">knowledge representation</a> shows how ingested data becomes a graph, indexes, and stores by data type; and <a href="#agentic" data-go="agentic">agentic patterns</a> answers where LLM reasoning is applied in building each component and which sit toward the output side.</p>
+
+    <div class="note">Grounded in <code>system-design-spec.md</code> and the corrected plan (<code>00-plan-of-plans.md</code> rev 2). Two corrections matter on every page: governance <b>wraps</b> identity resolution rather than following it, and the spec's "Semantic Layer" is split into a config <span class="g" data-def="A config-as-code catalog of metric and dimension definitions, grain rules, and source-precedence. Read at parse and assembly time. It is configuration, not a queried data layer.">Metrics Catalog</span> versus the Knowledge Graph data layer.</div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section class="page" id="arch">
+    <div class="eyebrow">Page 01</div>
+    <h1>High-level architecture</h1>
+    <p class="lead">Six horizontal bands from the AI surfaces down to the source systems, with two cross-cutting planes (governance and observability) that touch every layer. The core spine is built in-house; commodity storage and matching are swappable.</p>
+
+    <div class="band">
+      <div class="blabel">AI surfaces · consumers</div>
+      <div class="chips">
+        <div class="chip"><b>Claude / GPT / Gemini</b></div>
+        <div class="chip"><b>Copilot</b></div>
+        <div class="chip"><b>Custom agents</b></div>
+        <div class="chip"><b>BI / dashboards</b></div>
+        <div class="chip"><b>Internal apps</b></div>
+      </div>
+    </div>
+    <div class="flowdown">▼</div>
+
+    <div class="band">
+      <div class="blabel">Ingress · protocol + authentication</div>
+      <div class="chips">
+        <div class="chip acc"><b>MCP server pool</b><small>tool surface</small></div>
+        <div class="chip"><b>GraphQL / REST</b><small>query surface</small></div>
+        <div class="chip"><b>Streaming</b><small>large packages</small></div>
+        <div class="chip acc"><b>AuthN gateway</b><small>OIDC vs tenant <span class="g" data-def="Identity Provider, e.g. Okta / Entra ID. The Spine validates the caller's token against the customer's own IdP. The runtime holds no source credentials; the caller's identity and permissions are inherited.">IdP</span> · runtime holds no source creds</small></div>
+      </div>
+    </div>
+    <div class="flowdown">▼</div>
+
+    <div class="band core">
+      <div class="blabel">Context Spine core · built in-house</div>
+      <div class="chips">
+        <div class="chip"><b>Intent Parser</b><small>NL → intent object</small></div>
+        <div class="chip acc"><b>Governance Interceptor</b><small>wraps resolution + retrieval</small></div>
+        <div class="chip"><b>Identity Resolution</b><small>→ Canonical ID</small></div>
+        <div class="chip"><b>Retrieval Orchestrator</b><small>parallel fan-out</small></div>
+        <div class="chip acc"><b>Context Assembler</b><small>provenance + packing</small></div>
+      </div>
+    </div>
+    <div class="flowdown">▼</div>
+
+    <div class="band">
+      <div class="blabel">Knowledge &amp; storage layers · plus config &amp; audit</div>
+      <div class="chips">
+        <div class="chip"><b>Knowledge Graph</b><small>entities · relations</small></div>
+        <div class="chip"><b>Vector index</b><small>dense semantic</small></div>
+        <div class="chip"><b>Lexical index</b><small><span class="g" data-def="A keyword/term ranking function (Okapi BM25) over an inverted index. Complements dense vector search; together they form hybrid retrieval.">BM25</span></small></div>
+        <div class="chip"><b>Relational store</b><small>bi-temporal facts</small></div>
+        <div class="chip"><b>Doc / object store</b><small>raw artifacts</small></div>
+        <div class="chip"><b>Episodic / session</b><small>interactions, memory</small></div>
+        <div class="chip" style="border-style:dashed"><b>Metrics Catalog</b><small>config, not data</small></div>
+        <div class="chip" style="border-style:dashed"><b>Audit / lineage</b><small>append-only</small></div>
+      </div>
+    </div>
+    <div class="flowdown">▼</div>
+
+    <div class="band">
+      <div class="blabel">Ingestion &amp; sync · source-system adapters</div>
+      <div class="chips">
+        <div class="chip"><b>Incremental sync</b><small>CDC / poll / push</small></div>
+        <div class="chip"><b>Schema-drift detection</b></div>
+        <div class="chip"><b>Bi-temporal stamping</b><small>valid + transaction time</small></div>
+        <div class="chip"><b>Write-back propagation</b><small>→ source-of-record</small></div>
+        <div class="chip"><b>Health / backpressure</b></div>
+      </div>
+    </div>
+    <div class="flowdown">▼</div>
+
+    <div class="band">
+      <div class="blabel">Source systems · the customer's environment</div>
+      <div class="chips">
+        <div class="chip"><b>Salesforce / Dynamics</b><small>CRM</small></div>
+        <div class="chip"><b>Snowflake / Databricks</b><small>warehouse</small></div>
+        <div class="chip"><b>Confluence / wikis</b></div>
+        <div class="chip"><b>Slack / mail</b></div>
+        <div class="chip"><b>GitHub</b></div>
+        <div class="chip"><b>Drive / docs</b></div>
+      </div>
+    </div>
+
+    <h2>Cross-cutting planes</h2>
+    <div class="rail">
+      <div class="railitem"><b>Governance plane.</b> <span class="g" data-def="Role-Based and Attribute-Based Access Control. Permissions evaluated on the caller's role/attributes plus the resolved entity, before any data is fetched.">RBAC/ABAC</span> policy decisions on every read and write, emitted as a <code>PolicyDecision</code> and recorded.</div>
+      <div class="railitem"><b>Observability plane.</b> Append-only audit, per-fact lineage, freshness SLA checks, and resolution-drift monitoring.</div>
+      <div class="railitem"><b>Config plane.</b> The per-tenant bundle: metrics catalog, precedence, policies, match rules, enabled connectors and layers.</div>
+    </div>
+
+    <div class="note">The <span class="tag cfg">in-house</span> core (Intent, Governance, Identity Resolution, Orchestrator, Assembler, Audit) is the portable moat. Storage engines, the vector store, the graph store, and the matching algorithm are <span class="g" data-def="The principle that specialized commodity components (vector DBs, matchers) are bought/swappable, while the orchestration, identity registry, governance, and assembly are built in-house to stay portable.">commodity plumbing</span> behind adapters and can be swapped per tenant.</div>
+  </section>
+
+  <!-- CONTRACTS -->
+  <section class="page" id="contracts">
+    <div class="eyebrow">Page 02</div>
+    <h1>Contracts between the elements</h1>
+    <p class="lead">Seven typed objects flow through the Spine. They are the stable interfaces: every component consumes and produces these, so any single component can be reimplemented without breaking its neighbors. Bi-temporal time and a lineage ID ride along from ingress.</p>
+
+    <div class="grid g2" style="margin-top:16px">
+      <div class="contract"><h4><span>RequestContext</span><span class="tag">ingress → core</span></h4><div class="body">
+        <div class="kv"><b>intent</b> : metric · dimensions · filters</div>
+        <div class="kv"><b>entities</b> : raw mentions + grain (account|individual)</div>
+        <div class="kv"><b>asOf</b> : bi-temporal intent (valid / tx time)</div>
+        <div class="kv"><b>tokenBudget</b> : declared by caller's model</div>
+        <div class="kv"><b>callerIdentity</b> : verified principal ref</div>
+        <div class="kv"><b>lineageId</b> : minted at ingress, propagated</div>
+      </div></div>
+
+      <div class="contract"><h4><span>CanonicalID + registry</span><span class="tag">resolution</span></h4><div class="body">
+        <div class="kv"><b>canonicalId</b> : stable cross-system key</div>
+        <div class="kv"><b>members</b> : source IDs merged in</div>
+        <div class="kv"><b>matchWeights</b> : explainable scores</div>
+        <div class="kv"><b>confidence</b> : 0..1 (per-tenant threshold)</div>
+        <div class="kv"><b>status</b> : resolved | ambiguous | new</div>
+      </div></div>
+
+      <div class="contract"><h4><span>PolicyDecision</span><span class="tag det">governance</span></h4><div class="body">
+        <div class="kv"><b>effect</b> : allow | deny | redact</div>
+        <div class="kv"><b>scope</b> : permitted canonical IDs / fields</div>
+        <div class="kv"><b>redactions</b> : field-level masks (PII)</div>
+        <div class="kv"><b>reason</b> + <b>policyVersion</b></div>
+      </div></div>
+
+      <div class="contract"><h4><span>ProvenanceTag</span><span class="tag">per fact</span></h4><div class="body">
+        <div class="kv"><b>source</b> : system + record ref</div>
+        <div class="kv"><b>validTime</b> / <b>transactionTime</b></div>
+        <div class="kv"><b>freshness</b> + <b>stale</b> flag</div>
+        <div class="kv"><b>confidence</b> · <b>lineageId</b></div>
+      </div></div>
+
+      <div class="contract"><h4><span>ContextPackage</span><span class="tag">→ agent</span></h4><div class="body">
+        <div class="kv"><b>blocks[]</b> : facts + their ProvenanceTags</div>
+        <div class="kv"><b>receipts</b> : sources, as-of, confidence</div>
+        <div class="kv"><b>budget</b> : tokens used / evicted</div>
+        <div class="kv"><b>flags</b> : stale, partial, low-confidence</div>
+      </div></div>
+
+      <div class="contract"><h4><span>MutationEnvelope</span><span class="tag bad">write path</span></h4><div class="body">
+        <div class="kv"><b>target</b> : canonical entity + field</div>
+        <div class="kv"><b>payload</b> : asserted value</div>
+        <div class="kv"><b>callerIdentity</b> · <b>lineageId</b></div>
+        <div class="kv"><b>sourceOfRecord</b> : write-through | staged | agent-asserted</div>
+      </div></div>
+
+      <div class="contract"><h4><span>AuditRecord</span><span class="tag det">every request</span></h4><div class="body">
+        <div class="kv"><b>requestId</b> · <b>callerId</b> · <b>canonicalId</b></div>
+        <div class="kv"><b>requestedMetrics</b> · <b>sourcesRetrieved</b></div>
+        <div class="kv"><b>decision</b> + <b>policyVersion</b></div>
+        <div class="kv"><b>outputRef</b> / hash · <b>flags</b> · <b>confidence</b></div>
+      </div></div>
+
+      <div class="contract" style="border-style:dashed"><h4><span>Metrics Catalog</span><span class="tag cfg">config-as-code</span></h4><div class="body">
+        <div class="kv"><b>metrics</b> / <b>dimensions</b> : canonical defs</div>
+        <div class="kv"><b>grainRules</b> : account vs individual</div>
+        <div class="kv"><b>sourcePrecedence</b> : conflict arbitration</div>
+        <small>Not a runtime contract; read by parser, orchestrator, assembler.</small>
+      </div></div>
+    </div>
+
+    <h2>Who passes what to whom</h2>
+    <div class="card">
+      <div class="flowrow"><span class="node">Ingress + AuthN</span><span class="arrow">→</span><span class="ct">RequestContext</span><span class="arrow">→</span><span class="node">Intent Parser</span></div>
+      <div class="flowrow"><span class="node">Intent Parser</span><span class="arrow">→</span><span class="ct">RequestContext (parsed)</span><span class="arrow">→</span><span class="node">Governance</span></div>
+      <div class="flowrow"><span class="node">Governance</span><span class="arrow">→</span><span class="ct">PolicyDecision (coarse scope)</span><span class="arrow">→</span><span class="node">Identity Resolution</span></div>
+      <div class="flowrow"><span class="node">Identity Resolution</span><span class="arrow">→</span><span class="ct">CanonicalID</span><span class="arrow">→</span><span class="node">Governance</span></div>
+      <div class="flowrow"><span class="node">Governance</span><span class="arrow">→</span><span class="ct">PolicyDecision (fine) + RequestContext</span><span class="arrow">→</span><span class="node">Orchestrator</span></div>
+      <div class="flowrow"><span class="node">Orchestrator</span><span class="arrow">→</span><span class="ct">blocks + ProvenanceTag</span><span class="arrow">→</span><span class="node">Assembler</span></div>
+      <div class="flowrow"><span class="node">Assembler</span><span class="arrow">→</span><span class="ct">ContextPackage</span><span class="arrow">→</span><span class="node">Agent</span></div>
+      <div class="flowrow"><span class="node">Agent (write)</span><span class="arrow">→</span><span class="ct">MutationEnvelope</span><span class="arrow">→</span><span class="node">Governance → Ingestion</span></div>
+      <div class="flowrow"><span class="node">every hop</span><span class="arrow">→</span><span class="ct">AuditRecord</span><span class="arrow">→</span><span class="node">Audit / lineage</span></div>
+    </div>
+  </section>
+
+  <!-- LIFECYCLE -->
+  <section class="page" id="lifecycle">
+    <div class="eyebrow">Page 03</div>
+    <h1>The request lifecycle</h1>
+    <p class="lead">Two paths share one ingress. The read path assembles context; the write path persists an agent assertion. The key correction over the original spec: governance <b>wraps</b> identity resolution, so no entity lookup or PII match runs before the caller is authorized.</p>
+
+    <h2>Read path</h2>
+    <div class="steps">
+      <div class="step"><h4>Ingress + authentication</h4><div class="meta">in: raw query + token · out: RequestContext (caller verified, lineageId minted)</div><p>The MCP / GraphQL / REST gateway validates the caller's token against the tenant IdP. The runtime never holds source credentials; it inherits the caller's permissions.</p><div class="fail">Fail: invalid token → reject, audited.</div></div>
+
+      <div class="step"><h4>Intent parsing &amp; decomposition <span class="tag agent">agentic</span></h4><div class="meta">in: RequestContext · out: intent, entities, grain, asOf · binds to Metrics Catalog</div><p>An LLM maps the natural-language ask to canonical metrics/dimensions, extracts the customer grain, and detects bi-temporal "as of" intent. It reads the Metrics Catalog (config), not a data layer.</p></div>
+
+      <div class="step"><h4>Governance — coarse gate <span class="tag det">deterministic</span></h4><div class="meta">in: RequestContext · out: PolicyDecision (scope)</div><p>Before any data is touched, the policy engine decides whether this caller may operate in this tenant/segment at all, and sets the scope identity resolution is allowed to search within. This is what prevents the resolution-as-oracle leak.</p><div class="fail">Fail: deny → request dropped before retrieval, auditable.</div></div>
+
+      <div class="step"><h4>Identity resolution (scoped) <span class="tag hybrid">deterministic + probabilistic</span></h4><div class="meta">in: entities + scope · out: CanonicalID</div>
+        <div class="nested">
+          <p><b>B2B accounts:</b> deterministic rules (domain, registry keys).<br><b>B2C individuals:</b> PII-safe probabilistic matching with explainable weights, only within the authorized scope.</p>
+          <p class="meta">Ambiguity splits two ways:</p>
+          <p style="margin:.2em 0"><span class="tag">request-time</span> fail-closed, disambiguate, or return low-confidence-with-flag.<br><span class="tag">offline</span> sub-threshold pairs → human-review queue to improve the registry.</p>
+        </div>
+      </div>
+
+      <div class="step"><h4>Governance — fine-grained <span class="tag det">deterministic</span></h4><div class="meta">in: CanonicalID + caller · out: PolicyDecision (allow/deny/redact + field masks)</div><p>Now that the entity is known, permissions are evaluated on the resolved Canonical ID, including field-level redaction for PII / purpose-limitation.</p></div>
+
+      <div class="step"><h4>Orchestrated retrieval <span class="tag hybrid">orchestration + agentic query</span></h4><div class="meta">in: authorized RequestContext · out: candidate blocks + ProvenanceTag</div><p>Parallel fan-out across the storage layers keyed to the Canonical ID and as-of filter, with per-layer timeouts. Each block gets source + freshness + valid/transaction time. Partial failures return a status flag, not a whole-request failure; source precedence (from the catalog) arbitrates conflicts and is logged.</p><div class="fail">Degraded-graceful: stale data is flagged and served; refresh is triggered async.</div></div>
+
+      <div class="step"><h4>Context assembly + provenance <span class="tag agent">agentic · output side</span></h4><div class="meta">in: candidates + tags · out: ContextPackage</div><p>The Assembler ranks, de-duplicates, compresses, and does trust-per-token packing to the single final token budget. It finalizes the provenance tag per fact and emits a self-describing package: the answer plus the receipts (source, as-of, confidence).</p></div>
+    </div>
+
+    <h2>Write path</h2>
+    <div class="steps">
+      <div class="step"><h4>Ingress + authentication</h4><div class="meta">in: write request + token · out: MutationEnvelope (draft)</div></div>
+      <div class="step"><h4>Parse + validate</h4><div class="meta">shape against the catalog; reject malformed assertions</div></div>
+      <div class="step"><h4>Identity resolution</h4><div class="meta">resolve the target to a Canonical ID</div></div>
+      <div class="step"><h4>Write governance <span class="tag det">deterministic</span></h4><div class="meta">who may write this field on this entity; emits PolicyDecision</div><div class="fail">Fail: deny → no write, audited.</div></div>
+      <div class="step"><h4>Persist with lineage</h4><div class="meta">store as write-through, staged-for-approval, or agent-asserted (flagged)</div><p>Agent-authored facts are tagged and never silently promoted to source-of-record truth (the "writes it back as truth" risk).</p></div>
+      <div class="step"><h4>Propagate + audit</h4><div class="meta">Ingestion pushes to the source-of-record per policy; AuditRecord written</div></div>
+    </div>
+
+    <div class="note"><b>Two budgets, not one.</b> The Orchestrator owns fan-out and per-layer candidate limits; the Assembler owns the single final token budget and is the only component that packs. This prevents premature eviction of high-trust facts.</div>
+  </section>
+
+  <!-- KNOWLEDGE -->
+  <section class="page" id="knowledge">
+    <div class="eyebrow">Page 04</div>
+    <h1>Knowledge representation &amp; organization</h1>
+    <p class="lead">Ingested data is treated by type. Each type runs a different pipeline and lands in the representation that answers its queries best: a knowledge graph for entities and relations, a vector index for meaning, a lexical index for keywords, a relational store for bi-temporal facts, an object store for raw artifacts, and an episodic store for interactions. Every record carries provenance and valid/transaction time.</p>
+
+    <h2>Treatment by data type (ingress → storage)</h2>
+    <div class="wrap">
+      <table class="map">
+        <thead><tr><th>Data type</th><th>Treatment pipeline</th><th>Lands in</th><th>Query type</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><b>Structured records</b><br><small>CRM rows, CPQ, product logs</small></td>
+            <td>Normalize → <b>identity resolution</b> → upsert entities &amp; edges → bi-temporal stamp <span class="tag det">deterministic</span></td>
+            <td><code>Knowledge Graph</code> nodes/edges<br><code>Relational</code> bi-temporal rows</td>
+            <td>graph traversal; point/as-of lookups</td>
+          </tr>
+          <tr>
+            <td><b>Semi-structured</b><br><small>JSON events, tickets, emails meta</small></td>
+            <td>Map to schema → entity links → episodic capture <span class="tag hybrid">rules + LLM mapping</span></td>
+            <td><code>Knowledge Graph</code> links<br><code>Episodic</code> store</td>
+            <td>relational + graph</td>
+          </tr>
+          <tr>
+            <td><b>Unstructured docs</b><br><small>wikis, contracts, decks, repos</small></td>
+            <td>Chunk → embed → <b>entity/relation extraction</b> → link to graph <span class="tag agent">agentic</span></td>
+            <td><code>Vector index</code> (chunks)<br><code>Lexical index</code> (BM25)<br><code>Doc/object store</code> (raw)<br><code>KG</code> (extracted edges)</td>
+            <td><span class="g" data-def="Combining dense vector similarity with sparse keyword (BM25) scores, then re-ranking the merged set. Catches both semantic and exact-term matches.">hybrid retrieval</span> + re-rank</td>
+          </tr>
+          <tr>
+            <td><b>Conversational</b><br><small>agent turns, prior context</small></td>
+            <td>Summarize → embed salient memory → session capture <span class="tag agent">agentic</span></td>
+            <td><code>Episodic</code> store<br><code>User/Session</code> memory</td>
+            <td>recency + semantic recall</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>The storage layers</h2>
+    <div class="grid g3">
+      <div class="card"><b>Knowledge Graph</b><p class="muted" style="margin:.4em 0">Entities resolved to Canonical IDs, typed relationships. The structured backbone of "who/what relates to whom."</p><small>Representation: typed nodes + edges · Bi-temporal: yes</small></div>
+      <div class="card"><b>Vector index</b><p class="muted" style="margin:.4em 0">Dense embeddings of chunks for semantic / meaning-based recall over unstructured text.</p><small>Representation: float vectors + metadata · ANN search</small></div>
+      <div class="card"><b>Lexical index</b><p class="muted" style="margin:.4em 0">Inverted index with BM25 for exact terms, codes, and names that embeddings miss.</p><small>Representation: postings lists</small></div>
+      <div class="card"><b>Relational store</b><p class="muted" style="margin:.4em 0">Metrics and structured facts as <span class="g" data-def="Storing both valid-time (when a fact was true in the world) and transaction-time (when the system recorded it). Lets the Spine answer 'as of forecast lock' correctly and reconstruct what was known at any past moment.">bi-temporal</span> rows, enabling correct as-of answers.</p><small>Representation: valid + transaction time columns</small></div>
+      <div class="card"><b>Doc / object store</b><p class="muted" style="margin:.4em 0">Raw documents and artifacts, addressable for provenance and re-chunking.</p><small>Representation: blobs + manifests</small></div>
+      <div class="card"><b>Episodic / session</b><p class="muted" style="margin:.4em 0">Prior interactions and current session memory for continuity across turns.</p><small>Representation: event log + summarized memory</small></div>
+    </div>
+
+    <div class="note"><b>Configuration vs data.</b> The <span class="g" data-def="Config-as-code: metric/dimension definitions, grain rules, and source-precedence. Consulted at parse and assembly time. Not a queried storage layer.">Metrics Catalog</span> and the <b>source-precedence hierarchy</b> are config-as-code, read at parse and assembly time. They are not storage layers, which is the correction to the spec's overloaded "Semantic Layer." When two sources disagree (CRM vs CPQ), precedence is resolved from this config and the arbitration is written to the audit log.</div>
+
+    <h2>What ties them together</h2>
+    <p>The <b>Canonical ID</b> is the join key across every layer: a graph node, a relational row, a vector chunk's metadata, and an episodic event all reference the same ID, so the Orchestrator can fan out in parallel and the Assembler can fuse results into one provenance-tagged answer. The <b>lineage ID</b> threads a single request through all of them for end-to-end trace.</p>
+  </section>
+
+  <!-- AGENTIC -->
+  <section class="page" id="agentic">
+    <div class="eyebrow">Page 05</div>
+    <h1>Where agentic patterns apply</h1>
+    <p class="lead">The design thesis: a <b>deterministic spine with agentic edges</b>. LLM-driven reasoning is powerful but non-deterministic, so it is kept away from the trust-critical core (governance, audit) and concentrated at the two ends, where interpretation and synthesis are the actual job. The heaviest agentic component sits toward the output side: the Context Assembler.</p>
+
+    <div class="legend">
+      <span><span class="dot" style="background:var(--agent)"></span> agentic (LLM reasoning)</span>
+      <span><span class="dot" style="background:var(--det)"></span> deterministic</span>
+      <span><span class="dot" style="background:var(--hybrid)"></span> hybrid</span>
+    </div>
+
+    <div class="spectrum">
+      <div class="s-in">
+        <h4>Input side · agentic</h4>
+        <ul>
+          <li><b>Ingestion extraction</b> — chunking, entity/relation extraction, summarization to populate the graph</li>
+          <li><b>Intent Parser</b> — NL → intent, grain, as-of; query decomposition</li>
+        </ul>
+      </div>
+      <div class="s-core">
+        <h4>Core · deterministic</h4>
+        <ul>
+          <li><b>Governance</b> — policy engine, must be auditable</li>
+          <li><b>Identity Resolution</b> — rules + calibrated probabilistic match (not free-form LLM)</li>
+          <li><b>Orchestrator</b> — deterministic fan-out; agentic only for optional query rewriting</li>
+          <li><b>Audit</b> — append-only, mechanical</li>
+        </ul>
+      </div>
+      <div class="s-out">
+        <h4>Output side · agentic</h4>
+        <ul>
+          <li><b>Context Assembler</b> — ranking, compression, fusion, trust-per-token packing, self-describing receipts, reflection on provenance completeness</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>Component by component</h2>
+    <div class="grid g2">
+      <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Ingestion extraction</b><span class="tag agent">agentic · input</span></div><p class="muted" style="margin:.5em 0 0">Patterns: extract-transform with an LLM, entity/relation extraction, summarization. Used because unstructured docs must become graph + indexes. Outputs are validated against the schema before they land.</p></div>
+
+      <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Intent Parser</b><span class="tag agent">agentic · input</span></div><p class="muted" style="margin:.5em 0 0">Patterns: structured extraction, query decomposition, schema-alignment to the catalog. Bounded output (a typed intent object), so the agentic step is contained and checkable.</p></div>
+
+      <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Identity Resolution</b><span class="tag hybrid">hybrid · core</span></div><p class="muted" style="margin:.5em 0 0">Deterministic rules + calibrated probabilistic matching. An LLM may <i>propose</i> merges with explanations for the human-review queue, but never silently decides identity. Determinism keeps merges auditable.</p></div>
+
+      <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Governance Interceptor</b><span class="tag det">deterministic · core</span></div><p class="muted" style="margin:.5em 0 0">Strictly a policy engine (OPA/Cedar-style). No LLM in the decision path: a permission check must be reproducible, explainable, and the same every time. This is non-negotiable for trust.</p></div>
+
+      <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Retrieval Orchestrator</b><span class="tag hybrid">hybrid · core</span></div><p class="muted" style="margin:.5em 0 0">Orchestration is deterministic (timeouts, precedence, partial-failure rules). Optional agentic touches: query rewriting and <span class="g" data-def="Hypothetical Document Embeddings: generate a hypothetical answer with an LLM, embed it, and use that to retrieve. Improves recall on sparse queries. An optional, contained agentic step in the orchestrator.">HyDE</span>-style expansion to improve recall, plus a learned re-ranker.</p></div>
+
+      <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Context Assembler</b><span class="tag agent">agentic · output</span></div><p class="muted" style="margin:.5em 0 0">The most agentic component, and the one toward the output side. Patterns: ranking and fusion, summarization/compression to budget, trust-per-token packing, a reflection pass that checks every fact has a provenance tag before the package ships.</p></div>
+    </div>
+
+    <h2>Why the asymmetry</h2>
+    <p>Agentic reasoning earns its place where the task is interpretation (turning messy language or messy documents into structure) and synthesis (turning many ranked facts into one budget-bound, cited answer). It is deliberately excluded from identity decisions and permission decisions, where non-determinism would make the system unauditable and unsafe. So the build order of agentic effort runs <b>input → (deterministic core) → output</b>, with the Assembler as the output-side workhorse and the governance/audit core held mechanical by design.</p>
+
+    <div class="note">Practical consequence for the build: the agentic components (ingestion, parser, assembler) need an <b>eval harness</b> as a first-class deliverable (golden questions, provenance coverage, drift), because their outputs are probabilistic. The deterministic core is tested conventionally.</div>
+  </section>
+
+  </main>
+</div>
+
+<div id="pop"></div>
+
+<script>
+(function(){
+  "use strict";
+  var pages=["overview","arch","contracts","lifecycle","knowledge","agentic"];
+  var nav=document.getElementById("nav");
+  var navBtns=Array.prototype.slice.call(nav.querySelectorAll("button[data-p]"));
+  function safe(fn){try{fn();}catch(e){}}
+
+  function show(id,push){
+    if(pages.indexOf(id)<0)id="overview";
+    document.querySelectorAll(".page").forEach(function(p){p.classList.toggle("show",p.id===id);});
+    navBtns.forEach(function(b){b.classList.toggle("active",b.getAttribute("data-p")===id);});
+    safe(function(){window.scrollTo(0,0);});
+    if(push)safe(function(){history.pushState({p:id},"","#"+id);});
+    hidePop();
+  }
+  navBtns.forEach(function(b){b.addEventListener("click",function(){show(b.getAttribute("data-p"),true);
+    safe(function(){if(window.innerWidth<=760)nav.classList.remove("open");});
+  });});
+  document.querySelectorAll("[data-go]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();show(a.getAttribute("data-go"),true);});});
+
+  // keyboard up/down paging
+  document.addEventListener("keydown",function(e){
+    if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+    var cur=pages.indexOf(currentPage());
+    if(e.key==="ArrowDown"){e.preventDefault();show(pages[Math.min(pages.length-1,cur+1)],true);}
+    else if(e.key==="ArrowUp"){e.preventDefault();show(pages[Math.max(0,cur-1)],true);}
+    else if(e.key==="Escape"){hidePop();}
+  });
+  function currentPage(){var s=document.querySelector(".page.show");return s?s.id:"overview";}
+
+  // hash + back/forward, guarded
+  function fromHash(){var h="";safe(function(){h=(location.hash||"").replace("#","");});return h;}
+  safe(function(){window.addEventListener("popstate",function(){show(fromHash()||"overview",false);});});
+  var initial=fromHash();
+  show(initial||"overview",false);
+
+  // theme toggle, guarded localStorage
+  var root=document.documentElement;
+  var saved=null; safe(function(){saved=localStorage.getItem("cs-theme");});
+  if(saved)root.setAttribute("data-theme",saved);
+  document.getElementById("theme").addEventListener("click",function(){
+    var cur=root.getAttribute("data-theme");
+    var next=(cur==="dark")?"light":(cur==="light"?"auto":"dark");
+    root.setAttribute("data-theme",next);
+    safe(function(){localStorage.setItem("cs-theme",next);});
+  });
+
+  // mobile menu
+  document.getElementById("menu").addEventListener("click",function(){nav.classList.toggle("open");});
+
+  // glossary popovers
+  var pop=document.getElementById("pop");
+  function hidePop(){pop.style.display="none";}
+  document.addEventListener("click",function(e){
+    var t=e.target;
+    if(t&&t.classList&&t.classList.contains("g")){
+      e.stopPropagation();
+      pop.innerHTML="<b>"+(t.textContent)+"</b><br>"+t.getAttribute("data-def");
+      pop.style.display="block";
+      var r=t.getBoundingClientRect();
+      var top=r.bottom+window.scrollY+8;
+      var left=Math.min(r.left+window.scrollX, window.scrollX+document.documentElement.clientWidth-320);
+      pop.style.top=top+"px"; pop.style.left=Math.max(8,left)+"px";
+    } else if(t!==pop && !pop.contains(t)){ hidePop(); }
+  });
+})();
+</script>
+</body>
+</html>

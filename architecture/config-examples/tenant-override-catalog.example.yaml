@@ -1,0 +1,42 @@
+# =============================================================================
+# Tenant override catalog (example) — conforms to gtm-workflow-catalog.schema.json
+# Demonstrates ADR-0010 config resolution: this deep-merges OVER the shipped
+# default `smb_direct_subscription`. It may retune weights/budgets, add recipes,
+# and extend binding. It may NOT change locked_fields (required_floor,
+# elements.freshness_fail_closed) — the lint fails if it tries.
+# =============================================================================
+catalog_id: acme_smb_override
+motion: smb_direct_subscription
+version: "0.1.0"
+tier: tenant_override
+extends_catalog: smb_direct_subscription
+
+inheritance:
+  merge_strategy: deep_merge
+  locked_fields:
+    - required_floor
+    - elements.freshness_fail_closed
+
+# Allowed overrides: weights, token budgets, signal_types, new recipes, binding.
+recipes:
+  # Acme weights in-app feedback higher and gives the self-serve conversion brief more budget.
+  - recipe_id: self_serve_conversion_brief
+    version: "1.0.0-acme.1"
+    extends: trial_conversion_brief
+    lifecycle_event: convert
+    motion: self_serve
+    deliverable: "Trial conversion brief (self-serve, Acme)"
+    grain: workspace
+    pack:
+      token_budget: 9000          # allowed: budget override
+      headroom_tokens: 2700
+    element_overrides:
+      - { id: vector_chunks, sub_budget_tokens: 4200, priority_weight: 1.2 }   # allowed: weight/budget
+    # NOTE: Acme does NOT restate required_floor here. Doing so would touch a locked
+    # field and FAIL the lint (a tenant cannot weaken the refuse rule).
+
+binding:
+  map:
+    convert: { self_serve: self_serve_conversion_brief }
+  fallback_recipe: generic_fallback
+  low_confidence_threshold: 0.6

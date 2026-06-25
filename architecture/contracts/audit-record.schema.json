@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ruvu.ai/contracts/audit-record.schema.json",
+  "title": "AuditRecord",
+  "description": "Immutable, queryable record of one request (read or write), so compliance review is a query, not a research project (deck slide 20). Expanded per spec-review F10 to capture the access decision, policy version, produced-output reference, staleness, resolution confidence, budget evictions, and the recipe id+version (3E). Records WHICH agent assembled WHAT context for WHOM, WHEN, and what it produced.",
+  "type": "object",
+  "required": ["request_id", "lineage_id", "caller_principal_id", "kind", "timestamp", "policy_decision"],
+  "additionalProperties": false,
+  "properties": {
+    "request_id": { "type": "string" },
+    "lineage_id": { "type": "string" },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "kind": { "type": "string", "enum": ["read", "write"] },
+    "caller_principal_id": { "type": "string" },
+    "agent_id": { "type": "string", "description": "If the caller was an agent (Stage 4 governance)" },
+    "canonical_ids": { "type": "array", "items": { "type": "string" }, "description": "Resolved entities the request touched" },
+    "resolution_confidence": { "type": "number", "minimum": 0, "maximum": 1, "description": "Min/aggregate confidence of the entity resolutions used" },
+    "requested_metrics": { "type": "array", "items": { "type": "string" } },
+    "sources_retrieved": { "type": "array", "items": { "type": "string" } },
+    "policy_decision": {
+      "type": "object",
+      "description": "The PolicyDecision that governed this request (allow/deny/redact + policy version).",
+      "required": ["decision", "policy_version"],
+      "additionalProperties": false,
+      "properties": {
+        "decision": { "type": "string", "enum": ["allow", "deny", "redact"] },
+        "policy_version": { "type": "string" },
+        "redaction_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "recipe_id": { "type": "string" },
+    "recipe_version": { "type": "string" },
+    "motion": { "type": "string", "enum": ["self_serve", "sales_assisted", "agnostic"] },
+    "precedence_arbitrations": {
+      "type": "array",
+      "description": "Source-precedence conflicts arbitrated, for explainability (F7-precedence).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": { "type": "string" },
+          "chosen_source": { "type": "string" },
+          "over_sources": { "type": "array", "items": { "type": "string" } },
+          "rule": { "type": "string" }
+        }
+      }
+    },
+    "staleness_flags": { "type": "array", "items": { "type": "string" }, "description": "Elements/facts shipped Stale" },
+    "evictions": { "type": "integer", "minimum": 0, "description": "Count of candidates dropped to fit the token budget" },
+    "package_confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "produced_output_ref": { "type": "string", "description": "assembly_ref / hash of the ContextPackage produced (read), or MutationEnvelope ref (write); links outcomes back to what was assembled" }
+  }
+}

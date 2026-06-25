@@ -1,0 +1,88 @@
+# =============================================================================
+# Benchmark thresholds (example)  — conforms to contracts/benchmark-thresholds.schema.json
+# These are PARAMETERS that control "is this number good", held with fidelity and
+# provenance. The runtime ships none of these as defaults (ADR-0008): every value
+# here is a tenant decision with an owner, a source, and an as_of. Public PLG
+# benchmarks (OpenView etc., dated 2022-23) appear ONLY as opt-in external_benchmark
+# entries with a citation, never as a silent default.
+# =============================================================================
+config_id: smb_thresholds_acme
+version: "0.1.0"
+
+policy:
+  no_public_defaults: true
+  missing_threshold_behavior: omit_judgment   # if no threshold, the assembler omits the healthy/at-risk call
+
+thresholds:
+  - threshold_id: activation_rate_target
+    metric_id: activation_rate
+    direction: higher_is_better
+    target: 0.35
+    healthy_band: { min: 0.30, max: 1.0 }
+    source: historical_self          # set from this tenant's own trailing cohorts
+    source_note: "Trailing 2-quarter median for self-serve signups; revisit quarterly."
+    owner: GTM Context Engineer
+    as_of: "2026-06-01"
+    review_cadence: "P3M"
+    confidence: 0.7
+
+  - threshold_id: ttfv_target
+    metric_id: time_to_first_value
+    direction: lower_is_better
+    target: 1.0                        # days
+    healthy_band: { min: 0.0, max: 2.0 }
+    source: tenant_set
+    source_note: "Product team goal: first value within 24h for self-serve."
+    owner: Product
+    as_of: "2026-06-01"
+    review_cadence: "P6M"
+
+  - threshold_id: free_to_paid_target
+    metric_id: free_to_paid_conversion
+    direction: higher_is_better
+    target: 0.05
+    source: external_benchmark
+    source_note: "Opt-in reference: OpenView 2022 Product Benchmarks free-to-paid bands (DATED; provider wound down 2024). Adopted as a floor only, pending self-baseline."
+    owner: GTM Context Engineer
+    as_of: "2026-06-01"
+    review_cadence: "P3M"
+    confidence: 0.4
+
+  - threshold_id: nrr_target
+    metric_id: net_revenue_retention
+    direction: higher_is_better
+    target: 1.10
+    healthy_band: { min: 1.0, max: 2.0 }
+    source: tenant_set
+    source_note: "Board target 110% NRR."
+    owner: Finance
+    as_of: "2026-04-01"
+    review_cadence: "P12M"
+
+  - threshold_id: magic_number_target
+    metric_id: magic_number
+    direction: higher_is_better
+    target: 1.0
+    healthy_band: { min: 0.75, max: 3.0 }
+    source: tenant_set
+    owner: Finance
+    as_of: "2026-04-01"
+
+  - threshold_id: quick_ratio_target
+    metric_id: quick_ratio
+    direction: higher_is_better
+    target: 4.0
+    healthy_band: { min: 2.0, max: 10.0 }
+    source: tenant_set
+    owner: RevOps
+    as_of: "2026-04-01"
+
+  - threshold_id: ltv_cac_target
+    metric_id: ltv_cac_ratio
+    direction: higher_is_better
+    target: 3.0
+    healthy_band: { min: 3.0, max: 8.0 }
+    source: tenant_set
+    source_note: "Standard 3x aim; >8x may signal underinvestment in growth."
+    owner: Finance
+    as_of: "2026-04-01"

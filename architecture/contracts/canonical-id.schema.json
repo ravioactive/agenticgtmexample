@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ruvu.ai/contracts/canonical-id.schema.json",
+  "title": "CanonicalIDRegistry",
+  "description": "The crosswalk that maps disparate source keys to one stable Canonical ID per entity, with match method, weight, confidence, and effective dates. Every storage layer keys against it (deck slide 15). Resolution (3B) runs WITHIN the caller-authorized scope set by governance. Maintained as a monitored pipeline (M&A, rebrands), not a one-time migration.",
+  "type": "object",
+  "required": ["registry_id", "version", "records"],
+  "additionalProperties": false,
+  "properties": {
+    "registry_id": { "type": "string" },
+    "version": { "type": "string" },
+    "records": { "type": "array", "items": { "$ref": "#/$defs/record" } }
+  },
+  "$defs": {
+    "record": {
+      "type": "object",
+      "required": ["canonical_id", "entity_type", "crosswalk"],
+      "additionalProperties": false,
+      "properties": {
+        "canonical_id": { "type": "string", "description": "Stable id, e.g. acct_00912 or indiv_4471" },
+        "entity_type": { "type": "string", "enum": ["individual", "account", "workspace", "domain"] },
+        "display_name": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "merged", "split", "retired"], "default": "active" },
+        "merged_into": { "type": "string", "description": "If status=merged, the surviving canonical_id (M&A/dedupe)" },
+        "crosswalk": {
+          "type": "array",
+          "minItems": 1,
+          "description": "One entry per source key resolved to this canonical id.",
+          "items": {
+            "type": "object",
+            "required": ["source", "source_key", "method", "confidence"],
+            "additionalProperties": false,
+            "properties": {
+              "source": { "type": "string", "description": "e.g. salesforce, marketo, product_db, gong, zendesk, stripe" },
+              "source_key": { "type": "string" },
+              "method": { "type": "string", "enum": ["deterministic", "probabilistic", "human_reviewed"], "description": "deterministic (domain/DUNS/tax id) first; probabilistic (e.g. Splink) for the long tail; below-threshold pairs go to human review" },
+              "match_weight": { "type": "number", "description": "Explainable match weight (probabilistic)" },
+              "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+              "effective_from": { "type": "string", "format": "date" },
+              "effective_to": { "type": "string", "format": "date" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

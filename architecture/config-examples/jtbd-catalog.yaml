@@ -1,0 +1,156 @@
+# =============================================================================
+# JTBD Catalog (example) — conforms to contracts/jtbd-catalog.schema.json
+# One customer job per lifecycle event. Construct + boundaries: concepts/jtbd-definition.md
+# desired_outcomes link to Metric Descriptors; value_moment/anti_signals link to the
+# signal taxonomy and the governed activation_event.
+# =============================================================================
+catalog_id: smb_jtbd_default
+version: "1.0.0"
+
+jobs:
+  - jtbd_id: jtbd_find_a_solution
+    lifecycle_event: acquire
+    job_type: core
+    job_statement: "When I hit a problem or trigger, I want to find something that can solve it, so I can make progress."
+    trigger: "A felt pain or a new goal that the current way of working does not serve."
+    desired_outcomes:
+      - { outcome: "Quickly tell whether this product fits my problem" }
+    value_moment:
+      description: "Signs up / starts evaluating after recognizing fit."
+      signal_types: [intent, engagement]
+    anti_signals:
+      description: "Bounces without engaging; poor ICP fit."
+      signal_types: [engagement]
+    version: "1.0.0"
+    status: active
+
+  - jtbd_id: jtbd_reach_first_value
+    lifecycle_event: activate
+    job_type: core
+    job_statement: "When I just signed up, I want a first useful result fast, so I can tell if this is worth my time."
+    trigger: "Account created but value not yet experienced."
+    desired_outcomes:
+      - { outcome: "Reach the activation milestone quickly", metric_id: time_to_first_value, direction: lower_is_better }
+      - { outcome: "Get to first value at all", metric_id: activation_rate, direction: higher_is_better }
+    value_moment:
+      description: "Hits the governed activation event."
+      activation_event_ref: activation_event
+      signal_types: [product_usage]
+    anti_signals:
+      description: "Stalls in setup; no core action."
+      signal_types: [product_usage, risk]
+    version: "1.0.0"
+    status: active
+
+  - jtbd_id: jtbd_evaluate_and_adopt
+    lifecycle_event: convert
+    job_type: core
+    job_statement: "When I'm trialing, I want to confirm this solves my problem for my team, so I can justify paying."
+    trigger: "In trial / free plan, weighing whether to commit."
+    desired_outcomes:
+      - { outcome: "Build enough usage/confidence to convert", metric_id: free_to_paid_conversion, direction: higher_is_better }
+    value_moment:
+      description: "Crosses the product-qualified threshold and commits."
+      signal_types: [product_usage, lifecycle_state]
+    anti_signals:
+      description: "Trial winding down with low usage depth."
+      signal_types: [product_usage, risk]
+    version: "1.0.0"
+    status: active
+
+  - jtbd_id: jtbd_get_set_up
+    lifecycle_event: onboard
+    job_type: core
+    job_statement: "When I've decided to use it, I want my workspace/team set up correctly, so I can rely on it for real work."
+    trigger: "Just converted; configuring for real use."
+    desired_outcomes:
+      - { outcome: "Complete setup without friction" }
+    value_moment:
+      description: "Setup complete; team invited and configured."
+      signal_types: [product_usage, account_graph_change]
+    anti_signals:
+      description: "Incomplete setup; single-seat stall."
+      signal_types: [product_usage, risk]
+    version: "1.0.0"
+    status: active
+
+  - jtbd_id: jtbd_make_it_a_habit
+    lifecycle_event: adopt
+    job_type: core
+    job_statement: "When I use it regularly, I want it to keep delivering value with low effort, so it stays part of my workflow."
+    trigger: "Past onboarding; usage forming or fading."
+    desired_outcomes:
+      - { outcome: "Sustain healthy recurring usage" }
+    value_moment:
+      description: "Recurring core-action usage at a stable cadence."
+      signal_types: [product_usage, engagement]
+    anti_signals:
+      description: "Usage decline / disengagement."
+      signal_types: [risk, product_usage]
+    version: "1.0.0"
+    status: active
+
+  - jtbd_id: jtbd_expand_to_more
+    lifecycle_event: expand
+    job_type: core
+    job_statement: "When it's working for my team, I want to do more with it or bring more of my work into it, so I get more value (and can justify more spend)."
+    trigger: "Hitting limits / seeing value worth broadening."
+    desired_outcomes:
+      - { outcome: "Grow seats/usage where value is proven", metric_id: net_revenue_retention, direction: higher_is_better }
+    value_moment:
+      description: "Crosses a product-qualified-account threshold; adds seats/tier."
+      signal_types: [product_usage, account_graph_change, advocacy]
+    anti_signals:
+      description: "Seat saturation with no growth; champion departure."
+      signal_types: [account_graph_change, risk]
+    version: "1.0.0"
+    status: active
+
+  - jtbd_id: jtbd_justify_renewal
+    lifecycle_event: renew
+    job_type: core
+    job_statement: "When renewal approaches, I want to confirm it's still worth it, so I can confidently continue and defend the spend."
+    trigger: "Inside the renewal window."
+    desired_outcomes:
+      - { outcome: "See clear, sustained value vs cost", metric_id: net_revenue_retention, direction: higher_is_better }
+      - { outcome: "Avoid revenue loss at renewal", metric_id: gross_revenue_churn_rate, direction: lower_is_better }
+    value_moment:
+      description: "Renews (auto or active) with confidence."
+      signal_types: [lifecycle_state, product_usage]
+    anti_signals:
+      description: "Auto-renew off, usage decline, unresolved escalations."
+      signal_types: [risk, lifecycle_state]
+    version: "1.0.0"
+    status: active
+
+  - jtbd_id: jtbd_decide_whether_to_return
+    lifecycle_event: winback
+    job_type: core
+    job_statement: "When I've lapsed or left, I want to know if it now fits my needs again, so I can decide whether to come back."
+    trigger: "Churned/lapsed; circumstances or product may have changed."
+    desired_outcomes:
+      - { outcome: "Re-establish that the product now meets the need" }
+    value_moment:
+      description: "Reactivates / restarts a subscription."
+      signal_types: [lifecycle_state, engagement]
+    anti_signals:
+      description: "No response to win-back; churned for a structural reason."
+      signal_types: [engagement]
+    version: "1.0.0"
+    status: active
+
+  - jtbd_id: jtbd_share_success
+    lifecycle_event: referral
+    job_type: social
+    job_statement: "When the product worked for me, I want to bring in teammates or peers, so we benefit together (and I look good)."
+    trigger: "Positive experience worth sharing."
+    desired_outcomes:
+      - { outcome: "Successfully bring others in" }
+    value_moment:
+      description: "Sends invites / refers; invitees activate."
+      signal_types: [advocacy, account_graph_change]
+    anti_signals:
+      description: "Promoter sentiment with no sharing action."
+      signal_types: [advocacy]
+    version: "1.0.0"
+    status: active

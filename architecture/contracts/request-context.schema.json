@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ruvu.ai/contracts/request-context.schema.json",
+  "title": "RequestContext",
+  "description": "The parsed, authenticated request the spine carries from ingress through assembly. Produced by ingress/authn (caller, lineage) + the Intent Parser 3A (intent, entities, grain, as_of, lifecycle_event, motion). Consumed by every downstream stage. Separates the QUESTION from the CALLER identity (the caller is metadata, never part of the retrieved scope until governance authorizes it).",
+  "type": "object",
+  "required": ["request_id", "lineage_id", "caller", "intent"],
+  "additionalProperties": false,
+  "properties": {
+    "request_id": { "type": "string", "description": "Unique per request" },
+    "lineage_id": { "type": "string", "description": "Minted at ingress (F6); threads through provenance and audit" },
+    "received_at": { "type": "string", "format": "date-time" },
+    "caller": {
+      "type": "object",
+      "description": "Authenticated caller identity reference (a token-exchanged principal); the runtime holds no source credentials.",
+      "required": ["principal_id", "principal_type"],
+      "additionalProperties": false,
+      "properties": {
+        "principal_id": { "type": "string" },
+        "principal_type": { "type": "string", "enum": ["human", "agent", "service"] },
+        "agent_id": { "type": "string", "description": "For principal_type=agent: the registered agent identity (Stage 4 governance)" },
+        "roles": { "type": "array", "items": { "type": "string" } },
+        "idp_token_ref": { "type": "string", "description": "Reference to the validated IdP token; not the token itself" }
+      }
+    },
+    "intent": {
+      "type": "object",
+      "description": "Output of the Intent Parser (3A).",
+      "required": ["raw_question"],
+      "additionalProperties": false,
+      "properties": {
+        "raw_question": { "type": "string" },
+        "metric": { "type": "array", "items": { "type": "string" }, "description": "metric ids/aliases/domains requested" },
+        "dimensions": { "type": "array", "items": { "type": "string" } },
+        "grain": { "type": "string", "enum": ["individual", "workspace", "domain", "account", "mixed"] },
+        "as_of": { "type": "string", "description": "bi-temporal as-of intent, e.g. 'forecast lock', an ISO timestamp, or 'now'" },
+        "lifecycle_event": {
+          "type": "string",
+          "enum": ["acquire", "activate", "convert", "onboard", "adopt", "expand", "renew", "winback", "referral", "executive", "generic"],
+          "description": "Classified by 3A (ADR-0004); selects the recipe via the workflow catalog binding"
+        },
+        "lifecycle_confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "motion": {
+          "type": "string",
+          "enum": ["self_serve", "sales_assisted", "unknown"],
+          "description": "Classified by 3A or supplied by the calling surface (ADR-0006); selects the motion-specific recipe; unknown/low-confidence falls back to the default deliverable"
+        },
+        "motion_confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "deliverable_hint": { "type": "string" },
+        "alternatives": {
+          "type": "array",
+          "description": "Other candidate lifecycle events for compound/ambiguous questions (ADR-0011). If the top two are within margin, the Assembler clarifies back instead of guessing.",
+          "items": {
+            "type": "object",
+            "required": ["lifecycle_event", "confidence"],
+            "additionalProperties": false,
+            "properties": {
+              "lifecycle_event": { "type": "string", "enum": ["acquire", "activate", "convert", "onboard", "adopt", "expand", "renew", "winback", "referral", "executive", "generic"] },
+              "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+            }
+          }
+        },
+        "compose": { "type": "boolean", "default": false, "description": "Opt-in: compose the top-N recipes into one package under a shared token budget (ADR-0011) instead of clarify-back." }
+      }
+    },
+    "entities": {
+      "type": "array",
+      "description": "Extracted entity references to be resolved to Canonical IDs by 3B (within the caller-authorized scope).",
+      "items": {
+        "type": "object",
+        "required": ["mention"],
+        "additionalProperties": false,
+        "properties": {
+          "mention": { "type": "string", "description": "raw mention, e.g. 'Acme', acme.com" },
+          "entity_type": { "type": "string", "enum": ["individual", "account", "workspace", "domain", "unknown"] },
+          "resolved_canonical_id": { "type": "string", "description": "filled in after 3B resolution" }
+        }
+      }
+    },
+    "token_budget_override": {
+      "type": "integer",
+      "minimum": 256,
+      "description": "Optional caller-declared budget; if absent, the selected recipe's pack.token_budget governs. The Assembler is still the sole packer."
+    },
+    "purpose": { "type": "string", "description": "Declared purpose for B2C purpose-limitation (GDPR/CCPA), evaluated by governance 3C" }
+  }
+}

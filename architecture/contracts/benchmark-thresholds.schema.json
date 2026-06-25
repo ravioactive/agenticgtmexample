@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ruvu.ai/contracts/benchmark-thresholds.schema.json",
+  "title": "BenchmarkThresholds",
+  "description": "Tenant-set targets and healthy bands for metrics, used by the Assembler and the eval/observability harness to judge 'is this number healthy/good/at-risk'. DESIGN RULE (ADR-0008): the runtime ships NO numeric defaults. Public benchmarks (e.g. OpenView PLG, dated 2022-23) are never baked in as defaults; if a threshold is sourced from an external benchmark it must be declared as such with a citation and date, and is still a tenant decision to adopt. Every threshold carries provenance so a 'good number' claim is auditable.",
+  "type": "object",
+  "required": ["config_id", "version", "thresholds"],
+  "additionalProperties": false,
+  "properties": {
+    "config_id": { "type": "string" },
+    "version": { "type": "string" },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "no_public_defaults": { "type": "boolean", "default": true, "description": "Runtime must not substitute public benchmarks when a threshold is absent; absence means 'no target set' and the Assembler omits the healthy/at-risk judgment rather than guessing." },
+        "missing_threshold_behavior": { "type": "string", "enum": ["omit_judgment", "flag_unset"], "default": "omit_judgment" }
+      }
+    },
+    "thresholds": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/threshold" }
+    }
+  },
+  "$defs": {
+    "threshold": {
+      "type": "object",
+      "required": ["threshold_id", "metric_id", "direction", "source", "owner", "as_of"],
+      "additionalProperties": false,
+      "properties": {
+        "threshold_id": { "type": "string", "pattern": "^[a-z0-9_]+$", "description": "Referenced by a Metric Descriptor's threshold_ref" },
+        "metric_id": { "type": "string", "description": "Metric this threshold governs" },
+        "direction": { "type": "string", "enum": ["higher_is_better", "lower_is_better", "target_band"] },
+        "target": { "type": "number", "description": "The aim point, in the metric's unit" },
+        "healthy_band": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "min": { "type": "number" }, "max": { "type": "number" } },
+          "description": "Range considered healthy; below/above is at-risk per direction"
+        },
+        "source": {
+          "type": "string",
+          "enum": ["tenant_set", "historical_self", "peer_cohort", "external_benchmark"],
+          "description": "Provenance class. external_benchmark REQUIRES source_note with citation + date and is opt-in."
+        },
+        "source_note": { "type": "string", "description": "Citation/date for external_benchmark; rationale otherwise" },
+        "owner": { "type": "string", "description": "Who set/owns this threshold, e.g. Finance, RevOps, GTM Context Engineer" },
+        "as_of": { "type": "string", "format": "date", "description": "When this threshold was set/last reviewed" },
+        "review_cadence": { "type": "string", "description": "ISO-8601 duration; thresholds drift, so they expire and must be re-confirmed" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    }
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ruvu.ai/contracts/assembly-recipe.schema.json",
+  "title": "AssemblyRecipe",
+  "description": "Declarative recipe the Context Assembler (3E) executes for one GTM lifecycle event / intermediate deliverable. Carries two distinct limit sets: fan_out (owned by the Retrieval Orchestrator 3D) and pack (owned by the Assembler). EXTENDS MERGE (ADR-0006): a recipe with `extends` inherits the parent's elements, pack, required_floor, learning, grain and jtbd_ref; it overrides element fields by id via `element_overrides`, removes inherited elements via `omit_elements`, unions `signal_types`, and overrides any scalar it restates. A recipe WITHOUT `extends` must declare elements, pack and required_floor in full. FIELD RESOLUTION (ADR-0005): every semantic_metrics `fields` entry must resolve to an active Metric Descriptor by id or alias (case-insensitive). BUDGET INVARIANT (F4): sum of pinned+required element sub_budget_tokens plus pack.headroom_tokens must be <= pack.token_budget on the RESOLVED recipe; remaining budget is filled by droppable elements in trust order.",
+  "type": "object",
+  "required": ["recipe_id", "version", "lifecycle_event", "deliverable", "grain"],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": { "not": { "required": ["extends"] } },
+      "then": { "required": ["elements", "pack", "required_floor"] }
+    }
+  ],
+  "properties": {
+    "recipe_id": { "type": "string", "pattern": "^[a-z0-9_]+$", "description": "Stable id, e.g. trial_conversion_brief" },
+    "version": { "type": "string", "description": "Semver; promotion of a learned weight delta bumps this" },
+    "extends": { "type": "string", "description": "Parent recipe_id. When set, this recipe is a partial override: use element_overrides / omit_elements instead of a full elements list." },
+    "lifecycle_event": {
+      "type": "string",
+      "enum": ["acquire", "activate", "convert", "onboard", "adopt", "expand", "renew", "winback", "referral", "executive", "generic"]
+    },
+    "deliverable": { "type": "string", "description": "Human name of the intermediate deliverable this produces" },
+    "motion": { "type": "string", "enum": ["self_serve", "sales_assisted", "agnostic"], "default": "agnostic", "description": "GTM motion this deliverable serves. Resolved at runtime from RequestContext.motion (ADR-0006); self_serve and sales_assisted are separate recipes extending a motion-agnostic base." },
+    "grain": { "type": "string", "enum": ["individual", "workspace", "domain", "account", "mixed"] },
+    "jtbd_ref": { "type": "string", "description": "Job-to-be-done id this deliverable serves; must resolve in the JTBD catalog (concepts/jtbd-definition.md)" },
+    "signal_types": { "type": "array", "items": { "type": "string" }, "description": "Signal taxonomy types this recipe expects; unioned with the parent's when extends is set. Each must resolve in the signal taxonomy." },
+    "output_schema_ref": { "type": "string", "description": "URI of the declared ContextPackage output schema (contracts/context-package.schema.json) the agent validates against" },
+    "elements": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Full element list (recipes without extends).",
+      "items": { "$ref": "#/$defs/element" }
+    },
+    "element_overrides": {
+      "type": "array",
+      "description": "Partial element overrides keyed by id (recipes with extends). Each merges field-wise onto the inherited element of the same id, or adds a new element if id is not inherited.",
+      "items": { "$ref": "#/$defs/elementOverride" }
+    },
+    "omit_elements": {
+      "type": "array",
+      "description": "Inherited element ids to remove (recipes with extends).",
+      "items": { "type": "string" }
+    },
+    "fan_out": {
+      "type": "object",
+      "description": "Limits the Retrieval Orchestrator (3D) owns: per-layer candidate counts and timeouts.",
+      "additionalProperties": false,
+      "properties": {
+        "per_layer_candidates": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+        "per_layer_timeout_ms": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 1 } }
+      }
+    },
+    "pack": {
+      "type": "object",
+      "description": "Limits the Assembler owns: the single final token budget and global headroom. Subject to the budget invariant on the resolved recipe.",
+      "required": ["token_budget"],
+      "additionalProperties": false,
+      "properties": {
+        "token_budget": { "type": "integer", "minimum": 256, "description": "Hard ceiling for the whole package" },
+        "headroom_tokens": { "type": "integer", "minimum": 0, "description": "Reserved for agent reasoning" },
+        "packing": { "type": "string", "enum": ["greedy_trust_per_token", "ilp"], "default": "greedy_trust_per_token" }
+      }
+    },
+    "required_floor": {
+      "type": "object",
+      "description": "If any element listed in refuse_if_missing is missing/below floor, OR none of an refuse_unless_any group is present, the Assembler REFUSES with a typed Resolution-incomplete error and returns a low-confidence 'could not assemble a specific brief' envelope rather than a thin but technically-valid package (F12). An ambiguous-but-resolved metric (family default) SATISFIES the floor; fail_ambiguous is a Resolution-incomplete, not a floor breach (F10).",
+      "required": ["refuse_if_missing"],
+      "additionalProperties": false,
+      "properties": {
+        "refuse_if_missing": { "type": "array", "items": { "type": "string" }, "description": "element ids that must ALL be present (AND semantics)" },
+        "refuse_unless_any": { "type": "array", "items": { "type": "string" }, "description": "element ids of which at least ONE must be present (OR semantics); used so a fallback cannot pass with only provenance (F12)" }
+      }
+    },
+    "learning": {
+      "type": "object",
+      "description": "How this recipe participates in the episodic learning loop (ADR-0003).",
+      "additionalProperties": false,
+      "properties": {
+        "segment_key": { "type": "array", "items": { "type": "string" }, "description": "dimensions the learned weight deltas key on, e.g. [plan_tier, acquisition_source]" },
+        "promotion": { "type": "string", "enum": ["human_gated", "auto_guardrailed"], "default": "human_gated" }
+      }
+    }
+  },
+  "$defs": {
+    "element": {
+      "type": "object",
+      "required": ["id", "source_layer", "disposition", "sub_budget_tokens"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "enum": ["semantic_metrics", "graph_facts", "vector_chunks", "doc_refs", "episodic_summary", "session_user", "provenance_index"] },
+        "source_layer": { "type": "string", "enum": ["L1_metrics", "L2_graph", "L3_vector", "L4_documents", "L5_episodic", "L6_session", "crosscut"] },
+        "disposition": { "type": "string", "enum": ["pinned", "required", "droppable", "context_gated", "reference_only"] },
+        "sub_budget_tokens": { "type": "integer", "minimum": 0, "description": "Cap so one element cannot starve the rest; reference_only may be 0" },
+        "priority_weight": { "type": "number", "minimum": 0, "default": 1.0, "description": "Business weight; multiplies into trust score" },
+        "precedence_ref": { "type": "string", "description": "Key into the Metrics Catalog source-precedence table for conflict arbitration" },
+        "freshness_floor": { "type": "string", "description": "ISO-8601 duration; candidates older than this are handled per freshness_fail_closed (staleness)" },
+        "freshness_fail_closed": { "type": "boolean", "default": false, "description": "STALENESS policy: if true, a candidate older than freshness_floor is WITHHELD; if false it is included with a Stale flag (F6)." },
+        "on_source_unavailable": { "type": "string", "enum": ["withhold", "flag"], "default": "flag", "description": "SOURCE-FAILURE policy (distinct from staleness, F6): if the highest-precedence source for this element is unavailable, withhold the element (financial recipes) or include lower-precedence data with a flag." },
+        "fields": { "type": "array", "items": { "type": "string" }, "description": "For semantic_metrics: metric ids or aliases that must resolve to active Metric Descriptors (id-or-alias, case-insensitive). For other elements: descriptive field names." }
+      }
+    },
+    "elementOverride": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "description": "Partial element for extends children. Only id is required; any field present overrides the inherited element. disposition may be set to 'omit' as an alternative to omit_elements.",
+      "properties": {
+        "id": { "type": "string", "enum": ["semantic_metrics", "graph_facts", "vector_chunks", "doc_refs", "episodic_summary", "session_user", "provenance_index"] },
+        "source_layer": { "type": "string", "enum": ["L1_metrics", "L2_graph", "L3_vector", "L4_documents", "L5_episodic", "L6_session", "crosscut"] },
+        "disposition": { "type": "string", "enum": ["pinned", "required", "droppable", "context_gated", "reference_only", "omit"] },
+        "sub_budget_tokens": { "type": "integer", "minimum": 0 },
+        "priority_weight": { "type": "number", "minimum": 0 },
+        "precedence_ref": { "type": "string" },
+        "freshness_floor": { "type": "string" },
+        "freshness_fail_closed": { "type": "boolean" },
+        "on_source_unavailable": { "type": "string", "enum": ["withhold", "flag"] },
+        "fields": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ruvu.ai/contracts/provenance-tag.schema.json",
+  "title": "ProvenanceTag",
+  "description": "The receipt attached to every fact: where it came from, when it was true and when it was recorded (bi-temporal), how fresh it is, and how confident we are. Accretes across hops (source + as_of stamped at ingest, Stage 2) and is finalized by the Assembler (3E). The ContextPackage provenance_index is an array of these, addressable by `ref`.",
+  "type": "object",
+  "required": ["ref", "source", "as_of", "lineage_id"],
+  "additionalProperties": false,
+  "properties": {
+    "ref": { "type": "string", "description": "Stable id a fact points to (ContextPackage facts carry provenance_ref)" },
+    "source": { "type": "string", "description": "Source system of record, e.g. salesforce, stripe, product_db, gong" },
+    "valid_time": { "type": "string", "format": "date-time", "description": "When the fact was true in the world (bi-temporal)" },
+    "transaction_time": { "type": "string", "format": "date-time", "description": "When the fact was recorded in the spine (bi-temporal)" },
+    "as_of": { "type": "string", "description": "The as-of the value answers; resolves the bi-temporal query" },
+    "freshness": { "type": "string", "description": "ISO-8601 age of the data, or an absolute timestamp of last refresh" },
+    "stale": { "type": "boolean", "default": false, "description": "True if older than the consuming recipe's freshness floor and included anyway (degrade-with-flag); withheld facts do not appear" },
+    "lineage_id": { "type": "string", "description": "Threads to RequestContext.lineage_id and the AuditRecord" },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1, "description": "Source/derivation confidence; feeds package_confidence (ADR-0009)" },
+    "precedence_applied": { "type": "string", "description": "If a source-precedence arbitration chose this value over a conflicting one, the precedence rule id (logged to audit, F7-precedence)" }
+  }
+}

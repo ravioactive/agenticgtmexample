@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ruvu.ai/contracts/policy-decision.schema.json",
+  "title": "PolicyDecision",
+  "description": "First-class result of the Governance Interceptor (3C): the allow/deny/redact verdict for a (caller, canonical_id, purpose) tuple, with reason and policy version. Governance WRAPS identity resolution (F5): a coarse pre-resolution gate, then a fine-grained decision on the resolved Canonical ID. The redaction set is applied before packing AND before metric disambiguation (ADR-0005 F8), so redacted siblings never leak via variant_index. Every decision is auditable.",
+  "type": "object",
+  "required": ["decision", "policy_version", "caller_principal_id"],
+  "additionalProperties": false,
+  "properties": {
+    "decision": { "type": "string", "enum": ["allow", "deny", "redact"], "description": "redact = allow with a non-empty redaction set" },
+    "reason": { "type": "string", "description": "Human-readable basis, e.g. 'caller not on deal team', 'no consent for purpose=marketing'" },
+    "policy_version": { "type": "string", "description": "Version of the policy bundle that produced this decision" },
+    "caller_principal_id": { "type": "string" },
+    "canonical_id": { "type": "string", "description": "The resolved entity the decision concerns (absent for the coarse pre-resolution gate)" },
+    "phase": { "type": "string", "enum": ["pre_resolution", "post_resolution"], "description": "Two-phase authz (F5): coarse gate before PII/registry work, fine-grained after resolution" },
+    "scope": {
+      "type": "object",
+      "description": "What the caller is authorized to see; bounds retrieval and disambiguation.",
+      "additionalProperties": false,
+      "properties": {
+        "allowed_entities": { "type": "array", "items": { "type": "string" }, "description": "canonical_ids in scope, e.g. the rep's book" },
+        "rls_predicate_ref": { "type": "string", "description": "Reference to the row-level-security predicate applied below the prompt" }
+      }
+    },
+    "redaction_set": {
+      "type": "array",
+      "description": "Fields/metrics the caller may NOT see; removed from values AND from any disambiguation metadata (variant_index, descriptors).",
+      "items": { "type": "string" }
+    },
+    "b2c": {
+      "type": "object",
+      "description": "B2C purpose-limitation (GDPR/CCPA) evaluated before PII processing.",
+      "additionalProperties": false,
+      "properties": {
+        "purpose": { "type": "string" },
+        "consent_state": { "type": "string", "enum": ["granted", "denied", "unknown"] },
+        "purpose_allowed": { "type": "boolean" }
+      }
+    }
+  }
+}

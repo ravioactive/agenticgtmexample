@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ruvu.ai/contracts/metric-descriptor.schema.json",
+  "title": "MetricsCatalog",
+  "description": "Config-as-code definition of governed metrics and metric families. Lives in the Stage 0 Metrics Catalog. The Context Assembler binds the semantic_metrics element to these descriptors and ships the metadata (definition, formula ref, owner, version, source, as_of) with every metric value, plus a variant index when a domain is ambiguous. Versionable: new metrics/variants are new entries; definition changes bump a version and keep old versions resolvable for as-of/bi-temporal questions.",
+  "type": "object",
+  "required": ["catalog_id", "version", "metrics"],
+  "additionalProperties": false,
+  "properties": {
+    "catalog_id": { "type": "string" },
+    "version": { "type": "string", "description": "Semver of the whole catalog bundle" },
+    "families": {
+      "type": "array",
+      "description": "Groups of metrics that answer the same domain question (e.g. churn, revenue). Drives disambiguation when a bare domain is requested.",
+      "items": { "$ref": "#/$defs/metricFamily" }
+    },
+    "metrics": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/metricDescriptor" }
+    }
+  },
+  "$defs": {
+    "metricFamily": {
+      "type": "object",
+      "required": ["family_id", "domain", "members", "default_member", "disambiguation"],
+      "additionalProperties": false,
+      "properties": {
+        "family_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "domain": { "type": "string", "description": "Business domain the family answers, e.g. churn, revenue, retention" },
+        "members": { "type": "array", "items": { "type": "string" }, "description": "metric_ids in this family" },
+        "default_member": { "type": "string", "description": "metric_id returned when the domain is requested with no explicit pick" },
+        "disambiguation": {
+          "type": "string",
+          "enum": ["return_default_with_variant_index", "fail_ambiguous", "return_all"],
+          "default": "return_default_with_variant_index",
+          "description": "Assembler behavior when >1 active member matches and the caller did not specify which"
+        }
+      }
+    },
+    "metricDescriptor": {
+      "type": "object",
+      "required": ["metric_id", "display_name", "definition", "unit", "grain", "version", "status", "owner"],
+      "additionalProperties": false,
+      "properties": {
+        "metric_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "display_name": { "type": "string" },
+        "definition": { "type": "string", "description": "Plain-language definition the agent can cite" },
+        "formula_ref": { "type": "string", "description": "Pointer to the governed computation (e.g. dbt/Cube model name or expression id); not free-form SQL" },
+        "unit": { "type": "string", "enum": ["currency", "count", "percent", "ratio", "days", "months", "score", "event", "timestamp"] },
+        "grain": { "type": "array", "items": { "type": "string", "enum": ["individual", "workspace", "domain", "account", "time"] } },
+        "family_id": { "type": "string", "description": "Family this metric belongs to (enables disambiguation)" },
+        "aliases": { "type": "array", "items": { "type": "string" }, "description": "Synonyms callers/agents may use, e.g. customer churn, logo churn" },
+        "owner": { "type": "string", "description": "Team/role that governs this definition, e.g. Finance, RevOps" },
+        "source_precedence_ref": { "type": "string", "description": "Key into the source-precedence table for conflict arbitration" },
+        "disambiguation_hint": { "type": "string", "description": "One line telling the agent when to use this metric vs its siblings" },
+        "attribution_model": { "type": "string", "enum": ["first_touch", "last_touch", "linear", "position_based_w", "time_decay"], "description": "For attribution metrics only: names the governed model so the number always cites which model (red-team F15). Switching models = a different descriptor, not a silent reinterpretation." },
+        "threshold_ref": { "type": "string", "description": "Key into the benchmark-thresholds config for healthy band / target (tenant-set; never a public-benchmark default). See benchmark-thresholds.schema.json and ADR-0008." },
+        "related_metrics": { "type": "array", "items": { "type": "string" } },
+        "caveats": { "type": "array", "items": { "type": "string" }, "description": "Known pitfalls/limits the agent should not ignore" },
+        "version": { "type": "string", "description": "Semver of this metric definition; bump on any definition change" },
+        "status": { "type": "string", "enum": ["active", "deprecated", "superseded"], "default": "active" },
+        "superseded_by": { "type": "string", "description": "metric_id (and version implied) that replaces this one" },
+        "effective_from": { "type": "string", "format": "date" },
+        "effective_to": { "type": "string", "format": "date", "description": "When this definition stopped being current; old versions stay resolvable for as-of queries" }
+      }
+    }
+  }
+}
