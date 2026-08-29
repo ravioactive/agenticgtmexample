@@ -1,0 +1,3795 @@
+{
+ "seatName": {
+  "PL": "Program Lead",
+  "EAA": "Enterprise AI Architect",
+  "CA": "Context Architect",
+  "DEK": "Data Engineer",
+  "EVS": "Eval Specialist",
+  "AWE": "AI Engineer"
+ },
+ "seatOrder": [
+  "PL",
+  "EAA",
+  "CA",
+  "DEK",
+  "EVS",
+  "AWE"
+ ],
+ "tier": {
+  "foundation": [
+   "Shared foundation",
+   "Business-agnostic. Nothing here is attributable to a route to market: assessment, architecture, the context repository and the measurement baselines."
+  ],
+  "once": [
+   "Built once",
+   "Shared capability. Slide 30: \"BUILD THE PATTERN ONCE\". The harness, the front door, the four skills and the hub template, none of it rebuilt per route."
+  ],
+  "pathfinder": [
+   "Pathfinder route",
+   "One named route to market carries the whole pattern through acceptance. Slide 30 stage 02; slide 32 WAVE 01. SMB in the deck, illustrative."
+  ],
+  "waves": [
+   "All five routes",
+   "Slide 30 stage 03, \"CONFIGURE THE PATTERN PER RTM\"; slide 32 waves 02 to 04. Per-route configuration and certification."
+  ]
+ },
+ "secName": {
+  "1.1": "Data foundation",
+  "1.2": "Business context",
+  "1.3": "Access control and privacy",
+  "1.4": "Evaluation harness",
+  "1.5": "Targets and baselines",
+  "2.1": "Copilot capabilities",
+  "2.2": "Knowledge hubs",
+  "2.3": "Single entry point",
+  "2.4": "Observability and cost",
+  "2.5": "Registry and lifecycle"
+ },
+ "routeWave": {
+  "SMB": "wave 01",
+  "X-RTM": "wave 02",
+  "CORP": "wave 02",
+  "EDU": "wave 03",
+  "Channel": "wave 04"
+ },
+ "msCol": {
+  "A1": "#a65add",
+  "A2": "#1d8c88",
+  "A3": "#b96a31",
+  "A4": "#3283bd",
+  "B0": "#be6087",
+  "B1": "#488d3a",
+  "B2": "#987a1f",
+  "B3": "#6b79c2",
+  "B4": "#d0594e"
+ },
+ "chapters": {
+  "CH1": {
+   "human": "Chapter 1",
+   "span": 16.0,
+   "spanText": "16 weeks",
+   "lanes": [
+    "EAA",
+    "CA",
+    "DEK",
+    "EVS"
+   ],
+   "tiers": [
+    {
+     "key": "foundation",
+     "name": "Shared foundation",
+     "desc": "Business-agnostic. Nothing here is attributable to a route to market: assessment, architecture, the context repository and the measurement baselines.",
+     "ms": [
+      "A1",
+      "A2",
+      "A3",
+      "A4"
+     ]
+    }
+   ],
+   "sequence": [
+    {
+     "id": "A1",
+     "name": "Current estate assessed and measurement baselines collected",
+     "chips": [
+      {
+       "t": "Shared foundation",
+       "k": "foundation"
+      },
+      {
+       "t": "1.1 Data foundation",
+       "k": "sec"
+      },
+      {
+       "t": "1.2 Business context",
+       "k": "sec"
+      },
+      {
+       "t": "1.4 Evaluation harness",
+       "k": "sec"
+      },
+      {
+       "t": "1.5 Targets and baselines",
+       "k": "sec"
+      }
+     ],
+     "window": "weeks 1–4",
+     "dur": "4 weeks",
+     "n": 7,
+     "pw": 20.0,
+     "hrs": 800,
+     "refs": [
+      {
+       "n": 17,
+       "t": "02 · brd chapter 1 · sixteen weeks, phase by phase",
+       "e": "phase column 1 of 4, \"WEEKS 1-4 · UNDERSTAND + BASELINE\""
+      },
+      {
+       "n": 16,
+       "t": "02 · brd chapter 1 · the detailed plan",
+       "e": "stage gate at week 4, \"baseline and scope confirmed\""
+      }
+     ]
+    },
+    {
+     "id": "A2",
+     "name": "Target-state architecture and Layer 2 gap-closure plan approved",
+     "chips": [
+      {
+       "t": "Shared foundation",
+       "k": "foundation"
+      },
+      {
+       "t": "1.1 Data foundation",
+       "k": "sec"
+      },
+      {
+       "t": "1.2 Business context",
+       "k": "sec"
+      },
+      {
+       "t": "1.3 Access control and privacy",
+       "k": "sec"
+      }
+     ],
+     "window": "weeks 4–8",
+     "dur": "5 weeks",
+     "n": 5,
+     "pw": 15.0,
+     "hrs": 600,
+     "refs": [
+      {
+       "n": 17,
+       "t": "02 · brd chapter 1 · sixteen weeks, phase by phase",
+       "e": "phase column 2 of 4, \"WEEKS 4-8 · DESIGN + PRIORITIZE\""
+      }
+     ]
+    },
+    {
+     "id": "A3",
+     "name": "Context repository built and concepts curated to agent-ready",
+     "chips": [
+      {
+       "t": "Shared foundation",
+       "k": "foundation"
+      },
+      {
+       "t": "1.2 Business context",
+       "k": "sec"
+      },
+      {
+       "t": "1.3 Access control and privacy",
+       "k": "sec"
+      },
+      {
+       "t": "1.4 Evaluation harness",
+       "k": "sec"
+      },
+      {
+       "t": "1.1 Data foundation",
+       "k": "sec"
+      }
+     ],
+     "window": "weeks 7–13",
+     "dur": "7 weeks",
+     "n": 8,
+     "pw": 31.17,
+     "hrs": 1247,
+     "refs": [
+      {
+       "n": 17,
+       "t": "02 · brd chapter 1 · sixteen weeks, phase by phase",
+       "e": "phase column 3 of 4, \"WEEKS 7-13 · ENGINEER FOUNDATION\""
+      },
+      {
+       "n": 16,
+       "t": "02 · brd chapter 1 · the detailed plan",
+       "e": "stage gate at week 12, \"foundation validated, implementation backlog confirmed\""
+      }
+     ]
+    },
+    {
+     "id": "A4",
+     "name": "Foundation tested against the live bar and Chapter 2 priced",
+     "chips": [
+      {
+       "t": "Shared foundation",
+       "k": "foundation"
+      },
+      {
+       "t": "1.3 Access control and privacy",
+       "k": "sec"
+      },
+      {
+       "t": "1.5 Targets and baselines",
+       "k": "sec"
+      }
+     ],
+     "window": "weeks 12–16",
+     "dur": "5 weeks",
+     "n": 5,
+     "pw": 9.5,
+     "hrs": 380,
+     "refs": [
+      {
+       "n": 17,
+       "t": "02 · brd chapter 1 · sixteen weeks, phase by phase",
+       "e": "phase column 4 of 4, \"WEEKS 12-16 · VALIDATE + PREPARE BUILD\""
+      },
+      {
+       "n": 16,
+       "t": "02 · brd chapter 1 · the detailed plan",
+       "e": "stage gate at week 16, \"Chapter 2 scoped, staffed, and priced on Chapter 1 evidence\""
+      }
+     ]
+    }
+   ],
+   "milestones": [
+    {
+     "id": "A1",
+     "name": "Current estate assessed and measurement baselines collected",
+     "chips": [
+      {
+       "t": "Shared foundation",
+       "k": "foundation"
+      },
+      {
+       "t": "1.1 Data foundation",
+       "k": "sec"
+      },
+      {
+       "t": "1.2 Business context",
+       "k": "sec"
+      },
+      {
+       "t": "1.4 Evaluation harness",
+       "k": "sec"
+      },
+      {
+       "t": "1.5 Targets and baselines",
+       "k": "sec"
+      }
+     ],
+     "window": "weeks 1–4",
+     "dur": "4 weeks",
+     "n": 7,
+     "pw": 20.0,
+     "hrs": 800,
+     "why": "Establish the factual baseline every verdict stands on.",
+     "exit": "Verdicts issued per component, per-RTM readiness baseline recorded, first versioned test sets exist.",
+     "refShort": "slide 17 · slide 16",
+     "refs": [
+      "Slide 17 — 02 · brd chapter 1 · sixteen weeks, phase by phase. phase column 1 of 4, \"WEEKS 1-4 · UNDERSTAND + BASELINE\".",
+      "Slide 16 — 02 · brd chapter 1 · the detailed plan. stage gate at week 4, \"baseline and scope confirmed\"."
+     ],
+     "mix": "Evaluation harness 35%, Targets and baselines 22%, Mobilisation 15%, Data foundation 15%, Business context 12%",
+     "tierDesc": "Business-agnostic. Nothing here is attributable to a route to market: assessment, architecture, the context repository and the measurement baselines.",
+     "seats": [
+      "EAA",
+      "CA",
+      "DEK",
+      "EVS"
+     ],
+     "rows": [
+      {
+       "name": "Evaluation harness engine",
+       "roles": "AIE 3.00, DVO 1.00",
+       "conc": 2,
+       "seats": {
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "DEK": [
+         0,
+         0
+        ],
+        "EVS": [
+         4.0,
+         160
+        ]
+       },
+       "total": [
+        4.0,
+        160
+       ]
+      },
+      {
+       "name": "Current-state discovery",
+       "roles": "DE 1.00, SA 1.50, SEC 0.50",
+       "conc": 3,
+       "seats": {
+        "EAA": [
+         1.5,
+         60
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "DEK": [
+         1.5,
+         60
+        ],
+        "EVS": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        3.0,
+        120
+       ]
+      },
+      {
+       "name": "Endorse-or-critique verdict matrix",
+       "roles": "DE 0.50, SA 2.00, SEC 0.50",
+       "conc": 2,
+       "seats": {
+        "EAA": [
+         2.0,
+         80
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "DEK": [
+         1.0,
+         40
+        ],
+        "EVS": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        3.0,
+        120
+       ]
+      },
+      {
+       "name": "Context-layer validation and benchmarking",
+       "roles": "AN 1.00, SA 1.50",
+       "conc": 2,
+       "seats": {
+        "EAA": [
+         1.5,
+         60
+        ],
+        "CA": [
+         1.0,
+         40
+        ],
+        "DEK": [
+         0,
+         0
+        ],
+        "EVS": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        2.5,
+        100
+       ]
+      },
+      {
+       "name": "Baseline intake",
+       "roles": "AN 1.50",
+       "conc": 1,
+       "seats": {
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "DEK": [
+         0,
+         0
+        ],
+        "EVS": [
+         1.5,
+         60
+        ]
+       },
+       "total": [
+        1.5,
+        60
+       ]
+      },
+      {
+       "name": "Test-question generator and versioned sets",
+       "roles": "AIE 2.00, AN 1.00",
+       "conc": 2,
+       "seats": {
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "DEK": [
+         0,
+         0
+        ],
+        "EVS": [
+         3.0,
+         120
+        ]
+       },
+       "total": [
+        3.0,
+        120
+       ]
+      },
+      {
+       "name": "Target-setting framework",
+       "roles": "AN 2.00, SA 1.00",
+       "conc": 2,
+       "seats": {
+        "EAA": [
+         1.0,
+         40
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "DEK": [
+         0,
+         0
+        ],
+        "EVS": [
+         2.0,
+         80
+        ]
+       },
+       "total": [
+        3.0,
+        120
+       ]
+      }
+     ],
+     "msTotal": {
+      "EAA": 6.0,
+      "CA": 1.0,
+      "DEK": 2.5,
+      "EVS": 10.5
+     },
+     "msTotalAll": 20.0,
+     "fte": {
+      "EAA": 1.5,
+      "CA": 0.25,
+      "DEK": 0.62,
+      "EVS": 2.62
+     }
+    },
+    {
+     "id": "A2",
+     "name": "Target-state architecture and Layer 2 gap-closure plan approved",
+     "chips": [
+      {
+       "t": "Shared foundation",
+       "k": "foundation"
+      },
+      {
+       "t": "1.1 Data foundation",
+       "k": "sec"
+      },
+      {
+       "t": "1.2 Business context",
+       "k": "sec"
+      },
+      {
+       "t": "1.3 Access control and privacy",
+       "k": "sec"
+      }
+     ],
+     "window": "weeks 4–8",
+     "dur": "5 weeks",
+     "n": 5,
+     "pw": 15.0,
+     "hrs": 600,
+     "why": "Turn verdicts into a target state and a sequenced plan the owners approve.",
+     "exit": "Target-state diagram and data-model standards accepted; gap-closure plan sized per route; numeric targets proposed for approval.",
+     "refShort": "slide 17",
+     "refs": [
+      "Slide 17 — 02 · brd chapter 1 · sixteen weeks, phase by phase. phase column 2 of 4, \"WEEKS 4-8 · DESIGN + PRIORITIZE\"."
+     ],
+     "mix": "Data foundation 40%, Business context 33%, Access control and privacy 27%",
+     "tierDesc": "Business-agnostic. Nothing here is attributable to a route to market: assessment, architecture, the context repository and the measurement baselines.",
+     "seats": [
+      "PL",
+      "EAA",
+      "CA",
+      "DEK",
+      "EVS"
+     ],
+     "rows": [
+      {
+       "name": "Target-state architecture blueprint",
+       "roles": "DE 1.50, SA 2.50",
+       "conc": 2,
+       "seats": {
+        "PL": [
+         0,
+         0
+        ],
+        "EAA": [
+         2.5,
+         100
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "DEK": [
+         1.5,
+         60
+        ],
+        "EVS": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        4.0,
+        160
+       ]
+      },
+      {
+       "name": "Context repository schema refinement",
+       "roles": "AN 1.00, DE 2.00",
+       "conc": 2,
+       "seats": {
+        "PL": [
+         0,
+         0
+        ],
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         1.0,
+         40
+        ],
+        "DEK": [
+         2.0,
+         80
+        ],
+        "EVS": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        3.0,
+        120
+       ]
+      },
+      {
+       "name": "L2 gap-closure plan and effort estimate",
+       "roles": "AN 0.50, DE 1.00, SA 0.50",
+       "conc": 2,
+       "seats": {
+        "PL": [
+         0,
+         0
+        ],
+        "EAA": [
+         0.5,
+         20
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "DEK": [
+         1.0,
+         40
+        ],
+        "EVS": [
+         0.5,
+         20
+        ]
+       },
+       "total": [
+        2.0,
+        80
+       ]
+      },
+      {
+       "name": "Source-team onboarding",
+       "roles": "AN 1.50, CO 0.50",
+       "conc": 2,
+       "seats": {
+        "PL": [
+         0.5,
+         20
+        ],
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         1.5,
+         60
+        ],
+        "DEK": [
+         0,
+         0
+        ],
+        "EVS": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        2.0,
+        80
+       ]
+      },
+      {
+       "name": "Sensitive-information detection and redaction",
+       "roles": "AIE 1.50, SEC 2.50",
+       "conc": 2,
+       "seats": {
+        "PL": [
+         0,
+         0
+        ],
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         4.0,
+         160
+        ],
+        "DEK": [
+         0,
+         0
+        ],
+        "EVS": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        4.0,
+        160
+       ]
+      }
+     ],
+     "msTotal": {
+      "PL": 0.5,
+      "EAA": 3.0,
+      "CA": 6.5,
+      "DEK": 4.5,
+      "EVS": 0.5
+     },
+     "msTotalAll": 15.0,
+     "fte": {
+      "PL": 0.1,
+      "EAA": 0.6,
+      "CA": 1.3,
+      "DEK": 0.9,
+      "EVS": 0.1
+     }
+    },
+    {
+     "id": "A3",
+     "name": "Context repository built and concepts curated to agent-ready",
+     "chips": [
+      {
+       "t": "Shared foundation",
+       "k": "foundation"
+      },
+      {
+       "t": "1.2 Business context",
+       "k": "sec"
+      },
+      {
+       "t": "1.3 Access control and privacy",
+       "k": "sec"
+      },
+      {
+       "t": "1.4 Evaluation harness",
+       "k": "sec"
+      },
+      {
+       "t": "1.1 Data foundation",
+       "k": "sec"
+      }
+     ],
+     "window": "weeks 7–13",
+     "dur": "7 weeks",
+     "n": 8,
+     "pw": 31.17,
+     "hrs": 1247,
+     "why": "Build the context and readiness layer while Adobe data engineering closes Layer 2.",
+     "exit": "Repository machinery live, filtering running upstream of any draft row, concepts reaching owner-approved state, harness reporting weekly.",
+     "refShort": "slide 17 · slide 16",
+     "refs": [
+      "Slide 17 — 02 · brd chapter 1 · sixteen weeks, phase by phase. phase column 3 of 4, \"WEEKS 7-13 · ENGINEER FOUNDATION\".",
+      "Slide 16 — 02 · brd chapter 1 · the detailed plan. stage gate at week 12, \"foundation validated, implementation backlog confirmed\"."
+     ],
+     "mix": "Business context 66%, Evaluation harness 14%, Access control and privacy 11%, Data foundation 8%",
+     "tierDesc": "Business-agnostic. Nothing here is attributable to a route to market: assessment, architecture, the context repository and the measurement baselines.",
+     "seats": [
+      "EAA",
+      "CA",
+      "DEK",
+      "EVS"
+     ],
+     "rows": [
+      {
+       "name": "Cross-functional ingestion connectors",
+       "roles": "DE 6.00",
+       "conc": 2,
+       "seats": {
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "DEK": [
+         6.0,
+         240
+        ],
+        "EVS": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        6.0,
+        240
+       ]
+      },
+      {
+       "name": "Curation and review workflow",
+       "roles": "AIE 2.00, AN 1.00, DE 1.00",
+       "conc": 3,
+       "seats": {
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         3.0,
+         120
+        ],
+        "DEK": [
+         1.0,
+         40
+        ],
+        "EVS": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        4.0,
+        160
+       ]
+      },
+      {
+       "name": "Accuracy, latency and cost scoring",
+       "roles": "AIE 2.50",
+       "conc": 1,
+       "seats": {
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "DEK": [
+         0,
+         0
+        ],
+        "EVS": [
+         2.5,
+         100
+        ]
+       },
+       "total": [
+        2.5,
+        100
+       ]
+      },
+      {
+       "name": "L3/L4 agent-ready views",
+       "roles": "DE 2.00, SA 0.50",
+       "conc": 2,
+       "seats": {
+        "EAA": [
+         0.5,
+         20
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "DEK": [
+         2.0,
+         80
+        ],
+        "EVS": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        2.5,
+        100
+       ]
+      },
+      {
+       "name": "RBAC enforcement validation (50% of it)",
+       "roles": "DE 0.50, SEC 1.00",
+       "conc": 2,
+       "seats": {
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "DEK": [
+         1.5,
+         60
+        ],
+        "EVS": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        1.5,
+        60
+       ]
+      },
+      {
+       "name": "Redaction test evidence and tuning",
+       "roles": "AN 1.00, SEC 1.00",
+       "conc": 2,
+       "seats": {
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         1.0,
+         40
+        ],
+        "DEK": [
+         0,
+         0
+        ],
+        "EVS": [
+         1.0,
+         40
+        ]
+       },
+       "total": [
+        2.0,
+        80
+       ]
+      },
+      {
+       "name": "RBAC test suite",
+       "roles": "DE 0.50, SEC 1.50",
+       "conc": 2,
+       "seats": {
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "DEK": [
+         0,
+         0
+        ],
+        "EVS": [
+         2.0,
+         80
+        ]
+       },
+       "total": [
+        2.0,
+        80
+       ]
+      },
+      {
+       "name": "Concept curation to agent-ready",
+       "roles": "AN 10.67",
+       "conc": 2,
+       "seats": {
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         10.67,
+         427
+        ],
+        "DEK": [
+         0,
+         0
+        ],
+        "EVS": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        10.67,
+        427
+       ]
+      }
+     ],
+     "msTotal": {
+      "EAA": 0.5,
+      "CA": 14.67,
+      "DEK": 10.5,
+      "EVS": 5.5
+     },
+     "msTotalAll": 31.17,
+     "fte": {
+      "EAA": 0.07,
+      "CA": 2.1,
+      "DEK": 1.5,
+      "EVS": 0.79
+     }
+    },
+    {
+     "id": "A4",
+     "name": "Foundation tested against the live bar and Chapter 2 priced",
+     "chips": [
+      {
+       "t": "Shared foundation",
+       "k": "foundation"
+      },
+      {
+       "t": "1.3 Access control and privacy",
+       "k": "sec"
+      },
+      {
+       "t": "1.5 Targets and baselines",
+       "k": "sec"
+      }
+     ],
+     "window": "weeks 12–16",
+     "dur": "5 weeks",
+     "n": 5,
+     "pw": 9.5,
+     "hrs": 380,
+     "why": "Prove the foundation on the live bar and hand Chapter 2 a priced starting line.",
+     "exit": "Foundation re-tested per route against the bar; security evidence delivered; blueprint exported; Chapter 2 scope, staffing and price locked on evidence.",
+     "refShort": "slide 17 · slide 16",
+     "refs": [
+      "Slide 17 — 02 · brd chapter 1 · sixteen weeks, phase by phase. phase column 4 of 4, \"WEEKS 12-16 · VALIDATE + PREPARE BUILD\".",
+      "Slide 16 — 02 · brd chapter 1 · the detailed plan. stage gate at week 16, \"Chapter 2 scoped, staffed, and priced on Chapter 1 evidence\"."
+     ],
+     "mix": "New 53%, Targets and baselines 32%, Access control and privacy 16%",
+     "tierDesc": "Business-agnostic. Nothing here is attributable to a route to market: assessment, architecture, the context repository and the measurement baselines.",
+     "seats": [
+      "PL",
+      "EAA",
+      "DEK",
+      "EVS"
+     ],
+     "rows": [
+      {
+       "name": "Observed L3 AI-readiness plan",
+       "roles": "AN 0.50, DE 1.50, SA 1.00",
+       "conc": 2,
+       "seats": {
+        "PL": [
+         0,
+         0
+        ],
+        "EAA": [
+         1.0,
+         40
+        ],
+        "DEK": [
+         1.5,
+         60
+        ],
+        "EVS": [
+         0.5,
+         20
+        ]
+       },
+       "total": [
+        3.0,
+        120
+       ]
+      },
+      {
+       "name": "Foundation blueprint export pack",
+       "roles": "DE 0.50, SA 1.50",
+       "conc": 2,
+       "seats": {
+        "PL": [
+         0,
+         0
+        ],
+        "EAA": [
+         1.5,
+         60
+        ],
+        "DEK": [
+         0.5,
+         20
+        ],
+        "EVS": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        2.0,
+        80
+       ]
+      },
+      {
+       "name": "Chapter 2 scope, staffing and price lock",
+       "roles": "AN 0.50, CO 0.50, SA 1.00",
+       "conc": 2,
+       "seats": {
+        "PL": [
+         0.5,
+         20
+        ],
+        "EAA": [
+         1.0,
+         40
+        ],
+        "DEK": [
+         0,
+         0
+        ],
+        "EVS": [
+         0.5,
+         20
+        ]
+       },
+       "total": [
+        2.0,
+        80
+       ]
+      },
+      {
+       "name": "IT Security evidence package (50% of it)",
+       "roles": "CO 0.25, SEC 1.25",
+       "conc": 1,
+       "seats": {
+        "PL": [
+         0.25,
+         10
+        ],
+        "EAA": [
+         0,
+         0
+        ],
+        "DEK": [
+         1.25,
+         50
+        ],
+        "EVS": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        1.5,
+        60
+       ]
+      },
+      {
+       "name": "Per-RTM foundation validation runs",
+       "roles": "AIE 0.50, AN 0.50",
+       "conc": 2,
+       "seats": {
+        "PL": [
+         0,
+         0
+        ],
+        "EAA": [
+         0,
+         0
+        ],
+        "DEK": [
+         0,
+         0
+        ],
+        "EVS": [
+         1.0,
+         40
+        ]
+       },
+       "total": [
+        1.0,
+        40
+       ]
+      }
+     ],
+     "msTotal": {
+      "PL": 0.75,
+      "EAA": 3.5,
+      "DEK": 3.25,
+      "EVS": 2.0
+     },
+     "msTotalAll": 9.5,
+     "fte": {
+      "PL": 0.15,
+      "EAA": 0.7,
+      "DEK": 0.65,
+      "EVS": 0.4
+     }
+    }
+   ],
+   "total": [
+    {
+     "seat": "Program Lead",
+     "pw": 4.0,
+     "hrs": 160,
+     "fte": 0.25,
+     "deck": 160,
+     "dev": "held"
+    },
+    {
+     "seat": "Enterprise AI Architect",
+     "pw": 13.0,
+     "hrs": 520,
+     "fte": 0.81,
+     "deck": 192,
+     "dev": "+170.8%"
+    },
+    {
+     "seat": "Context Architect",
+     "pw": 22.17,
+     "hrs": 887,
+     "fte": 1.39,
+     "deck": 544,
+     "dev": "+63.0%"
+    },
+    {
+     "seat": "Data Engineer",
+     "pw": 20.75,
+     "hrs": 830,
+     "fte": 1.3,
+     "deck": 448,
+     "dev": "+85.3%"
+    },
+    {
+     "seat": "Eval Specialist",
+     "pw": 18.5,
+     "hrs": 740,
+     "fte": 1.16,
+     "deck": 456,
+     "dev": "+62.3%"
+    }
+   ],
+   "swim": {
+    "rows": [
+     {
+      "kind": "ms",
+      "id": "A1",
+      "name": "Current estate assessed and measurement baselines collected",
+      "meta": "wk 1–4 · 4 weeks · 7 activities"
+     },
+     {
+      "kind": "act",
+      "name": "Evaluation harness engine",
+      "st": 0.0,
+      "fi": 2.0,
+      "bars": {
+       "EVS": 4.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Current-state discovery",
+      "st": 0.0,
+      "fi": 1.0,
+      "bars": {
+       "EAA": 1.5,
+       "DEK": 1.5
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Endorse-or-critique verdict matrix",
+      "st": 1.0,
+      "fi": 2.5,
+      "bars": {
+       "EAA": 2.0,
+       "DEK": 1.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Context-layer validation and benchmarking",
+      "st": 1.0,
+      "fi": 2.25,
+      "bars": {
+       "EAA": 1.5,
+       "CA": 1.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Baseline intake",
+      "st": 1.0,
+      "fi": 2.5,
+      "bars": {
+       "EVS": 1.5
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Test-question generator and versioned sets",
+      "st": 2.0,
+      "fi": 3.5,
+      "bars": {
+       "EVS": 3.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Target-setting framework",
+      "st": 2.5,
+      "fi": 4.0,
+      "bars": {
+       "EAA": 1.0,
+       "EVS": 2.0
+      }
+     },
+     {
+      "kind": "ms",
+      "id": "A2",
+      "name": "Target-state architecture and Layer 2 gap-closure plan approved",
+      "meta": "wk 4–8 · 5 weeks · 5 activities"
+     },
+     {
+      "kind": "act",
+      "name": "Target-state architecture blueprint",
+      "st": 3.0,
+      "fi": 5.0,
+      "bars": {
+       "EAA": 2.5,
+       "DEK": 1.5
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Context repository schema refinement",
+      "st": 3.0,
+      "fi": 4.5,
+      "bars": {
+       "CA": 1.0,
+       "DEK": 2.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "L2 gap-closure plan and effort estimate",
+      "st": 3.0,
+      "fi": 4.0,
+      "bars": {
+       "EAA": 0.5,
+       "DEK": 1.0,
+       "EVS": 0.5
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Source-team onboarding",
+      "st": 3.0,
+      "fi": 4.0,
+      "bars": {
+       "CA": 1.5
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Sensitive-information detection and redaction",
+      "st": 4.5,
+      "fi": 6.5,
+      "bars": {
+       "CA": 4.0
+      }
+     },
+     {
+      "kind": "ms",
+      "id": "A3",
+      "name": "Context repository built and concepts curated to agent-ready",
+      "meta": "wk 7–13 · 7 weeks · 8 activities"
+     },
+     {
+      "kind": "act",
+      "name": "Cross-functional ingestion connectors",
+      "st": 6.0,
+      "fi": 9.0,
+      "bars": {
+       "DEK": 6.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Curation and review workflow",
+      "st": 6.0,
+      "fi": 7.333,
+      "bars": {
+       "CA": 3.0,
+       "DEK": 1.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Accuracy, latency and cost scoring",
+      "st": 6.0,
+      "fi": 8.5,
+      "bars": {
+       "EVS": 2.5
+      }
+     },
+     {
+      "kind": "act",
+      "name": "L3/L4 agent-ready views",
+      "st": 6.0,
+      "fi": 7.25,
+      "bars": {
+       "EAA": 0.5,
+       "DEK": 2.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "RBAC enforcement validation (50%)",
+      "st": 6.0,
+      "fi": 6.75,
+      "bars": {
+       "DEK": 1.5
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Redaction test evidence and tuning",
+      "st": 6.5,
+      "fi": 7.5,
+      "bars": {
+       "CA": 1.0,
+       "EVS": 1.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "RBAC test suite",
+      "st": 6.75,
+      "fi": 7.75,
+      "bars": {
+       "EVS": 2.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Concept curation to agent-ready",
+      "st": 7.665,
+      "fi": 13.0,
+      "bars": {
+       "CA": 10.67
+      }
+     },
+     {
+      "kind": "ms",
+      "id": "A4",
+      "name": "Foundation tested against the live bar and Chapter 2 priced",
+      "meta": "wk 12–16 · 5 weeks · 5 activities"
+     },
+     {
+      "kind": "act",
+      "name": "Observed L3 AI-readiness plan",
+      "st": 11.0,
+      "fi": 12.5,
+      "bars": {
+       "EAA": 1.0,
+       "DEK": 1.5,
+       "EVS": 0.5
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Foundation blueprint export pack",
+      "st": 11.0,
+      "fi": 12.0,
+      "bars": {
+       "EAA": 1.5,
+       "DEK": 0.5
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Chapter 2 scope, staffing and price lock",
+      "st": 11.0,
+      "fi": 12.0,
+      "bars": {
+       "EAA": 1.0,
+       "EVS": 0.5
+      }
+     },
+     {
+      "kind": "act",
+      "name": "IT Security evidence package (50%)",
+      "st": 11.0,
+      "fi": 12.5,
+      "bars": {
+       "DEK": 1.25
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Per-RTM foundation validation runs",
+      "st": 11.0,
+      "fi": 11.5,
+      "bars": {
+       "EVS": 1.0
+      }
+     }
+    ],
+    "peak": 6,
+    "mean": 2.5,
+    "meanDur": "1 week 3 days",
+    "load": [
+     {
+      "seat": "Enterprise AI Architect",
+      "pw": 13.0,
+      "hrs": 520,
+      "avg": 0.81
+     },
+     {
+      "seat": "Context Architect",
+      "pw": 22.17,
+      "hrs": 887,
+      "avg": 1.39
+     },
+     {
+      "seat": "Data Engineer",
+      "pw": 20.75,
+      "hrs": 830,
+      "avg": 1.3
+     },
+     {
+      "seat": "Eval Specialist",
+      "pw": 18.5,
+      "hrs": 740,
+      "avg": 1.16
+     }
+    ]
+   },
+   "grand": {
+    "pw": 78.42,
+    "hrs": 3137,
+    "fte": 4.9,
+    "deck": 1800,
+    "dev": "+74.3%"
+   }
+  },
+  "CH2": {
+   "human": "Chapter 2",
+   "span": 17.38,
+   "spanText": "17 weeks 2 days",
+   "lanes": [
+    "EAA",
+    "CA",
+    "DEK",
+    "EVS",
+    "AWE"
+   ],
+   "tiers": [
+    {
+     "key": "once",
+     "name": "Built once",
+     "desc": "Shared capability. Slide 30: \"BUILD THE PATTERN ONCE\". The harness, the front door, the four skills and the hub template, none of it rebuilt per route.",
+     "ms": [
+      "B0",
+      "B1",
+      "B3"
+     ]
+    },
+    {
+     "key": "pathfinder",
+     "name": "Pathfinder route",
+     "desc": "One named route to market carries the whole pattern through acceptance. Slide 30 stage 02; slide 32 WAVE 01. SMB in the deck, illustrative.",
+     "ms": [
+      "B2"
+     ]
+    },
+    {
+     "key": "waves",
+     "name": "All five routes",
+     "desc": "Slide 30 stage 03, \"CONFIGURE THE PATTERN PER RTM\"; slide 32 waves 02 to 04. Per-route configuration and certification.",
+     "ms": [
+      "B4"
+     ]
+    }
+   ],
+   "sequence": [
+    {
+     "id": "B0",
+     "name": "Copilot front door routing to governed data under the asking user identity",
+     "chips": [
+      {
+       "t": "Built once",
+       "k": "once"
+      },
+      {
+       "t": "2.3 Single entry point",
+       "k": "sec"
+      }
+     ],
+     "window": "months 5–5.9",
+     "dur": "4 weeks",
+     "n": 5,
+     "pw": 13.5,
+     "hrs": 540,
+     "refs": [
+      {
+       "n": 31,
+       "t": "03 · brd chapter 2 · the detailed plan · three work streams on one clock",
+       "e": "lane \"2.3 SINGLE ENTRY POINT\", BUILD segment, and the note \"2.3 lands first because the 2.1 pilots stand on its routing\""
+      },
+      {
+       "n": 33,
+       "t": "03 · brd chapter 2 · work stream by work stream",
+       "e": "work stream \"SEQUENCED FIRST · 2.3 SINGLE ENTRY POINT\""
+      }
+     ]
+    },
+    {
+     "id": "B1",
+     "name": "Four capability skills and the hub template built once",
+     "chips": [
+      {
+       "t": "Built once",
+       "k": "once"
+      },
+      {
+       "t": "2.1 Copilot capabilities",
+       "k": "sec"
+      },
+      {
+       "t": "2.2 Knowledge hubs",
+       "k": "sec"
+      },
+      {
+       "t": "2.3 Single entry point",
+       "k": "sec"
+      }
+     ],
+     "window": "months 5–7",
+     "dur": "8 weeks 3 days",
+     "n": 11,
+     "pw": 33.2,
+     "hrs": 1328,
+     "refs": [
+      {
+       "n": 30,
+       "t": "03 · brd chapter 2 · the pathfinder pattern",
+       "e": "stage \"01 · BUILD THE PATTERN ONCE, M5-7\""
+      },
+      {
+       "n": 33,
+       "t": "03 · brd chapter 2 · work stream by work stream",
+       "e": "work streams \"MONTHS 5-9 · 2.1 COPILOT CAPABILITIES\" and \"MONTHS 5-9 · 2.2 KNOWLEDGE HUBS\""
+      }
+     ]
+    },
+    {
+     "id": "B2",
+     "name": "All four capabilities cleared on the pathfinder route",
+     "chips": [
+      {
+       "t": "Pathfinder route",
+       "k": "pathfinder"
+      },
+      {
+       "t": "2.1 Copilot capabilities",
+       "k": "sec"
+      },
+      {
+       "t": "2.2 Knowledge hubs",
+       "k": "sec"
+      },
+      {
+       "t": "2.3 Single entry point",
+       "k": "sec"
+      },
+      {
+       "t": "2.1 · SMB (wave 01)",
+       "k": "rtm"
+      }
+     ],
+     "window": "months 7–8",
+     "dur": "4 weeks 2 days",
+     "n": 6,
+     "pw": 14.5,
+     "hrs": 580,
+     "refs": [
+      {
+       "n": 30,
+       "t": "03 · brd chapter 2 · the pathfinder pattern",
+       "e": "stage \"02 · PROVE IT IN THE PATHFINDER RTM, M7-8\""
+      },
+      {
+       "n": 32,
+       "t": "03 · brd chapter 2 · the rollout, route by route",
+       "e": "WAVE 01 · THE PATHFINDER, \"all four capabilities and one hub, taken end to end through live-bar acceptance in a single route\""
+      }
+     ]
+    },
+    {
+     "id": "B3",
+     "name": "Session tracing, citation checks and cost ceilings enforced",
+     "chips": [
+      {
+       "t": "Built once",
+       "k": "once"
+      },
+      {
+       "t": "2.3 Single entry point",
+       "k": "sec"
+      },
+      {
+       "t": "2.4 Observability and cost",
+       "k": "sec"
+      },
+      {
+       "t": "2.5 Registry and lifecycle",
+       "k": "sec"
+      }
+     ],
+     "window": "months 7.5–9",
+     "dur": "6 weeks 3 days",
+     "n": 9,
+     "pw": 23.8,
+     "hrs": 952,
+     "refs": [
+      {
+       "n": 33,
+       "t": "03 · brd chapter 2 · work stream by work stream",
+       "e": "work stream 2.3 activities: observability into Sentinel, RBAC and cost guardrails, skill lifecycle and anti-sprawl registry"
+      },
+      {
+       "n": 31,
+       "t": "03 · brd chapter 2 · the detailed plan · three work streams on one clock",
+       "e": "lane \"2.3 SINGLE ENTRY POINT\", SCALE segment"
+      }
+     ]
+    },
+    {
+     "id": "B4",
+     "name": "Remaining sixteen capability-route pairs configured and certified",
+     "chips": [
+      {
+       "t": "All five routes",
+       "k": "waves"
+      },
+      {
+       "t": "2.1 Copilot capabilities",
+       "k": "sec"
+      },
+      {
+       "t": "2.2 Knowledge hubs",
+       "k": "sec"
+      },
+      {
+       "t": "2.5 Registry and lifecycle",
+       "k": "sec"
+      },
+      {
+       "t": "2.1 · X-RTM (wave 02)",
+       "k": "rtm"
+      },
+      {
+       "t": "2.1 · CORP (wave 02)",
+       "k": "rtm"
+      },
+      {
+       "t": "2.1 · EDU (wave 03)",
+       "k": "rtm"
+      },
+      {
+       "t": "2.1 · Channel (wave 04)",
+       "k": "rtm"
+      }
+     ],
+     "window": "months 8–9",
+     "dur": "4 weeks 2 days",
+     "n": 6,
+     "pw": 15.5,
+     "hrs": 620,
+     "refs": [
+      {
+       "n": 30,
+       "t": "03 · brd chapter 2 · the pathfinder pattern",
+       "e": "stage \"03 · CONFIGURE THE PATTERN PER RTM, M8+\""
+      },
+      {
+       "n": 32,
+       "t": "03 · brd chapter 2 · the rollout, route by route",
+       "e": "WAVE 02 nearest neighbours, WAVE 03 longer tail, WAVE 04 Channel on its own clock"
+      }
+     ]
+    }
+   ],
+   "milestones": [
+    {
+     "id": "B0",
+     "name": "Copilot front door routing to governed data under the asking user identity",
+     "chips": [
+      {
+       "t": "Built once",
+       "k": "once"
+      },
+      {
+       "t": "2.3 Single entry point",
+       "k": "sec"
+      }
+     ],
+     "window": "months 5–5.9",
+     "dur": "4 weeks",
+     "n": 5,
+     "pw": 13.5,
+     "hrs": 540,
+     "why": "The front door lands first, because the capability pilots stand on its routing.",
+     "exit": "A question reaches governed data through Copilot on an endorsed MCP pattern, under the asking user's own identity, and is routed to the right destination.",
+     "refShort": "slide 31 · slide 33",
+     "refs": [
+      "Slide 31 — 03 · brd chapter 2 · the detailed plan · three work streams on one clock. lane \"2.3 SINGLE ENTRY POINT\", BUILD segment, and the note \"2.3 lands first because the 2.1 pilots stand on its routing\".",
+      "Slide 33 — 03 · brd chapter 2 · work stream by work stream. work stream \"SEQUENCED FIRST · 2.3 SINGLE ENTRY POINT\"."
+     ],
+     "mix": "Single entry point 89%, Access control and privacy 11%",
+     "tierDesc": "Shared capability. Slide 30: \"BUILD THE PATTERN ONCE\". The harness, the front door, the four skills and the hub template, none of it rebuilt per route.",
+     "seats": [
+      "EAA",
+      "DEK",
+      "AWE"
+     ],
+     "rows": [
+      {
+       "name": "RBAC enforcement validation (50% of it)",
+       "roles": "DE 0.50, SEC 1.00",
+       "conc": 2,
+       "seats": {
+        "EAA": [
+         0,
+         0
+        ],
+        "DEK": [
+         1.5,
+         60
+        ],
+        "AWE": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        1.5,
+        60
+       ]
+      },
+      {
+       "name": "Copilot PoC review and verdict",
+       "roles": "SA 1.00, SEC 1.00",
+       "conc": 2,
+       "seats": {
+        "EAA": [
+         1.0,
+         40
+        ],
+        "DEK": [
+         1.0,
+         40
+        ],
+        "AWE": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        2.0,
+        80
+       ]
+      },
+      {
+       "name": "Databricks MCP connectors",
+       "roles": "AIE 2.00, DE 2.00",
+       "conc": 2,
+       "seats": {
+        "EAA": [
+         0,
+         0
+        ],
+        "DEK": [
+         2.0,
+         80
+        ],
+        "AWE": [
+         2.0,
+         80
+        ]
+       },
+       "total": [
+        4.0,
+        160
+       ]
+      },
+      {
+       "name": "Intent-routing orchestrator",
+       "roles": "AIE 4.00",
+       "conc": 2,
+       "seats": {
+        "EAA": [
+         0,
+         0
+        ],
+        "DEK": [
+         0,
+         0
+        ],
+        "AWE": [
+         4.0,
+         160
+        ]
+       },
+       "total": [
+        4.0,
+        160
+       ]
+      },
+      {
+       "name": "Identity pass-through end to end",
+       "roles": "DVO 0.50, SEC 1.50",
+       "conc": 2,
+       "seats": {
+        "EAA": [
+         0,
+         0
+        ],
+        "DEK": [
+         2.0,
+         80
+        ],
+        "AWE": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        2.0,
+        80
+       ]
+      }
+     ],
+     "msTotal": {
+      "EAA": 1.0,
+      "DEK": 6.5,
+      "AWE": 6.0
+     },
+     "msTotalAll": 13.5,
+     "fte": {
+      "EAA": 0.26,
+      "DEK": 1.66,
+      "AWE": 1.53
+     }
+    },
+    {
+     "id": "B1",
+     "name": "Four capability skills and the hub template built once",
+     "chips": [
+      {
+       "t": "Built once",
+       "k": "once"
+      },
+      {
+       "t": "2.1 Copilot capabilities",
+       "k": "sec"
+      },
+      {
+       "t": "2.2 Knowledge hubs",
+       "k": "sec"
+      },
+      {
+       "t": "2.3 Single entry point",
+       "k": "sec"
+      }
+     ],
+     "window": "months 5–7",
+     "dur": "8 weeks 3 days",
+     "n": 11,
+     "pw": 33.2,
+     "hrs": 1328,
+     "why": "The pattern is built one time: four capability skills behind one entry point, the artifacts they produce, the surfaces users read, and the hub template — none of it rebuilt per route.",
+     "exit": "All four skills invocable through the orchestrator; artifact generators rendering dashboard, deck and email; hub template defined; answer keys authored and owner-approved.",
+     "refShort": "slide 30 · slide 33",
+     "refs": [
+      "Slide 30 — 03 · brd chapter 2 · the pathfinder pattern. stage \"01 · BUILD THE PATTERN ONCE, M5-7\".",
+      "Slide 33 — 03 · brd chapter 2 · work stream by work stream. work streams \"MONTHS 5-9 · 2.1 COPILOT CAPABILITIES\" and \"MONTHS 5-9 · 2.2 KNOWLEDGE HUBS\"."
+     ],
+     "mix": "Copilot capabilities 68%, Knowledge hubs 15%, Evaluation harness 10%, Single entry point 8%",
+     "tierDesc": "Shared capability. Slide 30: \"BUILD THE PATTERN ONCE\". The harness, the front door, the four skills and the hub template, none of it rebuilt per route.",
+     "seats": [
+      "EAA",
+      "CA",
+      "EVS",
+      "AWE"
+     ],
+     "rows": [
+      {
+       "name": "Hub template definition",
+       "roles": "AN 1.50, SA 1.50",
+       "conc": 2,
+       "seats": {
+        "EAA": [
+         1.5,
+         60
+        ],
+        "CA": [
+         1.5,
+         60
+        ],
+        "EVS": [
+         0,
+         0
+        ],
+        "AWE": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        3.0,
+        120
+       ]
+      },
+      {
+       "name": "Answer-key authoring",
+       "roles": "AN 3.20",
+       "conc": 2,
+       "seats": {
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "EVS": [
+         3.2,
+         128
+        ],
+        "AWE": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        3.2,
+        128
+       ]
+      },
+      {
+       "name": "Skill framework and scaffold",
+       "roles": "AIE 2.00, DVO 1.00",
+       "conc": 2,
+       "seats": {
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "EVS": [
+         0,
+         0
+        ],
+        "AWE": [
+         3.0,
+         120
+        ]
+       },
+       "total": [
+        3.0,
+        120
+       ]
+      },
+      {
+       "name": "Persona-framing engine",
+       "roles": "AIE 2.50",
+       "conc": 1,
+       "seats": {
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "EVS": [
+         0,
+         0
+        ],
+        "AWE": [
+         2.5,
+         100
+        ]
+       },
+       "total": [
+        2.5,
+        100
+       ]
+      },
+      {
+       "name": "Hub and front-door handoff boundary",
+       "roles": "AIE 1.00, SA 1.00",
+       "conc": 2,
+       "seats": {
+        "EAA": [
+         1.0,
+         40
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "EVS": [
+         0,
+         0
+        ],
+        "AWE": [
+         1.0,
+         40
+        ]
+       },
+       "total": [
+        2.0,
+        80
+       ]
+      },
+      {
+       "name": "Analyst operations skill",
+       "roles": "AIE 3.00, DVO 1.00",
+       "conc": 2,
+       "seats": {
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "EVS": [
+         0,
+         0
+        ],
+        "AWE": [
+         4.0,
+         160
+        ]
+       },
+       "total": [
+        4.0,
+        160
+       ]
+      },
+      {
+       "name": "Artifact generators",
+       "roles": "AIE 3.00, DVO 0.50",
+       "conc": 2,
+       "seats": {
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "EVS": [
+         0,
+         0
+        ],
+        "AWE": [
+         3.5,
+         140
+        ]
+       },
+       "total": [
+        3.5,
+        140
+       ]
+      },
+      {
+       "name": "Pipeline and bookings skill",
+       "roles": "AIE 3.00",
+       "conc": 1,
+       "seats": {
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "EVS": [
+         0,
+         0
+        ],
+        "AWE": [
+         3.0,
+         120
+        ]
+       },
+       "total": [
+        3.0,
+        120
+       ]
+      },
+      {
+       "name": "Retention risk skill",
+       "roles": "AIE 3.00",
+       "conc": 1,
+       "seats": {
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "EVS": [
+         0,
+         0
+        ],
+        "AWE": [
+         3.0,
+         120
+        ]
+       },
+       "total": [
+        3.0,
+        120
+       ]
+      },
+      {
+       "name": "Accounts and briefing skill",
+       "roles": "AIE 3.00",
+       "conc": 1,
+       "seats": {
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "EVS": [
+         0,
+         0
+        ],
+        "AWE": [
+         3.0,
+         120
+        ]
+       },
+       "total": [
+        3.0,
+        120
+       ]
+      },
+      {
+       "name": "Front-end surfaces and output templates",
+       "roles": "AIE 3.00",
+       "conc": 1,
+       "seats": {
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "EVS": [
+         0,
+         0
+        ],
+        "AWE": [
+         3.0,
+         120
+        ]
+       },
+       "total": [
+        3.0,
+        120
+       ]
+      }
+     ],
+     "msTotal": {
+      "EAA": 2.5,
+      "CA": 1.5,
+      "EVS": 3.2,
+      "AWE": 26.0
+     },
+     "msTotalAll": 33.2,
+     "fte": {
+      "EAA": 0.29,
+      "CA": 0.17,
+      "EVS": 0.37,
+      "AWE": 2.99
+     }
+    },
+    {
+     "id": "B2",
+     "name": "All four capabilities cleared on the pathfinder route",
+     "chips": [
+      {
+       "t": "Pathfinder route",
+       "k": "pathfinder"
+      },
+      {
+       "t": "2.1 Copilot capabilities",
+       "k": "sec"
+      },
+      {
+       "t": "2.2 Knowledge hubs",
+       "k": "sec"
+      },
+      {
+       "t": "2.3 Single entry point",
+       "k": "sec"
+      },
+      {
+       "t": "2.1 · SMB (wave 01)",
+       "k": "rtm"
+      }
+     ],
+     "window": "months 7–8",
+     "dur": "4 weeks 2 days",
+     "n": 6,
+     "pw": 14.5,
+     "hrs": 580,
+     "why": "One route takes all four capabilities and one hub end to end through acceptance. Everything after this is configuration.",
+     "exit": "The pathfinder route clears accuracy, latency, usability and access criteria on every capability; the eight-user panel has run; routing quality measured.",
+     "refShort": "slide 30 · slide 32",
+     "refs": [
+      "Slide 30 — 03 · brd chapter 2 · the pathfinder pattern. stage \"02 · PROVE IT IN THE PATHFINDER RTM, M7-8\".",
+      "Slide 32 — 03 · brd chapter 2 · the rollout, route by route. WAVE 01 · THE PATHFINDER, \"all four capabilities and one hub, taken end to end through live-bar acceptance in a single route\"."
+     ],
+     "mix": "Evaluation harness 55%, Knowledge hubs 17%, Single entry point 14%, Copilot capabilities 14%",
+     "tierDesc": "One named route to market carries the whole pattern through acceptance. Slide 30 stage 02; slide 32 WAVE 01. SMB in the deck, illustrative.",
+     "seats": [
+      "CA",
+      "EVS",
+      "AWE"
+     ],
+     "rows": [
+      {
+       "name": "Human evaluation protocol and rounds",
+       "roles": "AIE 4.00, AN 4.00",
+       "conc": 2,
+       "seats": {
+        "CA": [
+         0,
+         0
+        ],
+        "EVS": [
+         8.0,
+         320
+        ],
+        "AWE": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        8.0,
+        320
+       ]
+      },
+      {
+       "name": "Routing-quality measurement",
+       "roles": "AIE 1.50, AN 0.50",
+       "conc": 2,
+       "seats": {
+        "CA": [
+         0,
+         0
+        ],
+        "EVS": [
+         2.0,
+         80
+        ],
+        "AWE": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        2.0,
+        80
+       ]
+      },
+      {
+       "name": "Hub exemplar builds (50% of it)",
+       "roles": "AIE 0.50, AN 1.00",
+       "conc": 2,
+       "seats": {
+        "CA": [
+         1.0,
+         40
+        ],
+        "EVS": [
+         0,
+         0
+        ],
+        "AWE": [
+         0.5,
+         20
+        ]
+       },
+       "total": [
+        1.5,
+        60
+       ]
+      },
+      {
+       "name": "Per-RTM skill configuration (20% of it)",
+       "roles": "AIE 0.72, AN 0.48",
+       "conc": 3,
+       "seats": {
+        "CA": [
+         0.48,
+         19
+        ],
+        "EVS": [
+         0,
+         0
+        ],
+        "AWE": [
+         0.72,
+         29
+        ]
+       },
+       "total": [
+        1.2,
+        48
+       ]
+      },
+      {
+       "name": "Hub readiness acceptance tests (50% of it)",
+       "roles": "AIE 0.25, AN 0.75",
+       "conc": 2,
+       "seats": {
+        "CA": [
+         0,
+         0
+        ],
+        "EVS": [
+         1.0,
+         40
+        ],
+        "AWE": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        1.0,
+        40
+       ]
+      },
+      {
+       "name": "Skill certification against the live bar (20% of it)",
+       "roles": "AIE 0.40, AN 0.40",
+       "conc": 2,
+       "seats": {
+        "CA": [
+         0,
+         0
+        ],
+        "EVS": [
+         0.8,
+         32
+        ],
+        "AWE": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        0.8,
+        32
+       ]
+      }
+     ],
+     "msTotal": {
+      "CA": 1.48,
+      "EVS": 11.8,
+      "AWE": 1.22
+     },
+     "msTotalAll": 14.5,
+     "fte": {
+      "CA": 0.34,
+      "EVS": 2.72,
+      "AWE": 0.28
+     }
+    },
+    {
+     "id": "B3",
+     "name": "Session tracing, citation checks and cost ceilings enforced",
+     "chips": [
+      {
+       "t": "Built once",
+       "k": "once"
+      },
+      {
+       "t": "2.3 Single entry point",
+       "k": "sec"
+      },
+      {
+       "t": "2.4 Observability and cost",
+       "k": "sec"
+      },
+      {
+       "t": "2.5 Registry and lifecycle",
+       "k": "sec"
+      }
+     ],
+     "window": "months 7.5–9",
+     "dur": "6 weeks 3 days",
+     "n": 9,
+     "pw": 23.8,
+     "hrs": 952,
+     "why": "Every session traced, every claim checked against a source, cost bounded, and the security evidence Adobe needs in order to publish.",
+     "exit": "Sentinel receiving telemetry; citation validation live; per-query cost ceiling enforced; registry and lifecycle policy in force; agent published through Adobe.",
+     "refShort": "slide 33 · slide 31",
+     "refs": [
+      "Slide 33 — 03 · brd chapter 2 · work stream by work stream. work stream 2.3 activities: observability into Sentinel, RBAC and cost guardrails, skill lifecycle and anti-sprawl registry.",
+      "Slide 31 — 03 · brd chapter 2 · the detailed plan · three work streams on one clock. lane \"2.3 SINGLE ENTRY POINT\", SCALE segment."
+     ],
+     "mix": "Observability and cost 61%, Registry and lifecycle 22%, Single entry point 11%, Access control and privacy 6%",
+     "tierDesc": "Shared capability. Slide 30: \"BUILD THE PATTERN ONCE\". The harness, the front door, the four skills and the hub template, none of it rebuilt per route.",
+     "seats": [
+      "PL",
+      "EAA",
+      "CA",
+      "DEK",
+      "AWE"
+     ],
+     "rows": [
+      {
+       "name": "Session and tool-call tracer",
+       "roles": "AIE 2.50, DVO 1.00",
+       "conc": 2,
+       "seats": {
+        "PL": [
+         0,
+         0
+        ],
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "DEK": [
+         3.5,
+         140
+        ],
+        "AWE": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        3.5,
+        140
+       ]
+      },
+      {
+       "name": "Cost telemetry from system tables",
+       "roles": "DE 1.50, DVO 0.50",
+       "conc": 2,
+       "seats": {
+        "PL": [
+         0,
+         0
+        ],
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "DEK": [
+         2.0,
+         80
+        ],
+        "AWE": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        2.0,
+        80
+       ]
+      },
+      {
+       "name": "IT Security evidence package (50% of it)",
+       "roles": "CO 0.25, SEC 1.25",
+       "conc": 1,
+       "seats": {
+        "PL": [
+         0.25,
+         10
+        ],
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "DEK": [
+         1.25,
+         50
+        ],
+        "AWE": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        1.5,
+        60
+       ]
+      },
+      {
+       "name": "Agent packaging and publishing",
+       "roles": "AIE 1.00, DVO 1.50",
+       "conc": 2,
+       "seats": {
+        "PL": [
+         0,
+         0
+        ],
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "DEK": [
+         0,
+         0
+        ],
+        "AWE": [
+         2.5,
+         100
+        ]
+       },
+       "total": [
+        2.5,
+        100
+       ]
+      },
+      {
+       "name": "Citation validation and hallucination detection",
+       "roles": "AIE 3.00",
+       "conc": 1,
+       "seats": {
+        "PL": [
+         0,
+         0
+        ],
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         3.0,
+         120
+        ],
+        "DEK": [
+         0,
+         0
+        ],
+        "AWE": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        3.0,
+        120
+       ]
+      },
+      {
+       "name": "Azure Sentinel integration",
+       "roles": "DVO 1.00, SEC 2.00",
+       "conc": 2,
+       "seats": {
+        "PL": [
+         0,
+         0
+        ],
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "DEK": [
+         3.0,
+         120
+        ],
+        "AWE": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        3.0,
+        120
+       ]
+      },
+      {
+       "name": "Cost guardrail enforcer",
+       "roles": "AIE 1.50, DVO 1.50",
+       "conc": 2,
+       "seats": {
+        "PL": [
+         0,
+         0
+        ],
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "DEK": [
+         3.0,
+         120
+        ],
+        "AWE": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        3.0,
+        120
+       ]
+      },
+      {
+       "name": "Skill registry",
+       "roles": "AIE 1.50, DVO 1.50",
+       "conc": 2,
+       "seats": {
+        "PL": [
+         0,
+         0
+        ],
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "DEK": [
+         0,
+         0
+        ],
+        "AWE": [
+         3.0,
+         120
+        ]
+       },
+       "total": [
+        3.0,
+        120
+       ]
+      },
+      {
+       "name": "Lifecycle and deprecation policy",
+       "roles": "CO 0.30, SA 1.00, SEC 1.00",
+       "conc": 2,
+       "seats": {
+        "PL": [
+         0.3,
+         12
+        ],
+        "EAA": [
+         2.0,
+         80
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "DEK": [
+         0,
+         0
+        ],
+        "AWE": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        2.3,
+        92
+       ]
+      }
+     ],
+     "msTotal": {
+      "PL": 0.55,
+      "EAA": 2.0,
+      "CA": 3.0,
+      "DEK": 12.75,
+      "AWE": 5.5
+     },
+     "msTotalAll": 23.8,
+     "fte": {
+      "PL": 0.08,
+      "EAA": 0.31,
+      "CA": 0.46,
+      "DEK": 1.96,
+      "AWE": 0.84
+     }
+    },
+    {
+     "id": "B4",
+     "name": "Remaining sixteen capability-route pairs configured and certified",
+     "chips": [
+      {
+       "t": "All five routes",
+       "k": "waves"
+      },
+      {
+       "t": "2.1 Copilot capabilities",
+       "k": "sec"
+      },
+      {
+       "t": "2.2 Knowledge hubs",
+       "k": "sec"
+      },
+      {
+       "t": "2.5 Registry and lifecycle",
+       "k": "sec"
+      },
+      {
+       "t": "2.1 · X-RTM (wave 02)",
+       "k": "rtm"
+      },
+      {
+       "t": "2.1 · CORP (wave 02)",
+       "k": "rtm"
+      },
+      {
+       "t": "2.1 · EDU (wave 03)",
+       "k": "rtm"
+      },
+      {
+       "t": "2.1 · Channel (wave 04)",
+       "k": "rtm"
+      }
+     ],
+     "window": "months 8–9",
+     "dur": "4 weeks 2 days",
+     "n": 6,
+     "pw": 15.5,
+     "hrs": 620,
+     "why": "The remaining routes onboard in waves. Context, personas, routing weights and test deltas move; the pattern is never rewritten.",
+     "exit": "The sixteen capability-route pairs outside the pathfinder pass the live bar; hubs live per route; portable blueprint handed over; consolidation roadmap accepted.",
+     "refShort": "slide 30 · slide 32",
+     "refs": [
+      "Slide 30 — 03 · brd chapter 2 · the pathfinder pattern. stage \"03 · CONFIGURE THE PATTERN PER RTM, M8+\".",
+      "Slide 32 — 03 · brd chapter 2 · the rollout, route by route. WAVE 02 nearest neighbours, WAVE 03 longer tail, WAVE 04 Channel on its own clock."
+     ],
+     "mix": "Copilot capabilities 52%, Knowledge hubs 29%, Registry and lifecycle 19%",
+     "tierDesc": "Slide 30 stage 03, \"CONFIGURE THE PATTERN PER RTM\"; slide 32 waves 02 to 04. Per-route configuration and certification.",
+     "seats": [
+      "EAA",
+      "CA",
+      "EVS",
+      "AWE"
+     ],
+     "rows": [
+      {
+       "name": "Per-RTM skill configuration (80% of it)",
+       "roles": "AIE 2.88, AN 1.92",
+       "conc": 3,
+       "seats": {
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         1.92,
+         77
+        ],
+        "EVS": [
+         0,
+         0
+        ],
+        "AWE": [
+         2.88,
+         115
+        ]
+       },
+       "total": [
+        4.8,
+        192
+       ]
+      },
+      {
+       "name": "Portable implementation blueprint",
+       "roles": "SA 2.00",
+       "conc": 1,
+       "seats": {
+        "EAA": [
+         2.0,
+         80
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "EVS": [
+         0,
+         0
+        ],
+        "AWE": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        2.0,
+        80
+       ]
+      },
+      {
+       "name": "Hub exemplar builds (50% of it)",
+       "roles": "AIE 0.50, AN 1.00",
+       "conc": 2,
+       "seats": {
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         1.0,
+         40
+        ],
+        "EVS": [
+         0,
+         0
+        ],
+        "AWE": [
+         0.5,
+         20
+        ]
+       },
+       "total": [
+        1.5,
+        60
+       ]
+      },
+      {
+       "name": "Hub readiness acceptance tests (50% of it)",
+       "roles": "AIE 0.25, AN 0.75",
+       "conc": 2,
+       "seats": {
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "EVS": [
+         1.0,
+         40
+        ],
+        "AWE": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        1.0,
+        40
+       ]
+      },
+      {
+       "name": "Skill certification against the live bar (80% of it)",
+       "roles": "AIE 1.60, AN 1.60",
+       "conc": 2,
+       "seats": {
+        "EAA": [
+         0,
+         0
+        ],
+        "CA": [
+         0,
+         0
+        ],
+        "EVS": [
+         3.2,
+         128
+        ],
+        "AWE": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        3.2,
+        128
+       ]
+      },
+      {
+       "name": "Agent consolidation roadmap",
+       "roles": "AN 1.50, SA 1.50",
+       "conc": 2,
+       "seats": {
+        "EAA": [
+         1.5,
+         60
+        ],
+        "CA": [
+         1.5,
+         60
+        ],
+        "EVS": [
+         0,
+         0
+        ],
+        "AWE": [
+         0,
+         0
+        ]
+       },
+       "total": [
+        3.0,
+        120
+       ]
+      }
+     ],
+     "msTotal": {
+      "EAA": 3.5,
+      "CA": 4.42,
+      "EVS": 4.2,
+      "AWE": 3.38
+     },
+     "msTotalAll": 15.5,
+     "fte": {
+      "EAA": 0.81,
+      "CA": 1.02,
+      "EVS": 0.97,
+      "AWE": 0.78
+     }
+    }
+   ],
+   "total": [
+    {
+     "seat": "Program Lead",
+     "pw": 4.25,
+     "hrs": 170,
+     "fte": 0.24,
+     "deck": 170,
+     "dev": "held"
+    },
+    {
+     "seat": "Enterprise AI Architect",
+     "pw": 9.0,
+     "hrs": 360,
+     "fte": 0.52,
+     "deck": 210,
+     "dev": "+71.4%"
+    },
+    {
+     "seat": "Context Architect",
+     "pw": 10.4,
+     "hrs": 416,
+     "fte": 0.6,
+     "deck": 590,
+     "dev": "-29.5%"
+    },
+    {
+     "seat": "Data Engineer",
+     "pw": 19.25,
+     "hrs": 770,
+     "fte": 1.11,
+     "deck": 490,
+     "dev": "+57.1%"
+    },
+    {
+     "seat": "Eval Specialist",
+     "pw": 19.2,
+     "hrs": 768,
+     "fte": 1.1,
+     "deck": 550,
+     "dev": "+39.6%"
+    },
+    {
+     "seat": "AI Engineer",
+     "pw": 42.1,
+     "hrs": 1684,
+     "fte": 2.42,
+     "deck": 690,
+     "dev": "+144.1%"
+    }
+   ],
+   "swim": {
+    "rows": [
+     {
+      "kind": "ms",
+      "id": "B0",
+      "name": "Copilot front door routing to governed data under the asking user identity",
+      "meta": "M5–5.9 · 4 weeks · 5 activities"
+     },
+     {
+      "kind": "act",
+      "name": "RBAC enforcement validation (50%)",
+      "st": 0.0,
+      "fi": 0.75,
+      "bars": {
+       "DEK": 1.5
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Copilot PoC review and verdict",
+      "st": 1.0,
+      "fi": 2.0,
+      "bars": {
+       "EAA": 1.0,
+       "DEK": 1.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Databricks MCP connectors",
+      "st": 1.911,
+      "fi": 3.911,
+      "bars": {
+       "DEK": 2.0,
+       "AWE": 2.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Intent-routing orchestrator",
+      "st": 1.911,
+      "fi": 3.911,
+      "bars": {
+       "AWE": 4.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Identity pass-through end to end",
+      "st": 2.911,
+      "fi": 3.911,
+      "bars": {
+       "DEK": 2.0
+      }
+     },
+     {
+      "kind": "ms",
+      "id": "B1",
+      "name": "Four capability skills and the hub template built once",
+      "meta": "M5–7 · 8 weeks 3 days · 11 activities"
+     },
+     {
+      "kind": "act",
+      "name": "Hub template definition",
+      "st": 2.25,
+      "fi": 3.75,
+      "bars": {
+       "EAA": 1.5,
+       "CA": 1.5
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Answer-key authoring",
+      "st": 3.5,
+      "fi": 5.1,
+      "bars": {
+       "EVS": 3.2
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Skill framework and scaffold",
+      "st": 3.911,
+      "fi": 5.411,
+      "bars": {
+       "AWE": 3.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Persona-framing engine",
+      "st": 3.911,
+      "fi": 6.411,
+      "bars": {
+       "AWE": 2.5
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Hub and front-door handoff boundary",
+      "st": 3.911,
+      "fi": 4.911,
+      "bars": {
+       "EAA": 1.0,
+       "AWE": 1.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Analyst operations skill",
+      "st": 5.411,
+      "fi": 7.411,
+      "bars": {
+       "AWE": 4.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Artifact generators",
+      "st": 5.411,
+      "fi": 7.161,
+      "bars": {
+       "AWE": 3.5
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Pipeline and bookings skill",
+      "st": 5.411,
+      "fi": 8.411,
+      "bars": {
+       "AWE": 3.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Retention risk skill",
+      "st": 5.411,
+      "fi": 8.411,
+      "bars": {
+       "AWE": 3.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Accounts and briefing skill",
+      "st": 5.411,
+      "fi": 8.411,
+      "bars": {
+       "AWE": 3.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Front-end surfaces and output templates",
+      "st": 5.69,
+      "fi": 8.69,
+      "bars": {
+       "AWE": 3.0
+      }
+     },
+     {
+      "kind": "ms",
+      "id": "B2",
+      "name": "All four capabilities cleared on the pathfinder route",
+      "meta": "M7–8 · 4 weeks 2 days · 6 activities"
+     },
+     {
+      "kind": "act",
+      "name": "Human evaluation protocol and rounds",
+      "st": 8.69,
+      "fi": 12.69,
+      "bars": {
+       "EVS": 8.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Routing-quality measurement",
+      "st": 8.69,
+      "fi": 9.69,
+      "bars": {
+       "EVS": 2.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Hub exemplar builds (50%)",
+      "st": 8.69,
+      "fi": 9.44,
+      "bars": {
+       "CA": 1.0,
+       "AWE": 0.5
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Per-RTM skill configuration (20%)",
+      "st": 8.69,
+      "fi": 9.09,
+      "bars": {
+       "CA": 0.48,
+       "AWE": 0.72
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Hub readiness acceptance tests (50%)",
+      "st": 9.44,
+      "fi": 9.94,
+      "bars": {
+       "EVS": 1.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Skill certification against the live bar (20%)",
+      "st": 12.635,
+      "fi": 13.035,
+      "bars": {
+       "EVS": 0.8
+      }
+     },
+     {
+      "kind": "ms",
+      "id": "B3",
+      "name": "Session tracing, citation checks and cost ceilings enforced",
+      "meta": "M7.5–9 · 6 weeks 3 days · 9 activities"
+     },
+     {
+      "kind": "act",
+      "name": "Session and tool-call tracer",
+      "st": 10.862,
+      "fi": 12.612,
+      "bars": {
+       "DEK": 3.5
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Cost telemetry from system tables",
+      "st": 10.862,
+      "fi": 11.862,
+      "bars": {
+       "DEK": 2.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "IT Security evidence package (50%)",
+      "st": 10.862,
+      "fi": 12.362,
+      "bars": {
+       "DEK": 1.25
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Agent packaging and publishing",
+      "st": 12.5,
+      "fi": 13.75,
+      "bars": {
+       "AWE": 2.5
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Citation validation and hallucination detection",
+      "st": 12.612,
+      "fi": 15.612,
+      "bars": {
+       "CA": 3.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Azure Sentinel integration",
+      "st": 12.612,
+      "fi": 14.112,
+      "bars": {
+       "DEK": 3.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Cost guardrail enforcer",
+      "st": 12.612,
+      "fi": 14.112,
+      "bars": {
+       "DEK": 3.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Skill registry",
+      "st": 13.75,
+      "fi": 15.25,
+      "bars": {
+       "AWE": 3.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Lifecycle and deprecation policy",
+      "st": 15.25,
+      "fi": 16.4,
+      "bars": {
+       "EAA": 2.0
+      }
+     },
+     {
+      "kind": "ms",
+      "id": "B4",
+      "name": "Remaining sixteen capability-route pairs configured and certified",
+      "meta": "M8–9 · 4 weeks 2 days · 6 activities"
+     },
+     {
+      "kind": "act",
+      "name": "Per-RTM skill configuration (80%)",
+      "st": 13.035,
+      "fi": 14.635,
+      "bars": {
+       "CA": 1.92,
+       "AWE": 2.88
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Portable implementation blueprint",
+      "st": 13.035,
+      "fi": 15.035,
+      "bars": {
+       "EAA": 2.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Hub exemplar builds (50%)",
+      "st": 13.035,
+      "fi": 13.785,
+      "bars": {
+       "CA": 1.0,
+       "AWE": 0.5
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Hub readiness acceptance tests (50%)",
+      "st": 13.785,
+      "fi": 14.285,
+      "bars": {
+       "EVS": 1.0
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Skill certification against the live bar (80%)",
+      "st": 14.635,
+      "fi": 16.235,
+      "bars": {
+       "EVS": 3.2
+      }
+     },
+     {
+      "kind": "act",
+      "name": "Agent consolidation roadmap",
+      "st": 15.25,
+      "fi": 16.75,
+      "bars": {
+       "EAA": 1.5,
+       "CA": 1.5
+      }
+     }
+    ],
+    "peak": 7,
+    "mean": 3.5,
+    "meanDur": "1 week 3 days",
+    "load": [
+     {
+      "seat": "Enterprise AI Architect",
+      "pw": 9.0,
+      "hrs": 360,
+      "avg": 0.52
+     },
+     {
+      "seat": "Context Architect",
+      "pw": 10.4,
+      "hrs": 416,
+      "avg": 0.6
+     },
+     {
+      "seat": "Data Engineer",
+      "pw": 19.25,
+      "hrs": 770,
+      "avg": 1.11
+     },
+     {
+      "seat": "Eval Specialist",
+      "pw": 19.2,
+      "hrs": 768,
+      "avg": 1.1
+     },
+     {
+      "seat": "AI Engineer",
+      "pw": 42.1,
+      "hrs": 1684,
+      "avg": 2.42
+     }
+    ]
+   },
+   "grand": {
+    "pw": 104.2,
+    "hrs": 4168,
+    "fte": 6.0,
+    "deck": 2700,
+    "dev": "+54.4%"
+   }
+  }
+ },
+ "flow": {
+  "rows": [
+   {
+    "r": 0,
+    "ms": [
+     "A1"
+    ]
+   },
+   {
+    "r": 1,
+    "ms": [
+     "A2"
+    ]
+   },
+   {
+    "r": 2,
+    "ms": [
+     "A3"
+    ]
+   },
+   {
+    "r": 3,
+    "ms": [
+     "A4",
+     "B0"
+    ]
+   },
+   {
+    "r": 4,
+    "ms": [
+     "B1",
+     "B3"
+    ]
+   },
+   {
+    "r": 5,
+    "ms": [
+     "B2"
+    ]
+   },
+   {
+    "r": 6,
+    "ms": [
+     "B4"
+    ]
+   }
+  ],
+  "edges": [
+   {
+    "a": "A1",
+    "b": "A2",
+    "lab": "the verdicts and the estate",
+    "crit": false
+   },
+   {
+    "a": "A1",
+    "b": "A3",
+    "lab": "the harness",
+    "crit": false
+   },
+   {
+    "a": "A1",
+    "b": "B0",
+    "lab": "current-state evidence",
+    "crit": true
+   },
+   {
+    "a": "A1",
+    "b": "B1",
+    "lab": "context benchmark and test sets",
+    "crit": false
+   },
+   {
+    "a": "A1",
+    "b": "B2",
+    "lab": "the harness, for hub and routing tests",
+    "crit": false
+   },
+   {
+    "a": "A2",
+    "b": "A3",
+    "lab": "target architecture and schema",
+    "crit": false
+   },
+   {
+    "a": "A3",
+    "b": "A4",
+    "lab": "RBAC proof and scores",
+    "crit": false
+   },
+   {
+    "a": "A3",
+    "b": "B0",
+    "lab": "RBAC proof",
+    "crit": false
+   },
+   {
+    "a": "A3",
+    "b": "B2",
+    "lab": "scores and the RBAC suite",
+    "crit": false
+   },
+   {
+    "a": "A4",
+    "b": "B3",
+    "lab": "security evidence",
+    "crit": false
+   },
+   {
+    "a": "B0",
+    "b": "B1",
+    "lab": "the connector and the router",
+    "crit": true
+   },
+   {
+    "a": "B0",
+    "b": "B2",
+    "lab": "the router",
+    "crit": false
+   },
+   {
+    "a": "B0",
+    "b": "B3",
+    "lab": "the router",
+    "crit": false
+   },
+   {
+    "a": "B1",
+    "b": "B2",
+    "lab": "the four skills and the hub template",
+    "crit": true
+   },
+   {
+    "a": "B2",
+    "b": "B4",
+    "lab": "a proven pattern",
+    "crit": false
+   },
+   {
+    "a": "B3",
+    "b": "B4",
+    "lab": "the skill registry",
+    "crit": false
+   }
+  ],
+  "boxes": {
+   "A1": {
+    "name": "Current estate assessed and measurement baselines collected",
+    "ch": "Chapter 1",
+    "n": 7,
+    "pw": 20.0,
+    "seq": 1,
+    "par": 6
+   },
+   "A2": {
+    "name": "Target-state architecture and Layer 2 gap-closure plan approved",
+    "ch": "Chapter 1",
+    "n": 5,
+    "pw": 15.0,
+    "seq": 0,
+    "par": 5
+   },
+   "A3": {
+    "name": "Context repository built and concepts curated to agent-ready",
+    "ch": "Chapter 1",
+    "n": 8,
+    "pw": 31.17,
+    "seq": 0,
+    "par": 8
+   },
+   "A4": {
+    "name": "Foundation tested against the live bar and Chapter 2 priced",
+    "ch": "Chapter 1",
+    "n": 5,
+    "pw": 9.5,
+    "seq": 0,
+    "par": 5
+   },
+   "B0": {
+    "name": "Copilot front door routing to governed data under the asking user identity",
+    "ch": "Chapter 2",
+    "n": 5,
+    "pw": 13.5,
+    "seq": 2,
+    "par": 3
+   },
+   "B1": {
+    "name": "Four capability skills and the hub template built once",
+    "ch": "Chapter 2",
+    "n": 11,
+    "pw": 33.2,
+    "seq": 3,
+    "par": 8
+   },
+   "B2": {
+    "name": "All four capabilities cleared on the pathfinder route",
+    "ch": "Chapter 2",
+    "n": 6,
+    "pw": 14.5,
+    "seq": 2,
+    "par": 4
+   },
+   "B3": {
+    "name": "Session tracing, citation checks and cost ceilings enforced",
+    "ch": "Chapter 2",
+    "n": 9,
+    "pw": 23.8,
+    "seq": 0,
+    "par": 9
+   },
+   "B4": {
+    "name": "Remaining sixteen capability-route pairs configured and certified",
+    "ch": "Chapter 2",
+    "n": 6,
+    "pw": 15.5,
+    "seq": 1,
+    "par": 5
+   }
+  },
+  "chain": [
+   {
+    "n": "Current-state discovery",
+    "ms": "A1",
+    "dur": "1 week"
+   },
+   {
+    "n": "Copilot PoC review and verdict",
+    "ms": "B0",
+    "dur": "1 week"
+   },
+   {
+    "n": "Databricks MCP connectors",
+    "ms": "B0",
+    "dur": "2 weeks"
+   },
+   {
+    "n": "Skill framework and scaffold",
+    "ms": "B1",
+    "dur": "1 week 2 days"
+   },
+   {
+    "n": "Pipeline and bookings skill",
+    "ms": "B1",
+    "dur": "3 weeks"
+   },
+   {
+    "n": "Front-end surfaces and output templates",
+    "ms": "B1",
+    "dur": "3 weeks"
+   },
+   {
+    "n": "Human evaluation protocol and rounds",
+    "ms": "B2",
+    "dur": "4 weeks"
+   },
+   {
+    "n": "Skill certification against the live bar",
+    "ms": "B2",
+    "dur": "1 week 3 days"
+   }
+  ],
+  "chainWeeks": "17 weeks 1 day",
+  "tot": 62,
+  "seq": 9
+ }
+}

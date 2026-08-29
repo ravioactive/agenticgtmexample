@@ -1,0 +1,520 @@
+{
+ "build": [
+  {
+   "id": "WP-2.3b",
+   "name": "Databricks MCP connectors",
+   "what": "The connector from Copilot into governed Databricks data, on an approved MCP pattern.",
+   "pw": 4.0,
+   "hrs": 160
+  },
+  {
+   "id": "WP-2.3c",
+   "name": "Intent-routing orchestrator",
+   "what": "The router: an intent taxonomy and classifier that decides which skill answers.",
+   "pw": 4.0,
+   "hrs": 160
+  },
+  {
+   "id": "WP-2.1e",
+   "name": "Analyst operations skill",
+   "what": "Capability four: RTB review deck, QBR pack, drift and anomaly flags.",
+   "pw": 4.0,
+   "hrs": 160
+  },
+  {
+   "id": "WP-2.1f",
+   "name": "Artifact generators",
+   "what": "The generators that turn an answer into a Power BI view, a deck or an email draft.",
+   "pw": 3.5,
+   "hrs": 140
+  },
+  {
+   "id": "WP-2.1a",
+   "name": "Skill framework and scaffold",
+   "what": "The shared scaffold every skill reuses: packaging format, invocation contract, deployment path.",
+   "pw": 3.0,
+   "hrs": 120
+  },
+  {
+   "id": "WP-2.1b",
+   "name": "Pipeline and bookings skill",
+   "what": "Capability one: coverage, stalled deals, forecast variance, leadership email draft.",
+   "pw": 3.0,
+   "hrs": 120
+  },
+  {
+   "id": "WP-2.1c",
+   "name": "Retention risk skill",
+   "what": "Capability two: risk-ranked accounts, QBR health slide, outreach draft.",
+   "pw": 3.0,
+   "hrs": 120
+  },
+  {
+   "id": "WP-2.1d",
+   "name": "Accounts and briefing skill",
+   "what": "Capability three: account briefing, call-prep notes, top-account list, risk flags.",
+   "pw": 3.0,
+   "hrs": 120
+  },
+  {
+   "id": "WP-2.1g",
+   "name": "Front-end surfaces and output templates",
+   "what": "The surfaces a user actually reads: answer layout, refusal and withholding behaviour.",
+   "pw": 3.0,
+   "hrs": 120
+  },
+  {
+   "id": "WP-2.2a",
+   "name": "Hub template definition",
+   "what": "The hub template: source types, owner model, access pattern, refresh cadence.",
+   "pw": 3.0,
+   "hrs": 120
+  },
+  {
+   "id": "WP-2.3d",
+   "name": "Persona-framing engine",
+   "what": "Persona framing: the same governed answer, shaped for who asked.",
+   "pw": 2.5,
+   "hrs": 100
+  },
+  {
+   "id": "WP-2.2b",
+   "name": "Hub and front-door handoff boundary",
+   "what": "The boundary deciding which questions belong in a hub and which at the front door.",
+   "pw": 2.0,
+   "hrs": 80
+  }
+ ],
+ "govern": [
+  {
+   "id": "WP-1.3a",
+   "name": "Sensitive-information detection and redaction",
+   "what": "Detection and redaction applied before any draft context row is written, tuned with Adobe Privacy.",
+   "pw": 4.0,
+   "hrs": 160
+  },
+  {
+   "id": "WP-1.3b",
+   "name": "RBAC enforcement validation",
+   "what": "Prove Unity Catalog row/column security and Entra pass-through hold under agent access.",
+   "pw": 3.0,
+   "hrs": 120
+  },
+  {
+   "id": "WP-1.3c",
+   "name": "IT Security evidence package",
+   "what": "Audit logging, access evidence and the verification pack that supports the agent-publishing gate.",
+   "pw": 3.0,
+   "hrs": 120
+  },
+  {
+   "id": "WP-2.4c",
+   "name": "Azure Sentinel integration",
+   "what": "Agent telemetry into the enterprise SIEM in real time.",
+   "pw": 3.0,
+   "hrs": 120
+  },
+  {
+   "id": "WP-2.5a",
+   "name": "Skill registry",
+   "what": "Invocation rules, version control and lifecycle state for every skill in the estate.",
+   "pw": 3.0,
+   "hrs": 120
+  },
+  {
+   "id": "WP-2.3f",
+   "name": "Agent packaging and publishing",
+   "what": "Copilot Studio packaging and the handoff through which Adobe publishes each release.",
+   "pw": 2.5,
+   "hrs": 100
+  },
+  {
+   "id": "WP-2.5b",
+   "name": "Lifecycle and deprecation policy",
+   "what": "How a skill is promoted, versioned, deprecated and removed, and who decides.",
+   "pw": 2.3,
+   "hrs": 92
+  },
+  {
+   "id": "WP-1.3d",
+   "name": "Redaction test evidence and tuning",
+   "what": "Test corpus, false-positive and false-negative evidence, tuning rounds with Privacy.",
+   "pw": 2.0,
+   "hrs": 80
+  },
+  {
+   "id": "WP-2.3e",
+   "name": "Identity pass-through end to end",
+   "what": "The asking user's identity carried into the query so access control applies at the data, not the prompt.",
+   "pw": 2.0,
+   "hrs": 80
+  },
+  {
+   "id": "WP-1.4e",
+   "name": "RBAC test suite",
+   "what": "Automated boundary tests proving zero unauthorised exposure across the test set.",
+   "pw": 2.0,
+   "hrs": 80
+  }
+ ],
+ "prove": [
+  {
+   "id": "WP-1.4f",
+   "name": "Human evaluation protocol and rounds",
+   "what": "Protocol kit plus the facilitated rounds that test whether 5 of 8 non-technical users succeed unassisted.",
+   "pw": 8.0,
+   "hrs": 320
+  },
+  {
+   "id": "WP-1.4a",
+   "name": "Evaluation harness engine",
+   "what": "The runner that executes a versioned test set against a capability and records accuracy, latency, cost and citations.",
+   "pw": 4.0,
+   "hrs": 160
+  },
+  {
+   "id": "WP-2.4a",
+   "name": "Session and tool-call tracer",
+   "what": "Turn-by-turn session logging and tool execution tracing for every request.",
+   "pw": 3.5,
+   "hrs": 140
+  },
+  {
+   "id": "WP-1.4c",
+   "name": "Answer-key authoring",
+   "what": "Defensible answer key per capability, proposed by us and approved by the RTM owner.",
+   "pw": 3.2,
+   "hrs": 128
+  },
+  {
+   "id": "WP-1.4b",
+   "name": "Test-question generator and versioned sets",
+   "what": "Generation and version control of test sets per capability.",
+   "pw": 3.0,
+   "hrs": 120
+  },
+  {
+   "id": "WP-2.4b",
+   "name": "Citation validation and hallucination detection",
+   "what": "Check that every claim resolves to a governed source before the answer is returned.",
+   "pw": 3.0,
+   "hrs": 120
+  },
+  {
+   "id": "WP-1.4d",
+   "name": "Accuracy, latency and cost scoring",
+   "what": "Scoring against the answer key, P95 latency measurement and per-query cost metering.",
+   "pw": 2.5,
+   "hrs": 100
+  },
+  {
+   "id": "WP-2.3g",
+   "name": "Routing-quality measurement",
+   "what": "Measure whether questions reach the right skill, and what happens when they do not.",
+   "pw": 2.0,
+   "hrs": 80
+  },
+  {
+   "id": "WP-1.5b",
+   "name": "Baseline intake",
+   "what": "Collect Adobe baselines with named measurement owners — the precondition for any target.",
+   "pw": 1.5,
+   "hrs": 60
+  }
+ ],
+ "roll": [
+  {
+   "id": "WP-2.1h",
+   "name": "Per-RTM skill configuration",
+   "what": "Configure the four skills for each RTM rather than cloning agents — the anti-multiplication position.",
+   "pw": 6.0,
+   "hrs": 240
+  },
+  {
+   "id": "WP-2.1i",
+   "name": "Skill certification against the live bar",
+   "what": "Run each skill-RTM pair through the harness until accuracy, latency, usability and access criteria all pass.",
+   "pw": 4.0,
+   "hrs": 160
+  },
+  {
+   "id": "WP-2.2c",
+   "name": "Hub exemplar builds",
+   "what": "Two hubs built to the template as working exemplars; Adobe replicates the rest.",
+   "pw": 3.0,
+   "hrs": 120
+  },
+  {
+   "id": "WP-2.4d",
+   "name": "Cost guardrail enforcer",
+   "what": "Per-query cost ceiling, partition enforcement and the quarterly cost-per-active-user review.",
+   "pw": 3.0,
+   "hrs": 120
+  },
+  {
+   "id": "WP-2.5c",
+   "name": "Agent consolidation roadmap",
+   "what": "Consolidation candidates across Tron agents and the 52 dashboards, sequenced against Adobe's deprecation gates. Adobe decides what retires.",
+   "pw": 3.0,
+   "hrs": 120
+  },
+  {
+   "id": "WP-2.2d",
+   "name": "Portable implementation blueprint",
+   "what": "Domain assets, source mappings, operating instructions, retrieval config, evaluation questions and ownership metadata separated from any vendor implementation.",
+   "pw": 2.0,
+   "hrs": 80
+  },
+  {
+   "id": "WP-2.2e",
+   "name": "Hub readiness acceptance tests",
+   "what": "Representative questions from RTM owners, analysts, data engineers and RevOps, run against each hub.",
+   "pw": 2.0,
+   "hrs": 80
+  },
+  {
+   "id": "WP-2.4e",
+   "name": "Cost telemetry from system tables",
+   "what": "Databricks System Tables wired into the cost view so the guardrail measures something real.",
+   "pw": 2.0,
+   "hrs": 80
+  }
+ ],
+ "found": [
+  {
+   "id": "WP-1.2e",
+   "name": "Concept curation to agent-ready",
+   "what": "Prepare, dedupe and route concepts until owner-approved agent-ready status is reached across all RTM scopes.",
+   "pw": 10.67,
+   "hrs": 427
+  },
+  {
+   "id": "WP-1.2c",
+   "name": "Cross-functional ingestion connectors",
+   "what": "Connectors for RevOps, SOps, Product and Finance sources — SharePoint, wikis, transcripts, decision docs.",
+   "pw": 6.0,
+   "hrs": 240
+  },
+  {
+   "id": "WP-1.1b",
+   "name": "Target-state architecture blueprint",
+   "what": "Target-state diagram and data-model standards for core GTM entities, separating L2 foundation maturity from L3 consumption readiness.",
+   "pw": 4.0,
+   "hrs": 160
+  },
+  {
+   "id": "WP-1.2d",
+   "name": "Curation and review workflow",
+   "what": "Freshness tracking, staleness flagging, conflict detection across overlapping concepts, named-reviewer routing.",
+   "pw": 4.0,
+   "hrs": 160
+  },
+  {
+   "id": "WP-1.1a",
+   "name": "Endorse-or-critique verdict matrix",
+   "what": "Evidence-based verdict on the L0–L5 architecture, access control and cost governance against industry practice.",
+   "pw": 3.0,
+   "hrs": 120
+  },
+  {
+   "id": "WP-1.2b",
+   "name": "Context repository schema refinement",
+   "what": "Schema and status model for concepts, owners, freshness and agent-ready state.",
+   "pw": 3.0,
+   "hrs": 120
+  },
+  {
+   "id": "WP-1.5a",
+   "name": "Target-setting framework",
+   "what": "Framework and proposed numeric targets across the four value pillars, with stated reasoning per target.",
+   "pw": 3.0,
+   "hrs": 120
+  },
+  {
+   "id": "WP-1.5c",
+   "name": "Observed L3 AI-readiness plan",
+   "what": "L3 readiness assessed from the harness query logs produced in A3. Reduced from the ledger form, which assessed it from production agent logs — see Appendix B.",
+   "pw": 3.0,
+   "hrs": 120
+  },
+  {
+   "id": "WP-M2",
+   "name": "Current-state discovery",
+   "what": "Walk L0–L5, the access-control model and cost governance with Adobe; collect the evidence the verdict matrix rests on.",
+   "pw": 3.0,
+   "hrs": 120
+  },
+  {
+   "id": "WP-1.1i",
+   "name": "L3/L4 agent-ready views",
+   "what": "Rollups and pre-joined views shaped for agent retrieval rather than dashboard rendering.",
+   "pw": 2.5,
+   "hrs": 100
+  },
+  {
+   "id": "WP-1.2a",
+   "name": "Context-layer validation and benchmarking",
+   "what": "Endorse or critique the dictionary, KPI lineage, query library and the in-build context repository.",
+   "pw": 2.5,
+   "hrs": 100
+  },
+  {
+   "id": "WP-1.1c",
+   "name": "L2 gap-closure plan and effort estimate",
+   "what": "The estimate the BRD asks the vendor to produce, per RTM, against the committed Layer 2 targets.",
+   "pw": 2.0,
+   "hrs": 80
+  },
+  {
+   "id": "WP-1.2f",
+   "name": "Source-team onboarding",
+   "what": "Map each source team to a named reviewer and prioritise content with the owning function.",
+   "pw": 2.0,
+   "hrs": 80
+  },
+  {
+   "id": "WP-2.3a",
+   "name": "Copilot PoC review and verdict",
+   "what": "Endorse or critique the PoC integration pattern, RBAC enforcement, governed retrieval and cost controls.",
+   "pw": 2.0,
+   "hrs": 80
+  },
+  {
+   "id": "WP-N2",
+   "name": "Foundation blueprint export pack",
+   "what": "Package the target-state architecture, data-model standards, context schema and harness configuration as an exportable set Adobe can operate without Ruvu.",
+   "pw": 2.0,
+   "hrs": 80
+  },
+  {
+   "id": "WP-N3",
+   "name": "Chapter 2 scope, staffing and price lock",
+   "what": "Convert week-16 evidence into the Chapter 2 backlog, the staffing shape and the priced starting line.",
+   "pw": 2.0,
+   "hrs": 80
+  },
+  {
+   "id": "WP-N1",
+   "name": "Per-RTM foundation validation runs",
+   "what": "Run the harness across all five routes to market against the foundation, without skills, and record accuracy, latency and cost per route.",
+   "pw": 1.0,
+   "hrs": 40
+  }
+ ],
+ "gates": [
+  [
+   "Adobe IT",
+   "Environment and access provisioning",
+   2,
+   "Workspace, Unity Catalog roles, Entra identities, repo and CI onboarding inside the tenancy.",
+   "Nothing starts. This gate heads the critical path."
+  ],
+  [
+   "Adobe Privacy",
+   "Redaction policy approval",
+   3,
+   "What counts as sensitive, and what the redaction rule is. Adobe owns the definition; we build the detection, the filtering and the tests.",
+   "No context row can be written, so the context layer stalls."
+  ],
+  [
+   "Adobe CoE",
+   "Baseline metrics provision",
+   2,
+   "The current adoption, analyst-hours and cycle-time numbers every target is set against.",
+   "Targets cannot be proposed, so the measurement framework has nothing to hold."
+  ],
+  [
+   "RTM owners",
+   "Definition approvals",
+   0,
+   "Sign-off that a concept, metric or answer key is correct for that route to market.",
+   "Throughput-bound rather than a fixed wait: paced by how fast reviewers clear the queue. This is the one that scales with rollout."
+  ],
+  [
+   "Adobe IT Security",
+   "Agent-publishing approval",
+   3,
+   "Audit logging, access evidence and the verification pack behind each release.",
+   "The agent cannot be published, so nothing reaches a user."
+  ],
+  [
+   "Adobe AI Council",
+   "Session-data retention",
+   4,
+   "Whether turn-by-turn session data may be captured and kept.",
+   "Tracing stays off, so the evaluation loop has nothing to learn from."
+  ]
+ ],
+ "loop": [
+  [
+   "A user asks something and the answer is wrong or withheld",
+   "Adobe user, on Adobe’s platform",
+   "The behaviour only exists in production. It cannot be reproduced from a spec."
+  ],
+  [
+   "Find the trace behind that answer",
+   "Ruvu, using session and tool-call tracing",
+   "Requires the tracer to be live, which requires the AI Council gate to have cleared."
+  ],
+  [
+   "Decide whether it is a real defect or a definition dispute",
+   "Adobe RTM owner with Ruvu",
+   "Most “wrong answers” at this layer are two teams meaning different things by one metric."
+  ],
+  [
+   "Promote the trace to an evaluation case and author the answer key",
+   "Ruvu proposes, Adobe RTM owner approves",
+   "An eval without an owner-approved key proves nothing."
+  ],
+  [
+   "Fix the skill, the context or the routing",
+   "Ruvu",
+   "The only step in the loop that is purely build work."
+  ],
+  [
+   "Re-run the versioned test set and confirm no regression",
+   "Ruvu, on the harness",
+   "Confirms the fix and that nothing else broke."
+  ],
+  [
+   "Redeploy and verify in production",
+   "Ruvu, published through Adobe",
+   "Publishing runs through the IT Security gate each time."
+  ]
+ ],
+ "waves": [
+  [
+   "Wave 01",
+   "SMB",
+   "the pathfinder — all four capabilities and one hub, end to end through acceptance"
+  ],
+  [
+   "Wave 02",
+   "X-RTM, CORP",
+   "the first proof it travels; context, personas and routing weights move"
+  ],
+  [
+   "Wave 03",
+   "EDU",
+   "heavier definition variance, sequenced behind its own owner reviews"
+  ],
+  [
+   "Wave 04",
+   "Channel",
+   "sequenced to its own Layer 2 readiness and a reseller motion that reports differently"
+  ]
+ ],
+ "build_pw": 38.0,
+ "build_hrs": 1520,
+ "govern_pw": 26.8,
+ "govern_hrs": 1072,
+ "prove_pw": 30.7,
+ "prove_hrs": 1228,
+ "roll_pw": 25.0,
+ "roll_hrs": 1000,
+ "found_pw": 55.67,
+ "found_hrs": 2227,
+ "total_pw": 176.17,
+ "nonhappy_pw": 82.5,
+ "gate_weeks": 14
+}

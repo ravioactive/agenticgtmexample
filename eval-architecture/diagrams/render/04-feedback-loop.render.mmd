@@ -1,0 +1,18 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial","fontSize":"18px","primaryColor":"#EAF1FB","primaryBorderColor":"#2E6FE0","primaryTextColor":"#12233F","lineColor":"#6B7686","clusterBkg":"#F5F8FD","clusterBorder":"#C7D6EC"}}}%%
+flowchart TB
+  subgraph PROD["PRODUCTION ENVIRONMENT"]
+    direction LR
+    I1["<b>Instrumentation</b><br/>OTel spans on every<br/>agent / tool / SQL"] --> I2["<b>Logging &amp; Tracing</b><br/>Azure Blob Storage"] --> I3["<b>Monitoring</b><br/>Azure Monitor · online<br/>judges · guardrails · KPIs"]
+  end
+  I3 --> SIG{"<b>Signal detection</b><br/>threshold breach ·<br/>anomaly · user feedback"}
+  SIG -->|"good &amp; bad examples"| TRI["<b>Triage &amp; Labeling</b><br/>classify into taxonomy;<br/>tag GOOD (wins) &amp; BAD (errors,<br/>silent deviations)"]
+  subgraph DEVE["DEV ENVIRONMENT"]
+    direction LR
+    C1["<b>Enrich datasets</b><br/>bad → regression;<br/>good → exemplars"] --> C2["<b>Refine judges</b><br/>close judge&harr;human<br/>gaps from prod"] --> C3["<b>New / updated evals</b><br/>re-validated"]
+  end
+  TRI --> C1
+  C3 -->|"CI gate → promote"| PROD
+  classDef good fill:#EAF6EE,stroke:#1F9D6B,color:#0F5133;
+  classDef bad fill:#FCEEE9,stroke:#C2410C,color:#5A2410;
+  class TRI good;
+  class SIG bad;

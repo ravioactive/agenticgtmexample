@@ -1,0 +1,2123 @@
+{
+  "_meta": {
+    "purpose": "Canonical fixture for the six Adobe GTM agent mockups. Every number, name, ID and timestamp rendered in any mockup must resolve here. No mockup may introduce a value not present in this file.",
+    "status": "DRAFT — awaiting Arun approval before HTML build",
+    "data_class": "Adobe-plausible fictional. RTM names, system names, product families and BRD metrics are real (from the BRD and tech_stack.md). Account names, people, ARR figures, risk scores, IDs and timestamps are invented.",
+    "as_of_date": "2026-08-11",
+    "fiscal_context": "Adobe FY26 Q3 is in progress (Jun–Aug 2026). All figures are quarter-to-date, never a closed quarter — this avoids asserting a settled Adobe result."
+  },
+  "rtms": [
+    {
+      "code": "SMB",
+      "name": "Small & Medium Business",
+      "l2_maturity_pct": 95,
+      "agent_eligible": true,
+      "role": "pathfinder RTM",
+      "l2_stated": "~95%"
+    },
+    {
+      "code": "X-RTM",
+      "name": "Cross-RTM",
+      "l2_maturity_pct": 95,
+      "agent_eligible": true,
+      "role": "wave 1",
+      "l2_stated": "~95%"
+    },
+    {
+      "code": "CORP",
+      "name": "Corporate",
+      "l2_maturity_pct": 80,
+      "agent_eligible": true,
+      "role": "wave 1",
+      "l2_stated": "~80%"
+    },
+    {
+      "code": "EDU",
+      "name": "Education",
+      "l2_maturity_pct": 80,
+      "agent_eligible": true,
+      "role": "wave 2",
+      "l2_stated": "~80%"
+    },
+    {
+      "code": "Channel",
+      "name": "Channel",
+      "l2_maturity_pct": 40,
+      "agent_eligible": false,
+      "role": "wave 2, L2-gated",
+      "exclusion_reason": "L2 coverage ~40%, below the 95% agent-readiness threshold",
+      "l2_stated": "~40%"
+    }
+  ],
+  "personas": [
+    {
+      "id": "dana",
+      "name": "Dana Whitfield",
+      "title": "VP, GTM Operations",
+      "persona": "exec",
+      "rtm_grant": [
+        "SMB",
+        "X-RTM",
+        "CORP",
+        "EDU"
+      ],
+      "entra_group": "gtm-ops-leadership"
+    },
+    {
+      "id": "marcus",
+      "name": "Marcus Oyelaran",
+      "title": "Senior Analyst, RevOps",
+      "persona": "analyst",
+      "rtm_grant": [
+        "SMB",
+        "X-RTM",
+        "CORP",
+        "EDU"
+      ],
+      "entra_group": "revops-analysts"
+    },
+    {
+      "id": "priya",
+      "name": "Priya Raghunathan",
+      "title": "Renewals Manager, SMB",
+      "persona": "csm",
+      "rtm_grant": [
+        "SMB"
+      ],
+      "entra_group": "smb-renewals"
+    },
+    {
+      "id": "tom",
+      "name": "Tom Beckett",
+      "title": "Account Executive, SMB",
+      "persona": "seller",
+      "rtm_grant": [
+        "SMB"
+      ],
+      "entra_group": "smb-field-sales"
+    },
+    {
+      "id": "elena",
+      "name": "Elena Vasquez",
+      "title": "RTM Owner, SMB",
+      "persona": "approver",
+      "rtm_grant": [
+        "SMB"
+      ],
+      "entra_group": "rtm-owners"
+    }
+  ],
+  "systems": {
+    "l0_sources": [
+      "Microsoft Dynamics 365",
+      "Chorus",
+      "Amazon Connect",
+      "Anaplan",
+      "VIPMP",
+      "A.com",
+      "Pivot"
+    ],
+    "lakehouse": "Azure Databricks + Delta Lake",
+    "governance": "Databricks Unity Catalog (row- and column-level security)",
+    "redaction": "Microsoft Purview",
+    "mcp": "Databricks Managed MCP Server",
+    "agent_host": "Microsoft Copilot Studio (declarative agent) surfaced in M365 Copilot / Teams",
+    "async_engine": "Azure Durable Functions",
+    "siem": "Azure Sentinel",
+    "bi": "Microsoft Power BI",
+    "hubs": "Claude Projects / Anthropic Console",
+    "eval": "LLM-as-a-judge scoring engine (DeepEval / Arize AI) + Databricks System Tables for latency and cost"
+  },
+  "estate": {
+    "_note": "Real BRD figures, not invented. Rendered on the L5 band of Mockup 1.",
+    "storage_tb": 200,
+    "production_tables": 425,
+    "columns": 12000,
+    "kpis_traced": 1100,
+    "data_dictionary_definitions": 28000,
+    "query_library_patterns": 200,
+    "powerbi_dashboards": 52,
+    "powerbi_tabs": 165,
+    "dashboard_rationalisation_target": "52 → 5 or fewer",
+    "claude_projects_live": 12
+  },
+  "governed_objects": {
+    "tables": [
+      {
+        "id": "gtm_l2.fct_arr_daily",
+        "layer": "L2",
+        "grain": "account × day"
+      },
+      {
+        "id": "gtm_l2.fct_pipeline_snapshot",
+        "layer": "L2",
+        "grain": "opportunity × day"
+      },
+      {
+        "id": "gtm_l2.dim_account",
+        "layer": "L2",
+        "grain": "account"
+      },
+      {
+        "id": "gtm_l3.arr_motion_decomp",
+        "layer": "L3",
+        "grain": "rtm × motion × quarter"
+      },
+      {
+        "id": "gtm_l3.renewal_risk_score",
+        "layer": "L3",
+        "grain": "account × week"
+      },
+      {
+        "id": "gtm_l3.account_briefing_vw",
+        "layer": "L3",
+        "grain": "account"
+      },
+      {
+        "id": "gtm_l3.pipeline_coverage_vw",
+        "layer": "L3",
+        "grain": "rtm × stage × week"
+      }
+    ],
+    "query_patterns": [
+      {
+        "id": "QL-ARR-014",
+        "name": "Net ARR motion decomposition",
+        "reads": [
+          "gtm_l3.arr_motion_decomp",
+          "gtm_l2.fct_arr_daily"
+        ]
+      },
+      {
+        "id": "QL-PIPE-032",
+        "name": "Pipeline coverage by stage",
+        "reads": [
+          "gtm_l3.pipeline_coverage_vw"
+        ]
+      },
+      {
+        "id": "QL-PIPE-041",
+        "name": "Stalled-deal detection",
+        "reads": [
+          "gtm_l2.fct_pipeline_snapshot"
+        ]
+      },
+      {
+        "id": "QL-RISK-007",
+        "name": "Renewal risk ranking",
+        "reads": [
+          "gtm_l3.renewal_risk_score",
+          "gtm_l2.dim_account"
+        ]
+      },
+      {
+        "id": "QL-ACCT-021",
+        "name": "Account briefing assembly",
+        "reads": [
+          "gtm_l3.account_briefing_vw",
+          "gtm_l2.fct_pipeline_snapshot"
+        ]
+      },
+      {
+        "id": "QL-COHORT-009",
+        "name": "Cohort growth curve",
+        "reads": [
+          "gtm_l2.fct_arr_daily"
+        ]
+      }
+    ],
+    "metric_family_net_arr": [
+      {
+        "id": "net_arr_reported",
+        "label": "Net ARR (reported)",
+        "is_default": true,
+        "definition_owner": "RevOps",
+        "note": "Reported currency, the figure used in the QBR pack"
+      },
+      {
+        "id": "net_arr_cc",
+        "label": "Net ARR (constant currency)",
+        "is_default": false,
+        "definition_owner": "Finance",
+        "note": "FX-normalised to FY26 plan rates"
+      },
+      {
+        "id": "net_new_arr",
+        "label": "Net NEW ARR",
+        "is_default": false,
+        "definition_owner": "RevOps",
+        "note": "New logos only, excludes expansion and cross-sell"
+      }
+    ],
+    "freshness_windows": [
+      {
+        "tier": "financial facts",
+        "window_hours": 48,
+        "sources": [
+          "Anaplan",
+          "gtm_l2.fct_arr_daily"
+        ]
+      },
+      {
+        "tier": "pipeline facts",
+        "window_hours": 24,
+        "sources": [
+          "Dynamics 365"
+        ]
+      },
+      {
+        "tier": "conversational facts",
+        "window_hours": 168,
+        "sources": [
+          "Chorus"
+        ]
+      }
+    ]
+  },
+  "accounts": [
+    {
+      "id": "ACC-10428",
+      "name": "Halyard Print Group",
+      "rtm": "SMB",
+      "arr_usd": 412000,
+      "products": [
+        "Creative Cloud Pro",
+        "Document Cloud"
+      ],
+      "renewal_date": "2026-09-30",
+      "risk_score": 0.87,
+      "risk_drivers": [
+        "Active-seat usage down 34% over 90 days",
+        "2 support escalations open >14 days",
+        "Economic buyer departed — confirmed on Chorus call 2026-07-29"
+      ]
+    },
+    {
+      "id": "ACC-10871",
+      "name": "Foxglove Studios",
+      "rtm": "SMB",
+      "arr_usd": 288000,
+      "products": [
+        "Creative Cloud Pro"
+      ],
+      "renewal_date": "2026-10-15",
+      "risk_score": 0.79,
+      "risk_drivers": [
+        "Seat utilisation 41% against 120 licensed",
+        "No executive sponsor contact in 74 days"
+      ]
+    },
+    {
+      "id": "ACC-11003",
+      "name": "Blue Harbor Media",
+      "rtm": "SMB",
+      "arr_usd": 256000,
+      "products": [
+        "Creative Cloud Pro",
+        "Experience Cloud"
+      ],
+      "renewal_date": "2026-09-12",
+      "risk_score": 0.74,
+      "risk_drivers": [
+        "Invoice dispute open 22 days",
+        "NPS detractor response in Q2 survey"
+      ]
+    },
+    {
+      "id": "ACC-10559",
+      "name": "Arbor & Finch Creative",
+      "rtm": "SMB",
+      "arr_usd": 198000,
+      "products": [
+        "Creative Cloud Pro"
+      ],
+      "renewal_date": "2026-11-01",
+      "risk_score": 0.68,
+      "risk_drivers": [
+        "Competitor named on 2 of last 3 Chorus calls",
+        "Renewal owner unassigned for 19 days"
+      ]
+    },
+    {
+      "id": "ACC-11244",
+      "name": "Tessellate Labs",
+      "rtm": "SMB",
+      "arr_usd": 174000,
+      "products": [
+        "Document Cloud"
+      ],
+      "renewal_date": "2026-10-08",
+      "risk_score": 0.61,
+      "risk_drivers": [
+        "Usage flat for 2 quarters",
+        "Budget freeze mentioned on Chorus call 2026-08-03"
+      ]
+    },
+    {
+      "id": "ACC-10190",
+      "name": "Meridian Design Co.",
+      "rtm": "SMB",
+      "arr_usd": 340000,
+      "products": [
+        "Creative Cloud Pro",
+        "Document Cloud"
+      ],
+      "renewal_date": "2027-02-28",
+      "risk_score": 0.22,
+      "open_pipeline_usd": 128000,
+      "open_opportunity": "Experience Cloud + Firefly seat expansion, Stage 3"
+    },
+    {
+      "id": "ACC-12006",
+      "name": "Northgate University System",
+      "rtm": "EDU",
+      "arr_usd": 604000,
+      "products": [
+        "Creative Cloud Pro (site)"
+      ],
+      "renewal_date": "2026-12-15",
+      "risk_score": 0.44
+    },
+    {
+      "id": "ACC-12551",
+      "name": "Voltera Industries",
+      "rtm": "CORP",
+      "arr_usd": 1180000,
+      "products": [
+        "Experience Cloud",
+        "Document Cloud"
+      ],
+      "renewal_date": "2027-01-31",
+      "risk_score": 0.19
+    },
+    {
+      "id": "BOOK-TOM",
+      "name": "Tom Beckett's book",
+      "rtm": "SMB",
+      "is_book": true,
+      "accounts_count": 34,
+      "arr_usd": 2400000,
+      "needing_action_this_week": 3,
+      "action_accounts": [
+        "Meridian Design Co.",
+        "Blue Harbor Media",
+        "Tessellate Labs"
+      ]
+    }
+  ],
+  "canonical_request": {
+    "request_id": "req_a4f2-9c81",
+    "session_id": "sess_7d10-4b3e",
+    "asked_by": "dana",
+    "question": "How does net ARR look this quarter, and what's driving it?",
+    "timestamp": "2026-08-11T09:14:22-07:00",
+    "routing": {
+      "intent": "arr.motion_decomposition",
+      "skill": "pipeline_bookings",
+      "skill_version": "2.3.1",
+      "confidence": 0.94,
+      "fallback_considered": "analyst_ops",
+      "fallback_confidence": 0.31
+    },
+    "metric_resolution": {
+      "requested": "net ARR",
+      "resolved_to": "net_arr_reported",
+      "alternatives_offered": [
+        "net_arr_cc",
+        "net_new_arr"
+      ]
+    },
+    "query_pattern": "QL-ARR-014",
+    "reads": [
+      "gtm_l3.arr_motion_decomp",
+      "gtm_l2.fct_arr_daily"
+    ],
+    "data_as_of": "2026-08-11T06:00:00-07:00",
+    "rbac": {
+      "engine": "Unity Catalog row filter",
+      "grant_rtms": [
+        "SMB",
+        "X-RTM",
+        "CORP",
+        "EDU"
+      ],
+      "rows_withheld": 3,
+      "withheld_reason": "Channel RTM partitions not in caller's grant"
+    },
+    "scan_gb": 88,
+    "latency_s": 6.4,
+    "cost_usd": 0.31,
+    "cost_ceiling_usd": 2.0,
+    "package_confidence": 0.91,
+    "latency_waterfall": [
+      {
+        "step": "Intent classification",
+        "component": "Copilot Studio",
+        "seconds": 0.18
+      },
+      {
+        "step": "Identity + policy resolve",
+        "component": "Entra ID → Unity Catalog",
+        "seconds": 0.09
+      },
+      {
+        "step": "Context assembly",
+        "component": "Business Context Repository",
+        "seconds": 0.61
+      },
+      {
+        "step": "Query pattern bind QL-ARR-014",
+        "component": "Query Library",
+        "seconds": 0.04
+      },
+      {
+        "step": "Tool call + SQL execution",
+        "component": "Databricks Managed MCP Server → Serverless SQL Warehouse",
+        "seconds": 4.71,
+        "note": "RBAC row filter applied inside this step; 3 rows withheld"
+      },
+      {
+        "step": "Response synthesis",
+        "component": "Copilot Studio",
+        "seconds": 0.62
+      },
+      {
+        "step": "Citation attach + confidence",
+        "component": "Provenance finaliser",
+        "seconds": 0.15
+      }
+    ],
+    "answer_figures": {
+      "scope_note": "C&P GTM · 4 of 5 RTMs in your grant · Channel excluded",
+      "period": "Q3 FY26 quarter-to-date",
+      "net_arr_movement_usd_m": 82.9,
+      "prior_quarter_same_point_usd_m": 91.4,
+      "qoq_delta_pct": -9.3,
+      "decomposition_usd_m": [
+        {
+          "motion": "New",
+          "value": 52.4,
+          "vs_prior_pct": 3.1
+        },
+        {
+          "motion": "Expansion",
+          "value": 38.1,
+          "vs_prior_pct": -1.4
+        },
+        {
+          "motion": "Cross-sell",
+          "value": 19.7,
+          "vs_prior_pct": 8.2
+        },
+        {
+          "motion": "Churn",
+          "value": -27.3,
+          "vs_prior_pct": -29.4
+        }
+      ],
+      "lead_driver": "Churn is the whole gap. Churn is $6.2M worse than the same point last quarter, and 71% of that increase sits in SMB accounts renewing inside 60 days."
+    }
+  },
+  "coverage_question": {
+    "_note": "The identical string asked by two personas — this is the Mockup 4 persona-split proof.",
+    "question": "How's SMB pipeline coverage looking for Q3?",
+    "query_pattern": "QL-PIPE-032",
+    "data_as_of": "2026-08-11T06:00:00-07:00",
+    "exec_request_id": "req_c8b3-1f57",
+    "analyst_request_id": "req_c8b3-1f92",
+    "shared_facts": {
+      "coverage_ratio": 3.2,
+      "target_ratio": 3.5,
+      "gap_ratio": 0.3,
+      "gap_usd_m": 14.0,
+      "quota_usd_m": 46.6,
+      "pipeline_usd_m": 149.1,
+      "new_business_coverage": 2.6,
+      "expansion_coverage": 3.8,
+      "expansion_target": 3.5
+    },
+    "exec_answer": "SMB Q3 coverage is 3.2x against a 3.5x target — short by 0.3x, about $14M of pipeline. The gap is entirely in new-business; expansion coverage is on plan at 3.8x.",
+    "analyst_table": [
+      {
+        "stage": "1 · Qualify",
+        "deals": 412,
+        "value_usd_m": 41.2,
+        "coverage": 0.88,
+        "delta_4wk_pct": 2.1,
+        "drift": null
+      },
+      {
+        "stage": "2 · Validate",
+        "deals": 268,
+        "value_usd_m": 48.7,
+        "coverage": 1.05,
+        "delta_4wk_pct": -0.6,
+        "drift": null
+      },
+      {
+        "stage": "3 · Propose",
+        "deals": 141,
+        "value_usd_m": 39.4,
+        "coverage": 0.85,
+        "delta_4wk_pct": -7.8,
+        "drift": "Mean age 34.6 days vs trailing mean 28.4 — +6.2 days, outside 2σ"
+      },
+      {
+        "stage": "4 · Negotiate",
+        "deals": 63,
+        "value_usd_m": 19.8,
+        "coverage": 0.42,
+        "delta_4wk_pct": -1.2,
+        "drift": null
+      }
+    ],
+    "routing": {
+      "intent": "pipeline.coverage",
+      "skill": "pipeline_bookings",
+      "skill_version": "2.3.1",
+      "confidence": 0.94,
+      "fallback_considered": "analyst_ops",
+      "fallback_confidence": 0.31
+    },
+    "package_confidence": 0.93
+  },
+  "stalled_deal_alert": {
+    "alert_id": "alert_9f22-0c14",
+    "fired_at": "2026-08-11T07:00:00-07:00",
+    "query_pattern": "QL-PIPE-041",
+    "rule": "Deals >$100K in Stage 3 with no stage movement for >21 days",
+    "deal_count": 7,
+    "total_value_usd_m": 2.1,
+    "prior_week_count": 4,
+    "rtm": "SMB",
+    "top_deal": {
+      "account": "Meridian Design Co.",
+      "value_usd": 128000,
+      "days_stalled": 27
+    }
+  },
+  "retention_request": {
+    "request_id": "req_e2d7-5a08",
+    "asked_by": "priya",
+    "question": "Which SMB accounts are most at risk this quarter, and can you build me the QBR health slide?",
+    "compound_intent": true,
+    "clarification": "Two jobs in one ask: the ranking, then the slide. I'll rank first so you can confirm the list before I render — the slide takes about 30 seconds and I'd rather not build the wrong one.",
+    "query_pattern": "QL-RISK-007",
+    "data_as_of": "2026-08-11T06:00:00-07:00",
+    "ranked_account_ids": [
+      "ACC-10428",
+      "ACC-10871",
+      "ACC-11003",
+      "ACC-10559",
+      "ACC-11244"
+    ],
+    "total_arr_at_risk_usd_m": 1.328,
+    "package_confidence": 0.88,
+    "artifact": {
+      "type": "pptx_slide",
+      "name": "SMB_QBR_Health_Q3FY26.pptx",
+      "slide_count": 1,
+      "render_seconds": 31,
+      "engine": "Azure Durable Functions"
+    },
+    "routing": {
+      "intent": "retention.risk_ranking",
+      "secondary_intent": "artifact.slide",
+      "skill": "retention_risk",
+      "skill_version": "1.8.0",
+      "confidence": 0.91
+    }
+  },
+  "account_brief_request": {
+    "request_id": "req_f501-77a2",
+    "asked_by": "tom",
+    "question": "Prep me for tomorrow's call with Meridian Design Co.",
+    "account_id": "ACC-10190",
+    "call_time": "2026-08-12T10:00:00-07:00",
+    "attendee": {
+      "name": "Rachel Ng",
+      "title": "Creative Director, Meridian Design Co."
+    },
+    "query_pattern": "QL-ACCT-021",
+    "data_as_of": "2026-08-11T06:00:00-07:00",
+    "brief_sections": {
+      "relationship": "SMB · $340K ARR · Creative Cloud Pro (180 seats) + Document Cloud · customer since 2022 · renewal 2027-02-28",
+      "open_pipeline": "$128K Experience Cloud + Firefly seat expansion, Stage 3, 27 days without movement",
+      "usage_signal": "Firefly trial seats at 88% weekly active — the strongest utilisation in your SMB book"
+    },
+    "chorus_quote": {
+      "source": "Chorus call 2026-08-04",
+      "speaker": "Rachel Ng",
+      "timestamp": "00:14:22",
+      "text": "We like the platform, but if we can't get the Firefly seats approved by end of quarter we'll have to look at what else is out there."
+    },
+    "withheld_fact": {
+      "what": "Territory quota attainment for this account's owner",
+      "source": "Anaplan",
+      "last_refreshed": "2026-08-02T04:00:00-07:00",
+      "age_days": 9,
+      "window_hours": 48,
+      "agent_line": "I'm not showing quota attainment. The Anaplan snapshot is 9 days old against a 48-hour freshness window for financial facts. Showing it would look current and would not be."
+    },
+    "routing": {
+      "intent": "account.call_prep",
+      "skill": "accounts_briefing",
+      "skill_version": "2.0.4",
+      "confidence": 0.96
+    },
+    "package_confidence": 0.89,
+    "source_freshness": [
+      {
+        "source": "Dynamics 365",
+        "supplies": "Open pipeline, stage age, owner",
+        "via": "gtm_l2.fct_pipeline_snapshot",
+        "window_hours": 24,
+        "age": "4 h",
+        "status": "USED"
+      },
+      {
+        "source": "Chorus",
+        "supplies": "Call transcript, speaker attribution, timestamp",
+        "via": "gtm_l2 conversational facts",
+        "window_hours": 168,
+        "age": "7 d",
+        "status": "USED"
+      },
+      {
+        "source": "Product usage",
+        "supplies": "Firefly trial seat activity, weekly active rate",
+        "via": "L4 rollup",
+        "window_hours": 24,
+        "age": "6 h",
+        "status": "USED"
+      },
+      {
+        "source": "Anaplan",
+        "supplies": "Territory quota attainment",
+        "via": "gtm_l2 financial facts",
+        "window_hours": 48,
+        "age": "9 d",
+        "status": "WITHHELD"
+      }
+    ]
+  },
+  "analyst_ops_request": {
+    "request_id": "req_b04c-33d1",
+    "asked_by": "marcus",
+    "question": "Build the SMB Q3 QBR pack — coverage, ARR decomposition, top risks, and the drift flags.",
+    "ack_latency_s": 1.2,
+    "ack_text": "On it. Twelve slides, and I'll ping you here when it's ready — about 40 seconds. You can keep working.",
+    "artifact": {
+      "type": "pptx",
+      "name": "SMB_QBR_Q3FY26_v1.pptx",
+      "slide_count": 12,
+      "render_seconds": 41,
+      "engine": "Azure Durable Functions",
+      "orchestration_id": "dfo_5c19-8e02"
+    },
+    "completion_text": "SMB Q3 QBR pack is ready — 12 slides. Every figure carries its source; the two drift flags are on slide 9.",
+    "sync_steps": [
+      "intent classification",
+      "identity + policy resolve",
+      "query pattern bind"
+    ],
+    "async_steps": [
+      {
+        "step": "4 governed queries in parallel",
+        "seconds": 11.4,
+        "detail": "QL-PIPE-032, QL-ARR-014, QL-RISK-007, QL-COHORT-009"
+      },
+      {
+        "step": "Chart render",
+        "seconds": 8.2,
+        "detail": "9 figures"
+      },
+      {
+        "step": "PPTX assembly",
+        "seconds": 17.9,
+        "detail": "12 slides, Adobe GTM template"
+      },
+      {
+        "step": "Citation footer stamp",
+        "seconds": 3.5,
+        "detail": "source + as-of on every figure"
+      }
+    ],
+    "design_note": "The synchronous turn stays inside the <8s P95 bar. Deck assembly runs on Durable Functions outside it. This is how both constraints hold at once.",
+    "routing": {
+      "intent": "reporting.qbr_pack",
+      "skill": "analyst_ops",
+      "skill_version": "1.4.2",
+      "confidence": 0.92
+    }
+  },
+  "context_curation": {
+    "queue_counts": {
+      "drafts_pending": 47,
+      "conflicts_flagged": 12,
+      "stale_over_180d": 8,
+      "concepts_seeded": 160,
+      "agent_ready": 213
+    },
+    "focus_concept": {
+      "concept_id": "BCR-0287",
+      "term": "Qualified Pipeline Coverage",
+      "source_system": "SharePoint",
+      "source_path": "/sites/RevOps/Definitions/FY26 Pipeline Handbook v4.docx § 3.2",
+      "ingested_at": "2026-08-10T02:14:00-07:00",
+      "connector": "SharePoint document-library connector",
+      "raw_excerpt": "Qualified pipeline coverage is open pipeline in Stage 2+ divided by the forecast number for the period. Worked example from the FY26 SMB book: Karen Delacroix (karen.delacroix@[redacted-domain]) confirmed the Halyard Print Group renewal at $412,000, which lifts Q3 coverage to 3.4x.",
+      "purview_redactions": [
+        {
+          "span": "Karen Delacroix",
+          "class": "PERSON",
+          "action": "replaced with [PERSON]"
+        },
+        {
+          "span": "karen.delacroix@[redacted-domain]",
+          "class": "EMAIL",
+          "action": "replaced with [EMAIL]"
+        },
+        {
+          "span": "Halyard Print Group … $412,000",
+          "class": "ACCOUNT_REVENUE",
+          "action": "replaced with [ACCOUNT] … [REVENUE]"
+        }
+      ],
+      "redacted_draft": "Qualified pipeline coverage is open pipeline in Stage 2+ divided by the forecast number for the period. Worked example from the FY26 SMB book: [PERSON] ([EMAIL]) confirmed the [ACCOUNT] renewal at [REVENUE], which lifts Q3 coverage to 3.4x.",
+      "conflict": {
+        "against": "Data Dictionary entry pipeline_coverage_ratio",
+        "existing_definition": "denominator = quota",
+        "incoming_definition": "denominator = forecast",
+        "severity": "blocking",
+        "resolution_required_by": "elena",
+        "divergence_evidence": "Forecast differs from quota for SMB in Q3 FY26 by 8.4%, so the two denominators do not produce the same coverage number.",
+        "forecast_vs_quota_divergence_pct": 8.4,
+        "agent_line": "These are not the same metric. Coverage against quota and coverage against forecast diverge whenever forecast differs from quota, which for SMB in Q3 FY26 is by 8.4%. I have not merged them and I have not picked one. Elena Vasquez owns this definition; it needs her decision before either can be used to ground an answer."
+      },
+      "reviewer": "elena",
+      "sla_days_remaining": 3,
+      "states": [
+        "Auto-extract",
+        "Purview redact",
+        "Draft row",
+        "Named-owner review",
+        "Agent-ready"
+      ],
+      "current_state_index": 3
+    },
+    "queue_rows": [
+      {
+        "id": "BCR-0287",
+        "term": "Qualified Pipeline Coverage",
+        "source": "SharePoint",
+        "owner": "elena",
+        "state": "Named-owner review",
+        "flag": "conflict"
+      },
+      {
+        "id": "BCR-0291",
+        "term": "Stage 3 Ageing",
+        "source": "RevOps wiki",
+        "owner": "elena",
+        "state": "Named-owner review",
+        "flag": null
+      },
+      {
+        "id": "BCR-0294",
+        "term": "Expansion ARR",
+        "source": "Finance handbook",
+        "owner": "unassigned",
+        "state": "Draft row",
+        "flag": "no owner"
+      },
+      {
+        "id": "BCR-0301",
+        "term": "EDU Site Licence Seat",
+        "source": "SharePoint",
+        "owner": "unassigned",
+        "state": "Draft row",
+        "flag": "conflict"
+      },
+      {
+        "id": "BCR-0304",
+        "term": "EDU Site Licence Renewal",
+        "source": "Meeting transcript",
+        "owner": "unassigned",
+        "state": "Draft row",
+        "flag": "conflict"
+      },
+      {
+        "id": "BCR-0263",
+        "term": "Net Revenue Retention",
+        "source": "Finance handbook",
+        "owner": "elena",
+        "state": "Agent-ready",
+        "flag": "stale 194 d"
+      }
+    ],
+    "reviewer_routing": [
+      {
+        "source_team": "RevOps",
+        "reviewer": "Elena Vasquez",
+        "status": "named"
+      },
+      {
+        "source_team": "Sales Operations",
+        "reviewer": "to be named by Adobe",
+        "status": "open"
+      },
+      {
+        "source_team": "Product",
+        "reviewer": "to be named by Adobe",
+        "status": "open"
+      },
+      {
+        "source_team": "Finance",
+        "reviewer": "to be named by Adobe",
+        "status": "open"
+      }
+    ],
+    "gate": "A draft row cannot reach an agent until a named owner approves it. 47 rows are waiting on a reviewer today; three of the four source teams have no named reviewer yet, and that is Adobe's decision to make.",
+    "edu_link": "BCR-0301 and BCR-0304 are the two unresolved EDU definitions that make EDU miss the accuracy bar on the evaluation scorecard. The queue is not administrative tidiness — it is the accuracy number."
+  },
+  "eval_run": {
+    "run_id": "run_2026-08-11_0700",
+    "started_at": "2026-08-11T07:00:00-07:00",
+    "question_count": 240,
+    "test_set_version": "v4.2",
+    "scoring_engine": "LLM-as-a-judge (DeepEval / Arize AI)",
+    "telemetry_source": "Databricks System Tables (billing + query history)",
+    "live_bar": {
+      "accuracy_min_pct": 95,
+      "p95_latency_max_s": 8,
+      "human_eval_min": "5 of 8",
+      "rbac_violations_max": 0
+    },
+    "aggregate": {
+      "accuracy_pct": 96.2,
+      "p95_latency_s": 6.9,
+      "rbac_violations": 0,
+      "human_eval": "6 of 8",
+      "verdict": "PASS",
+      "mean_cost_per_query_usd": 0.34
+    },
+    "per_rtm": [
+      {
+        "rtm": "SMB",
+        "accuracy_pct": 97.1,
+        "p95_latency_s": 6.4,
+        "rbac_violations": 0,
+        "human_eval": "7 of 8",
+        "verdict": "PASS"
+      },
+      {
+        "rtm": "X-RTM",
+        "accuracy_pct": 96.0,
+        "p95_latency_s": 6.8,
+        "rbac_violations": 0,
+        "human_eval": "6 of 8",
+        "verdict": "PASS"
+      },
+      {
+        "rtm": "CORP",
+        "accuracy_pct": 95.4,
+        "p95_latency_s": 7.2,
+        "rbac_violations": 0,
+        "human_eval": "6 of 8",
+        "verdict": "PASS"
+      },
+      {
+        "rtm": "EDU",
+        "accuracy_pct": 93.8,
+        "p95_latency_s": 7.6,
+        "rbac_violations": 0,
+        "human_eval": "5 of 8",
+        "verdict": "FAIL",
+        "fail_reason": "Accuracy 93.8% is below the 95% bar. 9 of 14 misses trace to two conflicting site-licence definitions still unresolved in the context repository (BCR-0301, BCR-0304)."
+      },
+      {
+        "rtm": "Channel",
+        "verdict": "NOT ELIGIBLE",
+        "reason": "L2 coverage 41%; not admitted to the harness until 95%"
+      }
+    ],
+    "_design_note": "EDU fails deliberately. A scorecard where every row is green reads as a marketing render. One honest failure, with a named root cause that points back to Mockup 2's context repository, makes the whole instrument credible — and shows the harness detecting a real class of problem.",
+    "traced_question": {
+      "request_id": "req_a4f2-9c81",
+      "score": "correct",
+      "judge_note": "Decomposition matches the answer key; scope exclusion of Channel stated explicitly; all four figures cited to gtm_l3.arr_motion_decomp."
+    },
+    "business_targets": [
+      {
+        "pillar": "Analyst time on run-the-business reporting",
+        "baseline": "Adobe supplies at kickoff",
+        "target": "−30%",
+        "state": "proposed"
+      },
+      {
+        "pillar": "Sellers using an agent brief before a call",
+        "baseline": "Adobe supplies at kickoff",
+        "target": "≥60% of SMB sellers",
+        "state": "proposed"
+      },
+      {
+        "pillar": "Questions answered without an analyst",
+        "baseline": "Adobe supplies at kickoff",
+        "target": "≥50% of the test-question set",
+        "state": "proposed"
+      },
+      {
+        "pillar": "Dashboards retired",
+        "baseline": "52 today",
+        "target": "5 or fewer",
+        "state": "Adobe's own BRD goal"
+      }
+    ],
+    "ownership": "Adobe supplies the current-state baselines at kickoff. Ruvu proposes the targets and the reasoning. Adobe approves before anything is locked as an acceptance criterion. No target on this page is agreed yet.",
+    "test_set": {
+      "questions": 240,
+      "version": "v4.2",
+      "owner": "RTM owners validate; Ruvu drafts",
+      "cadence": "re-run weekly from week 4",
+      "human_eval": "8 non-technical users, unassisted, per capability"
+    },
+    "history": [
+      {
+        "run": "07 Jul",
+        "aggregate": 94.1,
+        "edu": 93.6
+      },
+      {
+        "run": "14 Jul",
+        "aggregate": 94.6,
+        "edu": 93.9
+      },
+      {
+        "run": "21 Jul",
+        "aggregate": 95.0,
+        "edu": 93.7
+      },
+      {
+        "run": "28 Jul",
+        "aggregate": 95.5,
+        "edu": 93.8
+      },
+      {
+        "run": "04 Aug",
+        "aggregate": 95.9,
+        "edu": 93.6
+      },
+      {
+        "run": "11 Aug",
+        "aggregate": 96.2,
+        "edu": 93.8
+      }
+    ],
+    "history_note": "Aggregate accuracy has risen 2.1 points over six weekly runs as definitions were approved. Education has not moved: 93.6 to 93.8 across all six. A number that flat is not variance — it is the same two unresolved definitions being wrong the same way every week."
+  },
+  "cost_guardrail_event": {
+    "request_id": "req_b7e1-2d44",
+    "asked_by": "marcus",
+    "question": "Show me daily ARR by account for every RTM for the last three years.",
+    "timestamp": "2026-08-11T11:42:09-07:00",
+    "pre_execution_estimate": {
+      "scan_tb": 4.2,
+      "estimated_cost_usd": 18.4,
+      "estimated_runtime_s": 210
+    },
+    "ceiling_usd": 2.0,
+    "action": "BLOCKED before execution",
+    "user_facing_message": "That query would scan about 4.2 TB and cost roughly $18.40, against a $2.00 per-query ceiling, so I stopped before running it. Three ways forward: (1) one RTM at a time — about $0.40 each; (2) monthly instead of daily, which is pre-aggregated at L4 and costs about $0.60; (3) I can queue it as an overnight batch job for approval by your RevOps admin.",
+    "sentinel_alert": {
+      "alert_id": "AGT-COST-0142",
+      "severity": "Medium",
+      "table": "AgentQueryTelemetry_CL",
+      "fields_emitted": [
+        "request_id",
+        "user_upn",
+        "skill",
+        "estimated_cost_usd",
+        "ceiling_usd",
+        "action",
+        "scan_bytes"
+      ]
+    },
+    "_design_note": "The graceful degradation matters more than the block. A guardrail that only says no trains users to route around it; a guardrail that offers three priced alternatives keeps them inside the governed path.",
+    "alternatives": [
+      {
+        "option": "One route-to-market at a time",
+        "cost_usd": 0.4,
+        "note": "four queries instead of one"
+      },
+      {
+        "option": "Monthly instead of daily",
+        "cost_usd": 0.6,
+        "note": "pre-aggregated at L4"
+      },
+      {
+        "option": "Overnight batch",
+        "cost_usd": 18.4,
+        "note": "needs RevOps admin approval; runs off-peak"
+      }
+    ]
+  },
+  "skill_registry": [
+    {
+      "skill": "pipeline_bookings",
+      "version": "2.3.1",
+      "status": "ACTIVE",
+      "rtm_configs": 5,
+      "invocations_7d": 1284,
+      "owner": "RevOps",
+      "mean_cost_usd": 0.31,
+      "last_eval": "run_2026-08-11_0700",
+      "invoked_by_personas": [
+        "exec",
+        "analyst",
+        "seller"
+      ]
+    },
+    {
+      "skill": "retention_risk",
+      "version": "1.8.0",
+      "status": "ACTIVE",
+      "rtm_configs": 4,
+      "invocations_7d": 612,
+      "owner": "Customer Success",
+      "mean_cost_usd": 0.28,
+      "last_eval": "run_2026-08-11_0700",
+      "note": "Channel config pending L2 readiness",
+      "invoked_by_personas": [
+        "csm",
+        "exec",
+        "analyst"
+      ]
+    },
+    {
+      "skill": "accounts_briefing",
+      "version": "2.0.4",
+      "status": "ACTIVE",
+      "rtm_configs": 5,
+      "invocations_7d": 2109,
+      "owner": "Field Sales",
+      "mean_cost_usd": 0.22,
+      "last_eval": "run_2026-08-11_0700",
+      "invoked_by_personas": [
+        "seller",
+        "csm",
+        "analyst"
+      ]
+    },
+    {
+      "skill": "analyst_ops",
+      "version": "1.4.2",
+      "status": "ACTIVE",
+      "rtm_configs": 3,
+      "invocations_7d": 388,
+      "owner": "RevOps Analytics",
+      "mean_cost_usd": 0.71,
+      "last_eval": "run_2026-08-11_0700",
+      "note": "Async via Durable Functions; cost includes render",
+      "invoked_by_personas": [
+        "analyst",
+        "exec"
+      ]
+    },
+    {
+      "skill": "tron_pipeline_legacy",
+      "version": "0.9.0",
+      "status": "DEPRECATED",
+      "rtm_configs": 1,
+      "invocations_7d": 31,
+      "owner": "RevOps",
+      "mean_cost_usd": 0.44,
+      "last_eval": null,
+      "note": "Superseded by pipeline_bookings 2.3.1. Retirement recommended 2026-09-30 — Adobe RTM owner decides.",
+      "invoked_by_personas": [
+        "analyst"
+      ]
+    }
+  ],
+  "skill_registry_summary": {
+    "unregistered_agents_detected": 0,
+    "total_invocations_7d": 4424,
+    "cost_per_active_user_usd_month": 4.18,
+    "active_users_30d": 341
+  },
+  "active_sessions_sample": [
+    {
+      "session_id": "sess_7d10-4b3e",
+      "user": "dana",
+      "skill": "pipeline_bookings",
+      "turns": 3,
+      "started": "09:14:22",
+      "status": "complete",
+      "cost_usd": 0.31
+    },
+    {
+      "session_id": "sess_7d10-51aa",
+      "user": "priya",
+      "skill": "retention_risk",
+      "turns": 4,
+      "started": "10:02:47",
+      "status": "complete",
+      "cost_usd": 0.29
+    },
+    {
+      "session_id": "sess_7d10-5c02",
+      "user": "tom",
+      "skill": "accounts_briefing",
+      "turns": 2,
+      "started": "10:31:15",
+      "status": "complete",
+      "cost_usd": 0.24
+    },
+    {
+      "session_id": "sess_7d10-6e19",
+      "user": "marcus",
+      "skill": "analyst_ops",
+      "turns": 5,
+      "started": "11:07:33",
+      "status": "rendering",
+      "cost_usd": 0.68
+    },
+    {
+      "session_id": "sess_7d10-7b81",
+      "user": "marcus",
+      "skill": "pipeline_bookings",
+      "turns": 1,
+      "started": "11:42:09",
+      "status": "blocked — cost ceiling",
+      "cost_usd": 0.0
+    }
+  ],
+  "claude_hub": {
+    "project_name": "SMB RTM — Domain Hub",
+    "hub_count_live": 12,
+    "user": "marcus",
+    "scenario_question": "If we moved the 200–500 seat band from SMB into CORP coverage next fiscal, what breaks first?",
+    "why_not_front_door": "No governed skill matches this. It is open-ended scenario reasoning over plans and decisions, not a query against a governed view. The front door recognises that and hands off rather than improvising an answer.",
+    "handoff_rule": "Routing confidence below 0.55 against every registered skill, and intent class = scenario_exploration → redirect to RTM hub, with the redirect logged and scored on the boundary test set.",
+    "handoff_confidence": 0.38,
+    "sources_wired": [
+      {
+        "type": "Jira epic",
+        "id": "GTMX-1841",
+        "title": "FY27 SMB/CORP coverage band review",
+        "updated": "2026-08-06"
+      },
+      {
+        "type": "Jira epic",
+        "id": "GTMX-1902",
+        "title": "Seat-band segmentation model v2",
+        "updated": "2026-07-22"
+      },
+      {
+        "type": "Call transcript",
+        "id": "TR-2026-07-30-RTMSync",
+        "title": "RTM owners sync, 30 Jul 2026",
+        "updated": "2026-07-30"
+      },
+      {
+        "type": "Decision record",
+        "id": "DR-0042",
+        "title": "Seat-band ownership boundary, FY26",
+        "updated": "2026-02-11"
+      },
+      {
+        "type": "Governed view",
+        "id": "gtm_l2.dim_account",
+        "title": "Account dimension (read-only, RBAC inherited)",
+        "updated": "2026-08-11"
+      }
+    ],
+    "answer_with_citations": [
+      {
+        "claim": "Roughly 1,340 accounts sit in the 200–500 seat band, carrying about $214M ARR.",
+        "cite": "gtm_l2.dim_account",
+        "cite_type": "governed view"
+      },
+      {
+        "claim": "Compensation is the first thing that breaks — the band straddles two quota models and DR-0042 fixed the boundary at 200 seats specifically to avoid split credit.",
+        "cite": "DR-0042",
+        "cite_type": "decision record"
+      },
+      {
+        "claim": "The segmentation model rebuild that would make this clean is scoped but unstaffed.",
+        "cite": "GTMX-1902",
+        "cite_type": "Jira epic"
+      },
+      {
+        "claim": "Two RTM owners raised the renewal-ownership gap at the July sync and it was left open.",
+        "cite": "TR-2026-07-30-RTMSync",
+        "cite_type": "call transcript, 00:22:41"
+      }
+    ],
+    "confidence_framing": "High confidence on the account and ARR counts — those come from a governed view. Medium on the compensation consequence — that reads from a decision record that predates the FY27 plan. I have no source on what Finance would accept, so I am not going to model it.",
+    "portability_note": "Source maps and retrieval configs export as JSON/YAML — nothing here is bound to Anthropic-proprietary features.",
+    "freshness_indicator": "Oldest source: DR-0042, 181 days old — flagged.",
+    "handoff_measure": {
+      "instrument": "hub and front-door handoff",
+      "threshold": "≥90% correct in both directions",
+      "measured": "redirect correctness on the boundary test set",
+      "owner": "Ruvu builds; Adobe approves the boundary"
+    },
+    "export": {
+      "format": "JSON / YAML",
+      "contents": [
+        "source maps",
+        "retrieval configs",
+        "answer-quality rules",
+        "evaluation sets",
+        "ownership metadata"
+      ],
+      "claim": "Nothing here is bound to Anthropic-proprietary features. The same configuration can be pointed at another platform."
+    },
+    "_brd": "§2.2 RTM / Domain Knowledge Hubs & Thought Partners (Claude Projects). Wording below tracks the BRD.",
+    "definition": "A portable route-to-market or domain knowledge hub and thought-partner workspace. Each hub combines governed data, Chapter 1 context assets, project and roadmap information, sprint and Jira artifacts, stakeholder documents and meeting content, so authorised users can ask questions, test assumptions, weigh tradeoffs and receive grounded answers.",
+    "audiences": [
+      {
+        "role": "RTM owners",
+        "use": "scenario and coverage decisions for their own route-to-market"
+      },
+      {
+        "role": "Analysts",
+        "use": "tradeoff analysis and decision-prep beyond a governed query"
+      },
+      {
+        "role": "Data engineers",
+        "use": "what a model change breaks, and which decisions depend on it"
+      },
+      {
+        "role": "RevOps",
+        "use": "narrative synthesis across plans, decisions and calls"
+      },
+      {
+        "role": "Stakeholders",
+        "use": "recommendation framing before a decision meeting"
+      }
+    ],
+    "thought_partner_modes": [
+      {
+        "mode": "Scenario exploration",
+        "shown": true,
+        "example": "moving the 200–500 seat band into CORP coverage"
+      },
+      {
+        "mode": "Tradeoff analysis",
+        "shown": true,
+        "example": "compensation split-credit against segmentation cleanliness"
+      },
+      {
+        "mode": "Recommendation framing",
+        "shown": false,
+        "example": "what to put to the FY27 planning forum"
+      },
+      {
+        "mode": "Decision-prep",
+        "shown": true,
+        "example": "the three open questions and who owns each"
+      },
+      {
+        "mode": "Narrative synthesis",
+        "shown": false,
+        "example": "one account of six months of decisions for a new RTM owner"
+      }
+    ],
+    "template_parts": [
+      {
+        "part": "Required source types",
+        "detail": "governed views, Jira epics and sprint plans, roadmap updates, stakeholder decks, call summaries and transcripts, decision records"
+      },
+      {
+        "part": "Owner model",
+        "detail": "a named owner per hub and per source; nothing wired in without one"
+      },
+      {
+        "part": "Approved data-access pattern",
+        "detail": "governed L2/L3 views, read-only, permissions inherited — never unmanaged extracts or ad hoc files"
+      },
+      {
+        "part": "Refresh cadence",
+        "detail": "per source tier, with the oldest source flagged on the rail"
+      },
+      {
+        "part": "Usage guidance",
+        "detail": "what belongs in a hub, what belongs at the front door, and how to escalate"
+      }
+    ],
+    "escalation": {
+      "trigger": "the hub has no source for part of the question",
+      "steps": [
+        {
+          "step": "State the gap in the answer",
+          "detail": "named plainly, not hedged into the prose"
+        },
+        {
+          "step": "Name the owner who can close it",
+          "detail": "from the ownership metadata already in the hub"
+        },
+        {
+          "step": "Offer to draft the question",
+          "detail": "the hub prepares the ask; the person still sends it"
+        },
+        {
+          "step": "Log it against the hub's evaluation set",
+          "detail": "a recurring gap becomes a missing-source finding, not a repeated dead end"
+        }
+      ],
+      "why": "Without a route onward, a refusal is just a dead end — and the person goes and guesses somewhere ungoverned."
+    },
+    "readiness_tests": {
+      "what": "Acceptance tests for hub readiness, using representative questions from the five audiences",
+      "owner": "Questions come from RTM owners, analysts, data engineers, RevOps and stakeholder teams; Ruvu assembles, Adobe validates",
+      "checks": [
+        "every claim carries a source",
+        "confidence is stated separately from the answer",
+        "the oldest source is inside its refresh window",
+        "permissions are inherited, not re-implemented",
+        "the hub declines and escalates rather than improvising"
+      ]
+    },
+    "today_vs_target": {
+      "today": "12 Claude Projects live for analytics, data science and thought-partnership workflows, with working connectivity into Adobe data and collaboration systems.",
+      "target": "The same pattern as one repeatable template — route-to-market hubs alongside the existing domain hubs, with consistent source coverage, ownership, governance, freshness and answer-quality rules.",
+      "not": "Not a replacement for the single entry point, and not an unmanaged path around governed data or permissions."
+    }
+  },
+  "open_for_arun": [
+    "Account names are invented — confirm none collide with a real Adobe customer.",
+    "EDU is scripted to FAIL the accuracy bar in Mockup 3 (93.8%). Deliberate: it makes the harness credible and points back to Mockup 2. Say the word if you would rather every row read PASS.",
+    "Mockup 3 labels the scorer 'LLM-as-a-judge scoring engine' with DeepEval / Arize named only in the annotation layer, so the mockup does not pre-commit Adobe to a procurement.",
+    "The deprecated tron_pipeline_legacy row in the skill registry surfaces the consolidation recommendation without asserting a retirement decision, which the BRD reserves for Adobe RTM owners."
+  ],
+  "l2_provenance": {
+    "definition": "The percentage is the share of that RTM's GTM entities conformed to the L2 standard — cleansed ARR, pipeline and account fact/dim tables. Figures are Adobe's own, as stated in the BRD.",
+    "built_by": "Adobe central data engineering, on Databricks. Ruvu closes only the named gaps as staff augmentation — no rebuild, no migration.",
+    "gate": "An RTM is admitted to agent answers at 95%.",
+    "status": [
+      {
+        "rtm": "SMB",
+        "pct": "~95%",
+        "state": "exists",
+        "label": "live today"
+      },
+      {
+        "rtm": "X-RTM",
+        "pct": "~95%",
+        "state": "exists",
+        "label": "live today"
+      },
+      {
+        "rtm": "CORP",
+        "pct": "~80%",
+        "state": "to_build",
+        "label": "→ 95% by Q4"
+      },
+      {
+        "rtm": "EDU",
+        "pct": "~80%",
+        "state": "to_build",
+        "label": "→ 95% by Q4"
+      },
+      {
+        "rtm": "Channel",
+        "pct": "~40%",
+        "state": "to_build",
+        "label": "→ 95% by Q1 2027"
+      }
+    ]
+  },
+  "persona_resolution": {
+    "source": "Microsoft Entra ID group membership, passed through with the caller's identity",
+    "not_from": [
+      "what the user types",
+      "a setting the user picks",
+      "anything the model infers from the question"
+    ],
+    "mapping": [
+      {
+        "entra_group": "gtm-ops-leadership",
+        "persona_frame": "exec"
+      },
+      {
+        "entra_group": "revops-analysts",
+        "persona_frame": "analyst"
+      },
+      {
+        "entra_group": "smb-renewals",
+        "persona_frame": "csm"
+      },
+      {
+        "entra_group": "smb-field-sales",
+        "persona_frame": "seller"
+      },
+      {
+        "entra_group": "rtm-owners",
+        "persona_frame": "approver"
+      }
+    ],
+    "where_defined": "A framing parameter in the skill's Copilot Studio configuration, versioned with the skill and reviewed by the RTM owner.",
+    "why_it_matters": "The same Entra group already governs the Unity Catalog grant. Scope and framing come from one identity, so an answer can never be framed for a role the caller does not hold.",
+    "unmapped_default": "No group match falls back to the analyst frame — the most literal, least summarised rendering — and the turn is flagged in the routing test set."
+  },
+  "generic_question": {
+    "_note": "One deliberately vague string. It names a period but no metric and no scope — the persona frame supplies both. This is the Mockup 4 closing page.",
+    "question": "How are we doing this quarter?",
+    "why_vague": "The sentence fixes the period and nothing else. 'Doing' could mean bookings, retention, coverage or attainment; 'we' could mean the company, one route-to-market, or one seller's own book. No registered skill scores above 0.55 on the words, so the caller's identity resolves the metric and the scope.",
+    "shared_foundation": "All four answers read the same governed L2/L3 views. Nothing is recomputed per persona.",
+    "renewals_within_60d": [
+      "Halyard Print Group",
+      "Blue Harbor Media",
+      "Tessellate Labs"
+    ],
+    "answers": [
+      {
+        "persona": "exec",
+        "who": "dana",
+        "skill": "pipeline_bookings",
+        "query_pattern": "QL-ARR-014",
+        "job": "Decide where to spend leadership attention this week",
+        "answer": "Net ARR is +$82.9M quarter-to-date against +$91.4M at this point last quarter. Churn is the whole gap. Coverage is 3.2x against a 3.5x target.",
+        "headline": "+$82.9M",
+        "headline_label": "net ARR QTD · down 9.3%",
+        "lands_in": "Teams, then a leadership email draft in Outlook",
+        "surface": "Outlook draft"
+      },
+      {
+        "persona": "analyst",
+        "who": "marcus",
+        "skill": "analyst_ops",
+        "query_pattern": "QL-PIPE-032",
+        "job": "Find what moved, and whether the movement is real",
+        "answer": "Two drift flags this quarter. Stage 3 mean age is 34.6 days against a 28.4 trailing mean — +6.2 days, outside 2σ. Stage 3 coverage is down 7.8% over four weeks.",
+        "headline": "2 flags",
+        "headline_label": "stage-3 ageing, outside 2σ",
+        "lands_in": "Teams, then a 12-slide QBR pack via Durable Functions",
+        "surface": "PowerPoint"
+      },
+      {
+        "persona": "csm",
+        "who": "priya",
+        "skill": "retention_risk",
+        "query_pattern": "QL-RISK-007",
+        "job": "Protect the renewal book before the quarter closes",
+        "answer": "$1.33M of SMB ARR sits above the 0.60 risk threshold across 5 accounts. Three of them renew inside 60 days.",
+        "headline": "$1.33M",
+        "headline_label": "ARR at risk · 3 renew inside 60 days",
+        "lands_in": "Teams, then a QBR health slide",
+        "surface": "PowerPoint"
+      },
+      {
+        "persona": "seller",
+        "who": "tom",
+        "skill": "accounts_briefing",
+        "query_pattern": "QL-ACCT-021",
+        "job": "Know which calls to make today",
+        "answer": "Your book is 34 accounts and $2.4M ARR. Three need action this week — Meridian is $128K stalled 27 days, and you have a call with them tomorrow.",
+        "headline": "3 accounts",
+        "headline_label": "need action this week",
+        "lands_in": "Teams, next to the call reminder that is already there",
+        "surface": "Teams / Outlook"
+      }
+    ],
+    "closing": "One question. One governed foundation. Four different jobs, each answered in the tool the person already has open."
+  },
+  "persona_skill_note": "Personas and skills are not paired. Five personas are supported (executive, analyst, customer success, seller, and RTM owner in the admin console); four capability skills are built. Any persona whose grant allows it can invoke any skill — the persona changes the framing and the scope of the answer, never which skills exist. The four capability pages in Mockup 4 are one per SKILL, each shown with one persona as an example, not one per persona.",
+  "deliverables": {
+    "D1.1": {
+      "deliverable": "Deliverable 1",
+      "bom": "Architecture & Data Foundation",
+      "mockups": [
+        "Mockup 1"
+      ]
+    },
+    "D1.2": {
+      "deliverable": "Deliverable 1",
+      "bom": "Context & Semantic Repository",
+      "mockups": [
+        "Mockup 2"
+      ]
+    },
+    "D1.3": {
+      "deliverable": "Deliverable 1",
+      "bom": "Privacy & Security Guardrails",
+      "mockups": [
+        "Mockup 2"
+      ]
+    },
+    "D1.4": {
+      "deliverable": "Deliverable 1",
+      "bom": "Live Evaluation Harness Engine",
+      "mockups": [
+        "Mockup 3"
+      ]
+    },
+    "D1.5": {
+      "deliverable": "Deliverable 1",
+      "bom": "Business Target & L3 Roadmap",
+      "mockups": [
+        "Mockup 3"
+      ]
+    },
+    "D2.1": {
+      "deliverable": "Deliverable 2",
+      "bom": "Packaged Copilot Skills Engine",
+      "mockups": [
+        "Mockup 4"
+      ]
+    },
+    "D2.2": {
+      "deliverable": "Deliverable 2",
+      "bom": "RTM / Domain Knowledge Hubs",
+      "mockups": [
+        "Mockup 5"
+      ]
+    },
+    "D2.3": {
+      "deliverable": "Deliverable 2",
+      "bom": "M365 Copilot Single Entry Point",
+      "mockups": [
+        "Mockup 4"
+      ]
+    },
+    "D2.4": {
+      "deliverable": "Deliverable 2",
+      "bom": "Observability & Cost Control",
+      "mockups": [
+        "Mockup 6"
+      ]
+    },
+    "D2.5": {
+      "deliverable": "Deliverable 2",
+      "bom": "Governance & Lifecycle Kit",
+      "mockups": [
+        "Mockup 6"
+      ]
+    }
+  },
+  "observability": {
+    "logged_per_session": [
+      "session",
+      "turn",
+      "tool call",
+      "citation",
+      "latency",
+      "token cost"
+    ],
+    "destination": "Azure Sentinel, table AgentQueryTelemetry_CL",
+    "coverage": "100% of sessions and tool calls",
+    "retention": "per Adobe AI Council and Privacy approval — Adobe's decision, not ours",
+    "why": "This is the evidence package IT Security asked for before Copilot publishing is unblocked."
+  },
+  "component_registry": {
+    "_note": "One id per component, used on Adobe's current-state page, on the target-state page, in the component index, and in the locator line of every mockup page. Status is the honest three-way split the BRD asks for: EXISTS (Adobe's, untouched), EXTEND (Adobe's, we close a named gap), NEW (does not exist today).",
+    "status_key": {
+      "EXISTS": "Adobe's today. We validate it and leave it alone.",
+      "EXTEND": "Adobe's today. We close a named gap inside their existing effort.",
+      "NEW": "Does not exist today. Ruvu builds it."
+    },
+    "components": [
+      {
+        "id": "L0.1",
+        "name": "Microsoft Dynamics 365",
+        "layer": "Layer 0 · Sources",
+        "status": "EXISTS",
+        "what": "Opportunity, account and activity records",
+        "pages": []
+      },
+      {
+        "id": "L0.2",
+        "name": "Chorus",
+        "layer": "Layer 0 · Sources",
+        "status": "EXISTS",
+        "what": "Call transcripts and conversational signals",
+        "pages": [
+          "mockup-4-p4-accounts"
+        ]
+      },
+      {
+        "id": "L0.3",
+        "name": "Amazon Connect",
+        "layer": "Layer 0 · Sources",
+        "status": "EXISTS",
+        "what": "Contact-centre interactions",
+        "pages": []
+      },
+      {
+        "id": "L0.4",
+        "name": "Anaplan · VIPMP · A.com · Pivot",
+        "layer": "Layer 0 · Sources",
+        "status": "EXISTS",
+        "what": "Planning, quota and product telemetry",
+        "pages": [
+          "mockup-4-p4-accounts"
+        ]
+      },
+      {
+        "id": "L1.1",
+        "name": "EDA-managed raw tables",
+        "layer": "Layer 1 · Raw",
+        "status": "EXISTS",
+        "what": "Ingested source tables on Delta Lake",
+        "pages": []
+      },
+      {
+        "id": "L1.2",
+        "name": "Raw event logs",
+        "layer": "Layer 1 · Raw",
+        "status": "EXISTS",
+        "what": "Event streams as landed",
+        "pages": []
+      },
+      {
+        "id": "L2.1",
+        "name": "Curated facts and dimensions",
+        "layer": "Layer 2 · Processed",
+        "status": "EXTEND",
+        "what": "Conformed to the L2 standard; 41–96% by route-to-market",
+        "pages": [
+          "mockup-1-p2-target"
+        ]
+      },
+      {
+        "id": "L2.2",
+        "name": "ARR, pipeline and account data",
+        "layer": "Layer 2 · Processed",
+        "status": "EXTEND",
+        "what": "The entities every agent answer reads",
+        "pages": [
+          "mockup-4-p3-retention"
+        ]
+      },
+      {
+        "id": "L3.1",
+        "name": "KPI lineage and logic",
+        "layer": "Layer 3 · Business logic",
+        "status": "EXTEND",
+        "what": "1,100 KPIs traced end to end",
+        "pages": []
+      },
+      {
+        "id": "L3.2",
+        "name": "Route-to-market segmentation rules",
+        "layer": "Layer 3 · Business logic",
+        "status": "EXTEND",
+        "what": "How SMB, CORP, EDU, Channel, X-RTM are cut",
+        "pages": []
+      },
+      {
+        "id": "L3.3",
+        "name": "ARR and pipeline definitions",
+        "layer": "Layer 3 · Business logic",
+        "status": "EXTEND",
+        "what": "The governed views agents read",
+        "pages": [
+          "mockup-4-p2-pipeline"
+        ]
+      },
+      {
+        "id": "L4.1",
+        "name": "Route-to-market and KPI rollups",
+        "layer": "Layer 4 · Aggregated",
+        "status": "EXISTS",
+        "what": "Pre-materialised; the cheaper path a cost guardrail routes to",
+        "pages": [
+          "mockup-6-p2-guardrail"
+        ]
+      },
+      {
+        "id": "L4.2",
+        "name": "Pre-joined views",
+        "layer": "Layer 4 · Aggregated",
+        "status": "EXISTS",
+        "what": "Keeps high-frequency agent queries off full scans",
+        "pages": []
+      },
+      {
+        "id": "CTX.1",
+        "name": "Data Dictionary",
+        "layer": "Context & semantic layer",
+        "status": "EXISTS",
+        "what": "28,000 definitions; what a new draft is checked against",
+        "pages": [
+          "mockup-2-p2-conflict"
+        ]
+      },
+      {
+        "id": "CTX.2",
+        "name": "KPI Lineage",
+        "layer": "Context & semantic layer",
+        "status": "EXISTS",
+        "what": "Traces every number back to its source",
+        "pages": []
+      },
+      {
+        "id": "CTX.3",
+        "name": "Query Library",
+        "layer": "Context & semantic layer",
+        "status": "EXISTS",
+        "what": "200+ approved_query_ids; the agent never writes SQL",
+        "pages": [
+          "mockup-4-p2-pipeline",
+          "mockup-1-p3-trace"
+        ]
+      },
+      {
+        "id": "CTX.4",
+        "name": "Business Context Repository",
+        "layer": "Context & semantic layer",
+        "status": "EXTEND",
+        "what": "In build, 160 concepts seeded. The store the intake queue is a view of",
+        "pages": [
+          "mockup-2-p1-redaction"
+        ]
+      },
+      {
+        "id": "CTX.5",
+        "name": "Cross-functional ingestion connectors",
+        "layer": "Context & semantic layer",
+        "status": "NEW",
+        "what": "SharePoint, wikis, document libraries, transcripts, Jira",
+        "pages": [
+          "mockup-2-p1-redaction"
+        ]
+      },
+      {
+        "id": "CTX.6",
+        "name": "Sensitive-information redaction",
+        "layer": "Context & semantic layer",
+        "status": "NEW",
+        "what": "Microsoft Purview, run before a draft row is created",
+        "pages": [
+          "mockup-2-p1-redaction"
+        ]
+      },
+      {
+        "id": "CTX.7",
+        "name": "Conflict, freshness and review workflow",
+        "layer": "Context & semantic layer",
+        "status": "NEW",
+        "what": "Detection, staleness flags, named-owner routing",
+        "pages": [
+          "mockup-2-p2-conflict"
+        ]
+      },
+      {
+        "id": "ACC.1",
+        "name": "Unity Catalog row and column security",
+        "layer": "Access & governance",
+        "status": "EXTEND",
+        "what": "Exists today; extended to cover agent access",
+        "pages": [
+          "mockup-1-p3-trace",
+          "mockup-4-p3-retention"
+        ]
+      },
+      {
+        "id": "ACC.2",
+        "name": "Entra ID identity pass-through",
+        "layer": "Access & governance",
+        "status": "NEW",
+        "what": "Caller identity carried to the data layer; also resolves the persona",
+        "pages": [
+          "mockup-4-p1-personas"
+        ]
+      },
+      {
+        "id": "GW.1",
+        "name": "Databricks Managed MCP Server",
+        "layer": "Gateway",
+        "status": "NEW",
+        "what": "Governed functions and the Query Library exposed as tools",
+        "pages": [
+          "mockup-1-p3-trace"
+        ]
+      },
+      {
+        "id": "AGT.1",
+        "name": "Microsoft Copilot Studio declarative agent",
+        "layer": "Agent layer",
+        "status": "NEW",
+        "what": "Where routing, persona framing and skill invocation run",
+        "pages": []
+      },
+      {
+        "id": "AGT.2",
+        "name": "M365 Copilot single entry point",
+        "layer": "Agent layer",
+        "status": "EXTEND",
+        "what": "Proof of concept underway; one front door for every route-to-market",
+        "pages": [
+          "mockup-4-p6-experience"
+        ]
+      },
+      {
+        "id": "AGT.3",
+        "name": "Intent routing and persona framing",
+        "layer": "Agent layer",
+        "status": "NEW",
+        "what": "Routing taxonomy, fallbacks, persona frames",
+        "pages": [
+          "mockup-4-p1-personas",
+          "mockup-4-p6-experience"
+        ]
+      },
+      {
+        "id": "AGT.4",
+        "name": "Four packaged capability skills",
+        "layer": "Agent layer",
+        "status": "NEW",
+        "what": "Pipeline, retention, accounts, analyst operations",
+        "pages": [
+          "mockup-4-p2-pipeline",
+          "mockup-4-p3-retention",
+          "mockup-4-p4-accounts"
+        ]
+      },
+      {
+        "id": "AGT.5",
+        "name": "Artifact generators",
+        "layer": "Agent layer",
+        "status": "NEW",
+        "what": "Dashboard, deck and email, invoked as shared primitives",
+        "pages": [
+          "mockup-4-p3-retention"
+        ]
+      },
+      {
+        "id": "AGT.6",
+        "name": "Azure Durable Functions",
+        "layer": "Agent layer",
+        "status": "NEW",
+        "what": "Background file build, outside the 8-second reply limit",
+        "pages": [
+          "mockup-4-p5-async"
+        ]
+      },
+      {
+        "id": "HUB.1",
+        "name": "Claude Projects domain hubs",
+        "layer": "Domain hubs",
+        "status": "EXTEND",
+        "what": "12 live today; standardised into a repeatable model",
+        "pages": [
+          "mockup-5-p2-grounded"
+        ]
+      },
+      {
+        "id": "HUB.2",
+        "name": "Hub template and exportable blueprint",
+        "layer": "Domain hubs",
+        "status": "NEW",
+        "what": "Source maps and retrieval rules as JSON / YAML",
+        "pages": [
+          "mockup-5-p2-grounded"
+        ]
+      },
+      {
+        "id": "HUB.3",
+        "name": "Hub and front-door handoff boundary",
+        "layer": "Domain hubs",
+        "status": "NEW",
+        "what": "Redirect below 0.55 routing confidence, scored both ways",
+        "pages": [
+          "mockup-5-p1-handoff"
+        ]
+      },
+      {
+        "id": "EVA.1",
+        "name": "Evaluation harness",
+        "layer": "Evaluation",
+        "status": "NEW",
+        "what": "Accuracy, response time, permissions, observed use",
+        "pages": [
+          "mockup-3-p1-livebar"
+        ]
+      },
+      {
+        "id": "EVA.2",
+        "name": "Test-question sets",
+        "layer": "Evaluation",
+        "status": "NEW",
+        "what": "Versioned, drafted by Ruvu, validated by Adobe owners",
+        "pages": [
+          "mockup-3-p2-targets"
+        ]
+      },
+      {
+        "id": "EVA.3",
+        "name": "Business target framework",
+        "layer": "Evaluation",
+        "status": "NEW",
+        "what": "Baselines from Adobe, targets proposed, Adobe approves",
+        "pages": [
+          "mockup-3-p2-targets"
+        ]
+      },
+      {
+        "id": "OBS.1",
+        "name": "Session and tool-call tracing",
+        "layer": "Observability",
+        "status": "NEW",
+        "what": "Session, reply, tool call, sources, time, cost",
+        "pages": [
+          "mockup-6-p1-trace"
+        ]
+      },
+      {
+        "id": "OBS.2",
+        "name": "Azure Sentinel integration",
+        "layer": "Observability",
+        "status": "EXTEND",
+        "what": "Adobe's security tooling; one trace per request into it",
+        "pages": [
+          "mockup-6-p1-trace",
+          "mockup-6-p2-guardrail"
+        ]
+      },
+      {
+        "id": "OBS.3",
+        "name": "Cost guardrail enforcer",
+        "layer": "Observability",
+        "status": "NEW",
+        "what": "Per-query ceiling checked before execution",
+        "pages": [
+          "mockup-6-p2-guardrail"
+        ]
+      },
+      {
+        "id": "OBS.4",
+        "name": "Skill registry and lifecycle",
+        "layer": "Observability",
+        "status": "NEW",
+        "what": "Versions, owners, configurations, retirement candidates",
+        "pages": [
+          "mockup-6-p3-registry"
+        ]
+      },
+      {
+        "id": "OBS.5",
+        "name": "Databricks System Tables",
+        "layer": "Observability",
+        "status": "EXISTS",
+        "what": "Billing and query history; where time and cost come from",
+        "pages": [
+          "mockup-3-p1-livebar"
+        ]
+      },
+      {
+        "id": "L5.1",
+        "name": "52 Power BI dashboards",
+        "layer": "Layer 5 · Consumption",
+        "status": "EXISTS",
+        "what": "165 tabs; rationalisation target is 5 or fewer",
+        "pages": []
+      },
+      {
+        "id": "L5.2",
+        "name": "Tron interim agents",
+        "layer": "Layer 5 · Consumption",
+        "status": "EXISTS",
+        "what": "3 live; consolidation candidate",
+        "pages": [
+          "mockup-6-p3-registry"
+        ]
+      }
+    ]
+  },
+  "page_locators": {
+    "mockup-1-p1-today": "the whole of Adobe's platform as the BRD describes it",
+    "mockup-1-p2-target": "the same platform, every element marked EXISTS · EXTEND · NEW",
+    "mockup-1-p3-trace": "ACC.1 · GW.1 · CTX.3",
+    "mockup-1-p4-index": "every component in this deck, and where it lives",
+    "mockup-2-p1-redaction": "CTX.4 · CTX.5 · CTX.6",
+    "mockup-2-p2-conflict": "CTX.1 · CTX.7",
+    "mockup-3-p1-livebar": "EVA.1 · OBS.5",
+    "mockup-3-p2-targets": "EVA.2 · EVA.3",
+    "mockup-4-p1-personas": "AGT.3 · ACC.2",
+    "mockup-4-p2-pipeline": "AGT.4 · CTX.3 · L3.3",
+    "mockup-4-p3-retention": "AGT.4 · AGT.5 · ACC.1",
+    "mockup-4-p4-accounts": "AGT.4 · L0.2 · L0.4",
+    "mockup-4-p5-async": "AGT.6 · AGT.5",
+    "mockup-4-p6-experience": "AGT.2 · AGT.3",
+    "mockup-5-p1-handoff": "HUB.3",
+    "mockup-5-p2-grounded": "HUB.1 · HUB.2",
+    "mockup-6-p1-trace": "OBS.1 · OBS.2",
+    "mockup-6-p2-guardrail": "OBS.3 · L4.1",
+    "mockup-6-p3-registry": "OBS.4 · L5.2",
+    "mockup-5-p3-template": "HUB.2 · HUB.1"
+  },
+  "provenance": {
+    "_note": "Where every threshold and criterion on a page comes from. Rendered as a chip beside the claim.",
+    "labels": {
+      "BRD": "Stated in Adobe GTM_Agentic_Insights_BRD_v0.4. Verbatim or a direct paraphrase.",
+      "DECK": "From the Ruvu proposal deck, already shared with Adobe.",
+      "STACK": "From the technology stack note, not the BRD.",
+      "RUVU": "Ruvu proposes it. Adobe approves before it is binding. Not an Adobe requirement today."
+    },
+    "claims": [
+      {
+        "claim": "Live bar: ≥95% accuracy, <8s P95, ≥5 of 8 unassisted, zero RBAC violations",
+        "label": "BRD",
+        "where": "§2.1 out-of-scope paragraph, verbatim"
+      },
+      {
+        "claim": "L2 maturity by route-to-market",
+        "label": "BRD",
+        "where": "'SMB and X-RTM ~95%; CORP and EDU ~80%, targeted 95% by Q4; Channel ~40%, targeted 95% by Q1 2027'"
+      },
+      {
+        "claim": "Per-query cost ceiling and quarterly cost-per-active-user review exist",
+        "label": "BRD",
+        "where": "§2.3 cost-governance guardrails"
+      },
+      {
+        "claim": "$2.00 as the ceiling value",
+        "label": "RUVU",
+        "where": "set from four weeks of telemetry; the BRD names no number"
+      },
+      {
+        "claim": "Five hub template parts",
+        "label": "BRD",
+        "where": "§2.2 'required source types, owner model, approved data-access pattern, refresh cadence, and usage guidance'"
+      },
+      {
+        "claim": "Acceptance tests for hub readiness exist, from five audiences",
+        "label": "BRD",
+        "where": "§2.2 in scope"
+      },
+      {
+        "claim": "The five readiness pass criteria",
+        "label": "RUVU",
+        "where": "derived from the BRD's answer-quality list; the BRD does not enumerate pass criteria"
+      },
+      {
+        "claim": "0.55 handoff threshold",
+        "label": "RUVU",
+        "where": "the BRD asks for a handoff model and names no number"
+      },
+      {
+        "claim": "≥90% redirect correctness, both directions",
+        "label": "DECK",
+        "where": "proposal deck, instrumentation page"
+      },
+      {
+        "claim": "Exportable blueprint as JSON / YAML",
+        "label": "STACK",
+        "where": "technology stack note; the BRD says exportable and names no format"
+      },
+      {
+        "claim": "Freshness windows of 48 / 24 / 168 hours",
+        "label": "RUVU",
+        "where": "the BRD requires freshness indicators, not these values"
+      },
+      {
+        "claim": "0.60 renewal-risk threshold",
+        "label": "RUVU",
+        "where": "illustrative"
+      }
+    ]
+  }
+}

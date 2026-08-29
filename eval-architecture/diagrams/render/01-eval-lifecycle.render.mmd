@@ -1,0 +1,26 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial","fontSize":"19px","primaryColor":"#EAF1FB","primaryBorderColor":"#2E6FE0","primaryTextColor":"#12233F","lineColor":"#6B7686","clusterBkg":"#F5F8FD","clusterBorder":"#C7D6EC"}}}%%
+flowchart TB
+  subgraph R1[" "]
+    direction LR
+    A["<b>1 · Instrument &amp; Capture</b><br/>traces of every agent,<br/>tool call &amp; retrieval"]
+    B["<b>2 · Error Analysis</b><br/>code real traces into<br/>a failure taxonomy"]
+    C["<b>3 · Curate Golden Sets</b><br/>good + bad exemplars,<br/>versioned"]
+    D["<b>4 · Metrics &amp; Judges</b><br/>binary rubric per<br/>failure mode"]
+    A --> B --> C --> D
+  end
+  subgraph R2[" "]
+    direction LR
+    E["<b>5 · Validate vs Humans</b><br/>judge&harr;human agreement<br/>(&kappa;, TPR/TNR)"]
+    F["<b>6 · Offline Gate</b><br/>regression suite<br/>blocks releases (CI/CD)"]
+    G["<b>7 · Online Eval</b><br/>score a sample of<br/>live traffic"]
+    H["<b>8 · Detect &amp; Correct</b><br/>alert · triage ·<br/>roll back"]
+    E --> F --> G --> H
+  end
+  D --> E
+  H -->|"new failures &amp; wins"| C
+  GOV["<b>Governance &amp; Ownership</b>&nbsp;&nbsp;·&nbsp;&nbsp;thresholds&nbsp;·&nbsp;owners&nbsp;·&nbsp;SLAs&nbsp;·&nbsp;audit trail"]
+  GOV -.-> B
+  GOV -.-> F
+  GOV -.-> H
+  classDef gov fill:#FCEEE9,stroke:#C2410C,color:#5A2410;
+  class GOV gov;

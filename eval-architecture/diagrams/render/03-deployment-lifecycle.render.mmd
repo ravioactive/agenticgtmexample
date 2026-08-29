@@ -1,0 +1,21 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial","fontSize":"18px","primaryColor":"#EAF1FB","primaryBorderColor":"#2E6FE0","primaryTextColor":"#12233F","lineColor":"#6B7686","clusterBkg":"#F5F8FD","clusterBorder":"#C7D6EC"}}}%%
+flowchart TB
+  REPO["<b>Git / Azure DevOps</b> &nbsp;·&nbsp; eval assets versioned &amp; audited &nbsp;·&nbsp; <b>Adobe MCP Server</b> registry + version control"]
+  subgraph DEV["DEV"]
+    direction LR
+    D1["Author rubrics, judge<br/>prompts, scorers, datasets"] --> D2["Run on golden<br/>set (20–50 cases)"] --> D3["Calibrate judge<br/>vs human labels"]
+  end
+  subgraph STG["STAGE / PRE-PROD"]
+    direction LR
+    S1["Full regression on<br/>golden set (500+)"] --> S2["Bias &amp; drift checks<br/>position/verbosity/family"] --> S3["Shadow-run vs<br/>prod-like traffic"]
+  end
+  subgraph PRD["PRODUCTION"]
+    direction LR
+    P1["Online eval on<br/>traffic sample"] --> P2["Guardrails &amp;<br/>live scorecards"] --> P3["Alerting →<br/>rollback / hotfix"]
+  end
+  REPO --> DEV
+  D3 -->|"PR + CI gate"| STG
+  S3 -->|"promotion gate: &kappa; ≥ 0.6,<br/>no P0/P1 regressions"| PRD
+  PRD -->|"failures &amp; wins feed back"| REPO
+  classDef repo fill:#EDEAFB,stroke:#5B4FE0,color:#241C5A;
+  class REPO repo;

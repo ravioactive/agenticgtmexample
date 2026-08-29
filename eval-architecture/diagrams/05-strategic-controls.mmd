@@ -1,0 +1,43 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial","fontSize":"14px","primaryColor":"#EAF1FB","primaryBorderColor":"#2E6FE0","primaryTextColor":"#12233F","lineColor":"#6B7686","clusterBkg":"#F5F8FD","clusterBorder":"#C7D6EC"}}}%%
+flowchart TB
+    subgraph PREVENT["PREVENT  —  stop bad changes shipping"]
+      direction LR
+      PV1["Offline regression gate<br/>in CI/CD"]
+      PV2["Judge validated<br/>vs human labels"]
+      PV3["Bias &amp; drift checks<br/>pre-promotion"]
+    end
+    subgraph DETECT["DETECT  —  minimize time-to-know (MTTD)"]
+      direction LR
+      DT1["Online evals on<br/>live traffic sample"]
+      DT2["Real-time thresholds<br/>&amp; anomaly alerts<br/>(Azure Monitor)"]
+      DT3["Per-agent scorecards<br/>&amp; trend tracking"]
+    end
+    subgraph CORRECT["CORRECT  —  minimize time-to-fix (MTTR)"]
+      direction LR
+      CR1["Auto-rollback /<br/>version pin"]
+      CR2["Traceable root cause<br/>(span-level)"]
+      CR3["Failure → regression<br/>case, permanently"]
+    end
+
+    OBJ["STRATEGIC OBJECTIVES<br/>Trust &amp; adoption · Contained risk · Compounding quality · Auditability · Cost control"]
+
+    OBJ --> PREVENT --> DETECT --> CORRECT
+    CORRECT -->|"every incident hardens<br/>the prevent layer"| PREVENT
+
+    T1["Days → hours<br/>caught before users"]
+    T2["Hours → minutes<br/>caught in production"]
+    T3["Bounded blast radius<br/>fast, auditable recovery"]
+    PREVENT -.-> T1
+    DETECT -.-> T2
+    CORRECT -.-> T3
+
+    classDef prevent fill:#EAF6EE,stroke:#1F9D6B,color:#0F5133;
+    classDef detect fill:#FFF7E6,stroke:#B7791F,color:#5A4410;
+    classDef correct fill:#FCEEE9,stroke:#C2410C,color:#5A2410;
+    classDef obj fill:#EDEAFB,stroke:#5B4FE0,color:#241C5A;
+    classDef time fill:#F2F4F7,stroke:#6B7686,color:#12233F;
+    class PV1,PV2,PV3 prevent;
+    class DT1,DT2,DT3 detect;
+    class CR1,CR2,CR3 correct;
+    class OBJ obj;
+    class T1,T2,T3 time;

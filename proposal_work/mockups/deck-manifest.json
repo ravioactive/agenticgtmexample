@@ -1,0 +1,222 @@
+[
+  {
+    "i": 0,
+    "f": "mockup-1-p1-today",
+    "m": 1,
+    "d": "D1.1",
+    "title": "Adobe's platform today",
+    "eyebrow": "Mockup 1 · the reference architecture · Deliverable 1 · Architecture & Data Foundation",
+    "loc": "shows the whole of Adobe's platform as the BRD describes it",
+    "foot": "This is Adobe's picture, redrawn — 200 TB, 425 production tables, 1,100 KPIs, 52 dashboards, a context layer three-quarters built and a Copilot proof of concept. Every id here carries forward to the target state, so a reader can see exactly what changes and what does not.",
+    "sub": "redrawn from Adobe's own architecture every component keeps its id on the next three pages"
+  },
+  {
+    "i": 1,
+    "f": "mockup-1-p2-target",
+    "m": 1,
+    "d": "D1.1",
+    "title": "Target state · what is added, and where",
+    "eyebrow": "Mockup 1 · foundation blueprint · Deliverable 1 · Architecture & Data Foundation",
+    "loc": "shows the same platform, every element marked EXISTS · EXTEND · NEW",
+    "foot": "Grey is Adobe's and untouched. Amber is Adobe's with a named gap we close. Green does not exist today. The geography is unchanged from the previous page — the same layers, the same context components, the same consumption surfaces. What is added is the wall under agent access, the gateway, and the six new pieces Mockups 2 to 6 demonstrate.",
+    "sub": "Azure Databricks + Delta Lake ~200 TB · 425 production tables · 12,000 columns"
+  },
+  {
+    "i": 2,
+    "f": "mockup-1-p3-trace",
+    "m": 1,
+    "d": "D1.1",
+    "title": "One request, traced end to end",
+    "eyebrow": "Mockup 1 · foundation blueprint · Deliverable 1 · Architecture & Data Foundation",
+    "loc": "shows ACC.1 Unity Catalog [EXTEND] · GW.1 Managed MCP Server [NEW] · CTX.3 Query Library [EXISTS]",
+    "foot": "88 GB scanned · $0.31 against a $2.00 per-query ceiling · data as of 11 Aug 2026 06:00 PT · confidence 0.91 · caller's grant: 4 of 5 RTMs. Amber, steps 1–4, on the way in : work out what was asked, check the caller's permissions, gather the business definitions, pick the approved query. Green, steps 5–7, on the way back : run the query with permissions applied, write the answer, attach the sources. Steps 1 and 6 both run in Copilot Studio, which is why the loop returns there.",
+    "sub": "EXECUTIVE · VP, GTM Operations “How does net ARR look this quarter?”"
+  },
+  {
+    "i": 3,
+    "f": "mockup-1-p4-index",
+    "m": 1,
+    "d": "D1.1",
+    "title": "Component index",
+    "eyebrow": "Mockup 1 · the reference architecture · Deliverable 1 · Architecture & Data Foundation",
+    "loc": "shows every component in this deck, and where it lives",
+    "foot": "Two labels, used throughout. [BRD] a threshold or criterion Adobe wrote — verbatim or a direct paraphrase. [RUVU PROPOSES] a number or criterion we chose, which Adobe approves before it binds. [PROPOSAL DECK] and [STACK NOTE] mark the two other sources. Eighteen new components, ten extensions, fourteen left alone — and every threshold on every page says which of the four it came from.",
+    "sub": "42 components · 14 exist · 10 extended · 18 new each mockup page names its components in the header"
+  },
+  {
+    "i": 10,
+    "f": "mockup-2-p1-redaction",
+    "m": 2,
+    "d": "D1.3",
+    "title": "Redaction, before the draft row is written",
+    "eyebrow": "Mockup 2 · context curation console · Deliverable 1 · Privacy & Security Guardrails",
+    "loc": "shows CTX.4 Business Context Repository [EXTEND] · CTX.5 ingestion connectors [NEW] · CTX.6 redaction, Purview [NEW]",
+    "foot": "Zero unredacted exposure is the acceptance criterion, so redaction runs upstream of the draft row rather than as a filter on the way out. 100% of definitions pass a named reviewer before any agent can ground an answer in them — and where Adobe has not yet named a reviewer, the queue stops rather than defaults to open.",
+    "sub": "RTM OWNER · Elena Vasquez, SMB BCR-0287 · ingested 10 Aug 2026 02:14 PT"
+  },
+  {
+    "i": 11,
+    "f": "mockup-2-p2-conflict",
+    "m": 2,
+    "d": "D1.2",
+    "title": "Conflicting definitions",
+    "eyebrow": "Mockup 2 · context curation console · Deliverable 1 · Context & Semantic Repository",
+    "loc": "shows CTX.1 Data Dictionary [EXISTS] · CTX.7 conflict + review workflow [NEW]",
+    "foot": "Ruvu completes the repository, the ingestion, the conflict detection and the review workflow. Adobe's named owners write and resolve every definition. Where an owner has not been named, the work stops in the queue rather than proceeding on a guess.",
+    "sub": "RTM OWNER · Elena Vasquez, SMB blocking conflict · BCR-0287"
+  },
+  {
+    "i": 12,
+    "f": "mockup-3-p1-livebar",
+    "m": 3,
+    "d": "D1.4",
+    "title": "Acceptance numbers, by route-to-market",
+    "eyebrow": "Mockup 3 · evaluation scorecard · Deliverable 1 · Live Evaluation Harness Engine",
+    "loc": "shows EVA.1 evaluation instrument [NEW] · OBS.5 System Tables [EXISTS]",
+    "foot": "All four numbers must clear at once for a capability to go live in a route-to-market. Three of five clear today; Education is one owner decision away; Channel is a data-readiness problem, not an agent problem.",
+    "sub": "run_2026-08-11_0700 · 240 questions · test set v4.2 scored weekly since week 4 · left with Adobe's measurement owners"
+  },
+  {
+    "i": 13,
+    "f": "mockup-3-p2-targets",
+    "m": 3,
+    "d": "D1.5",
+    "title": "One question scored, and the outcome targets",
+    "eyebrow": "Mockup 3 · evaluation scorecard · Deliverable 1 · Business Target & L3 Roadmap",
+    "loc": "shows EVA.2 test-question sets [NEW] · EVA.3 business targets [NEW]",
+    "foot": "The four acceptance numbers say whether the system works. These four say whether it was worth building. Both are measured on the same instrument, and both are handed to Adobe running.",
+    "sub": "req_a4f2-9c81 · scored in run_2026-08-11_0700 the same request traced on Mockup 1"
+  },
+  {
+    "i": 4,
+    "f": "mockup-4-p1-personas",
+    "m": 4,
+    "d": "D2.3",
+    "title": "One question, two personas",
+    "eyebrow": "Mockup 4 · the single front door · Deliverable 2 · M365 Copilot Single Entry Point",
+    "loc": "shows AGT.3 routing + persona framing [NEW] · ACC.2 Entra ID pass-through [NEW]",
+    "foot": "",
+    "sub": "two of five personas, side by side EXECUTIVE vs ANALYST · identical question"
+  },
+  {
+    "i": 5,
+    "f": "mockup-4-p2-pipeline",
+    "m": 4,
+    "d": "D2.1",
+    "title": "Pipeline and bookings",
+    "eyebrow": "Mockup 4 · pipeline / bookings skill · Deliverable 2 · Packaged Copilot Skills Engine",
+    "loc": "shows AGT.4 packaged skills [NEW] · CTX.3 Query Library [EXISTS] · L3.3 ARR + pipeline definitions [EXTEND]",
+    "foot": "",
+    "sub": "shown here: EXECUTIVE · VP, GTM Operations 6.40 s · $0.31 · confidence 0.91"
+  },
+  {
+    "i": 6,
+    "f": "mockup-4-p3-retention",
+    "m": 4,
+    "d": "D2.1",
+    "title": "Retention risk",
+    "eyebrow": "Mockup 4 · retention risk skill · Deliverable 2 · Packaged Copilot Skills Engine",
+    "loc": "shows AGT.4 packaged skills [NEW] · AGT.5 artifact generators [NEW] · ACC.1 Unity Catalog [EXTEND]",
+    "foot": "",
+    "sub": "shown here: CUSTOMER SUCCESS · Renewals Manager, SMB $1.33M ARR at risk · confidence 0.88"
+  },
+  {
+    "i": 7,
+    "f": "mockup-4-p4-accounts",
+    "m": 4,
+    "d": "D2.1",
+    "title": "Account briefing and call prep",
+    "eyebrow": "Mockup 4 · accounts & briefing skill · Deliverable 2 · Packaged Copilot Skills Engine",
+    "loc": "shows AGT.4 packaged skills [NEW] · L0.2 Chorus [EXISTS] · L0.4 Anaplan · VIPMP · A.com · Pivot [EXISTS]",
+    "foot": "",
+    "sub": "shown here: SELLER · Account Executive, SMB call tomorrow with Meridian Design Co."
+  },
+  {
+    "i": 8,
+    "f": "mockup-4-p5-async",
+    "m": 4,
+    "d": "D2.1",
+    "title": "Analyst operations · building a QBR pack",
+    "eyebrow": "Mockup 4 · analyst ops skill · Deliverable 2 · Packaged Copilot Skills Engine",
+    "loc": "shows AGT.6 Durable Functions [NEW] · AGT.5 artifact generators [NEW]",
+    "foot": "",
+    "sub": "shown here: ANALYST · Senior Analyst, RevOps reply in 1.2 s · deck ready in 41 s"
+  },
+  {
+    "i": 9,
+    "f": "mockup-4-p6-experience",
+    "m": 4,
+    "d": "D2.1+D2.3",
+    "title": "One question, four personas, four surfaces",
+    "eyebrow": "Mockup 4 · closing at the experience layer · Deliverable 2 · Skills Engine + Single Entry Point",
+    "loc": "shows AGT.2 M365 Copilot front door [EXTEND] · AGT.3 routing + persona framing [NEW]",
+    "foot": "One question. One governed foundation. Four different jobs, each answered in the tool the person already has open. Nobody was asked to pick a persona, learn a syntax, or open a dashboard — the scope, the framing and the surface all follow from who is asking.",
+    "sub": "“doing” is not a metric. “we” is not a scope. The period is the only part the words pin down."
+  },
+  {
+    "i": 14,
+    "f": "mockup-5-p1-handoff",
+    "m": 5,
+    "d": "D2.2",
+    "title": "Handoff from the front door to a hub",
+    "eyebrow": "Mockup 5 · RTM / domain knowledge hub · Deliverable 2 · RTM / Domain Knowledge Hubs",
+    "loc": "shows HUB.3 handoff boundary [NEW]",
+    "foot": "Twelve Claude Projects run at Adobe today for analytics, data science and thought-partnership. Chapter 2 makes them one repeatable template and draws this boundary — so specialist work has somewhere to go, and the single front door stays the single front door for everything a governed skill can answer.",
+    "sub": "ANALYST · one of five roles a hub serves routing confidence 0.38 · below the 0.55 handoff line"
+  },
+  {
+    "i": 15,
+    "f": "mockup-5-p2-grounded",
+    "m": 5,
+    "d": "D2.2",
+    "title": "Grounded scenario reasoning in a hub",
+    "eyebrow": "Mockup 5 · RTM / domain knowledge hub · Deliverable 2 · RTM / Domain Knowledge Hubs",
+    "loc": "shows HUB.1 Claude Projects hubs [EXTEND] · HUB.2 hub template + blueprint [NEW]",
+    "foot": "This is where the deep, open-ended work goes. Grounded, cited, permission-inherited, freshness-flagged, and it escalates instead of guessing — the difference between a specialist workspace and an ungoverned side channel.",
+    "sub": "ANALYST · Senior Analyst, RevOps SMB RTM Domain Hub · 1 of 12 live"
+  },
+  {
+    "i": 16,
+    "f": "mockup-5-p3-template",
+    "m": 5,
+    "d": "D2.2",
+    "title": "The hub template",
+    "eyebrow": "Mockup 5 · RTM / domain knowledge hub · Deliverable 2 · RTM / Domain Knowledge Hubs",
+    "loc": "shows HUB.2 hub template + blueprint [NEW] · HUB.1 Claude Projects hubs [EXTEND]",
+    "foot": "Adobe already proved the pattern works twelve times. The deliverable is not another hub — it is the template, the readiness tests and the exportable blueprint that let Adobe build the thirteenth without us, and move all of them if the platform ever changes.",
+    "sub": "what makes twelve one-off workspaces into a pattern Adobe can repeat and move"
+  },
+  {
+    "i": 17,
+    "f": "mockup-6-p1-trace",
+    "m": 6,
+    "d": "D2.4",
+    "title": "Sessions, and one request traced",
+    "eyebrow": "Mockup 6 · governance console · Deliverable 2 · Observability & Cost Control",
+    "loc": "shows OBS.1 session + tool-call tracing [NEW] · OBS.2 Azure Sentinel [EXTEND]",
+    "foot": "Session · reply · tool call · sources · response time · cost — one trace, every request, into the tooling Adobe already runs.",
+    "sub": "11 Aug 2026 · centre of excellence view this is the evidence package IT Security asked for"
+  },
+  {
+    "i": 18,
+    "f": "mockup-6-p2-guardrail",
+    "m": 6,
+    "d": "D2.4",
+    "title": "Cost guardrail",
+    "eyebrow": "Mockup 6 · governance console · Deliverable 2 · Observability & Cost Control",
+    "loc": "shows OBS.3 cost guardrail [NEW] · L4.1 L4 rollups [EXISTS]",
+    "foot": "Stopping a query is trivial. Keeping the person inside the governed platform after you stop them is the part that protects the bill.",
+    "sub": "ANALYST · Senior Analyst, RevOps req_b7e1-2d44 · 11:42:09 · blocked before execution"
+  },
+  {
+    "i": 19,
+    "f": "mockup-6-p3-registry",
+    "m": 6,
+    "d": "D2.5",
+    "title": "Skill registry and lifecycle",
+    "eyebrow": "Mockup 6 · governance console · Deliverable 2 · Governance & Lifecycle Kit",
+    "loc": "shows OBS.4 skill registry [NEW] · L5.2 Tron interim agents [EXISTS]",
+    "foot": "The registry is what turns lifecycle management from a promise into a list somebody can audit — including the one row that should not be running any more.",
+    "sub": "7-day window · 11 Aug 2026 4,424 invocations · 341 active users"
+  }
+]

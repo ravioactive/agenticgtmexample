@@ -1,0 +1,1522 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deck-aligned resource allocation · Chapters 1 and 2</title>
+<style>
+:root{
+  --bg:#fbfaf8; --ink:#1a1a1a; --mute:#5c5a55; --line:#e2ded6; --card:#ffffff;
+  --accent:#b8531f; --accent-soft:#f5e6dc; --ok:#2f6f4f; --warn:#8a6d1f; --defer:#6b6b6b;
+  /* Bar fills are pinned in both colour schemes. White label ink sits on them, so the fill
+     cannot follow the theme without dropping the label under 3:1 in dark mode. */
+  --s-eaa:#6b4f99; --s-ca:#286b67; --s-dek:#a4471a; --s-evs:#1f527a; --s-awe:#853553; --s-pl:#4a4844;
+  --measure:74ch; --fs:15px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#16171a; --ink:#e9e7e2; --mute:#a6a29a; --line:#2e3034; --card:#1d1f23;
+  --accent:#e8875a; --accent-soft:#3a2a20; --ok:#7fc0a0; --warn:#d8b862; --defer:#8b8b8b;
+  /* --s-* deliberately NOT redefined here: see the note above. */
+}}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font:var(--fs)/1.62 ui-serif,Georgia,"Iowan Old Style",serif;-webkit-text-size-adjust:100%}
+#wrap{display:flex;min-height:100vh}
+nav{width:264px;flex:0 0 264px;border-right:1px solid var(--line);padding:22px 0 60px;
+  position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--card)}
+nav h4{margin:0 20px 4px;font:600 12px/1.4 ui-sans-serif,system-ui;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--mute)}
+nav .grp{margin:16px 0 4px}
+nav a{display:block;padding:7px 20px;color:var(--ink);text-decoration:none;
+  font:14px/1.35 ui-sans-serif,system-ui;border-left:3px solid transparent}
+nav a:hover{background:var(--accent-soft)}
+nav a.on{border-left-color:var(--accent);background:var(--accent-soft);font-weight:600}
+nav a.def{color:var(--defer)}
+main{flex:1;min-width:0;padding:34px 40px 120px;max-width:1500px}
+.pg{display:none}.pg.on{display:block}
+h1{font:600 30px/1.22 ui-sans-serif,system-ui;margin:0 0 6px;letter-spacing:-.012em}
+h2{font:600 20px/1.3 ui-sans-serif,system-ui;margin:34px 0 8px;letter-spacing:-.008em}
+h3{font:600 16px/1.35 ui-sans-serif,system-ui;margin:24px 0 6px}
+p,li{max-width:var(--measure)}
+p{margin:0 0 12px}
+.lede{color:var(--mute);font-size:16px;max-width:var(--measure);margin-bottom:20px}
+.kicker{font:600 11px/1.4 ui-sans-serif,system-ui;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 6px}
+table{border-collapse:collapse;margin:14px 0 20px;font:13.5px/1.5 ui-sans-serif,system-ui;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:12px;letter-spacing:.03em;text-transform:uppercase;
+  border-bottom:1.5px solid var(--line)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:700;border-top:1.5px solid var(--line);border-bottom:none}
+tr.sub td{background:var(--accent-soft)}
+.wide{max-width:none}
+.box{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:16px 18px;
+  margin:16px 0;max-width:var(--measure)}
+.box.wide{max-width:none}
+.box h3{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px;max-width:none}
+.chips.tight{margin:0}
+.chip{display:inline-block;font:600 11.5px/1.5 ui-sans-serif,system-ui;padding:2px 8px;
+  border-radius:11px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.chip i{font-style:normal;font-weight:400;opacity:.75}
+.chip.sec{border-color:var(--line)}
+.chip.rtm{border-color:#cb5348;color:#cb5348}
+.chip.t-foundation{border-color:#297fbc;color:#297fbc}
+.chip.t-once{border-color:#47883a;color:#47883a}
+.chip.t-pathfinder{border-color:#927620;color:#927620}
+.chip.t-waves{border-color:#cb5348;color:#cb5348;background:color-mix(in srgb, currentColor 10%, transparent)}
+.def-badge{display:inline-block;font:600 10px/1 ui-sans-serif,system-ui;letter-spacing:.08em;
+  text-transform:uppercase;color:#fff;background:var(--defer);padding:4px 7px;border-radius:3px;
+  vertical-align:2px;margin-left:8px}
+.j{border-bottom:1px dotted var(--accent);cursor:help}
+#pop{position:absolute;z-index:60;max-width:330px;background:var(--card);color:var(--ink);
+  border:1px solid var(--line);border-radius:8px;padding:11px 13px;font:13px/1.5 ui-sans-serif,system-ui;
+  box-shadow:0 8px 26px rgba(0,0,0,.20);display:none}
+#pop b{display:block;margin-bottom:3px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--accent)}
+.scroll{overflow-x:auto;margin:16px 0;padding-bottom:6px}
+svg{display:block}
+svg text{font-family:ui-sans-serif,system-ui;font-size:12.5px}
+svg .ax{fill:#8a8880;font-size:12.5px}
+svg .lb{fill:var(--ink);font-size:12.5px}
+svg .lbm{fill:var(--mute);font-size:12.5px}
+svg .ms{fill:var(--ink);font-size:13px;font-weight:600}
+svg .grid{stroke:var(--line);stroke-width:1}
+svg .lane{stroke:var(--line);stroke-width:1;fill:none}
+svg .bar-eaa{fill:var(--s-eaa)} svg .bar-ca{fill:var(--s-ca)} svg .bar-dek{fill:var(--s-dek)}
+svg .bar-evs{fill:var(--s-evs)} svg .bar-awe{fill:var(--s-awe)} svg .bar-pl{fill:var(--s-pl)}
+svg .onbar{fill:#ffffff;font-size:12.5px;font-weight:600}
+svg .msband{fill:var(--accent-soft)}
+
+/* Flowchart. Layout and class names follow the roadmap chart in staffing-analysis.html.
+   Milestone colours are pinned in both schemes and are used as strokes on a --card fill,
+   so no label ever sits on top of one. */
+svg.chart{margin:8px 0}
+svg.chart .flow{stroke:var(--mute);stroke-width:1.4;fill:none;opacity:.75}
+svg.chart .flowhead{fill:var(--mute)}
+svg.chart .flow.crit{stroke:var(--accent);stroke-width:2.4;opacity:1}
+svg.chart .flowhead.crit{fill:var(--accent)}
+svg.chart .edgelab{font-size:12px;fill:var(--mute)}
+svg.chart .edgelab.crit{fill:var(--accent);font-weight:600}
+svg.chart .edgelabbg{fill:var(--bg);opacity:.92}
+svg.chart .msbox{fill:var(--card);stroke-width:1.6}
+svg.chart .msboxid{font-size:12.5px;font-weight:700;fill:var(--ink)}
+svg.chart .msboxwk{font-size:12px;fill:var(--mute)}
+svg.chart .msboxname{font-size:12.5px;fill:var(--ink)}
+svg.chart .msboxmeta{font-size:12px;fill:var(--mute)}
+/* Chosen numerically: each hue's lightness maximises the worse of its two contrasts,
+   against the light card and the dark card. Minimum across all nine is 4.04:1. */
+svg.chart .msbox.a1{stroke:#a65add}
+svg.chart .msbox.a2{stroke:#1d8c88}
+svg.chart .msbox.a3{stroke:#b96a31}
+svg.chart .msbox.a4{stroke:#3283bd}
+svg.chart .msbox.b0{stroke:#be6087}
+svg.chart .msbox.b1{stroke:#488d3a}
+svg.chart .msbox.b2{stroke:#987a1f}
+svg.chart .msbox.b3{stroke:#6b79c2}
+svg.chart .msbox.b4{stroke:#d0594e}
+svg.chart rect.msbox{cursor:help}
+svg.chart .leader{stroke-width:1;opacity:.55;fill:none;stroke-dasharray:2 2}
+.scroll.mid{display:flex;justify-content:center}
+.leg.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px 22px;
+  max-width:none;margin:10px 0 6px}
+.leg.blocks span{display:flex;align-items:flex-start;gap:8px}
+.leg.blocks i{flex:0 0 13px;margin-top:4px}
+.leg{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0 4px;font:12.5px/1.4 ui-sans-serif,system-ui;
+  color:var(--mute);max-width:none}
+.leg i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:6px;
+  vertical-align:-2px;border:1px solid var(--line)}
+.foot{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:var(--mute);
+  font:12.5px/1.6 ui-sans-serif,system-ui;max-width:var(--measure)}
+@media(max-width:900px){
+  #wrap{flex-direction:column} nav{width:100%;flex:none;height:auto;position:static;
+    border-right:none;border-bottom:1px solid var(--line);padding-bottom:10px}
+  main{padding:22px 18px 90px} :root{--measure:100%}
+}
+</style></head><body>
+<div id="wrap"><nav><h4>Deck-aligned plan</h4><div class="grp"><h4>In this build</h4></div><a href="#read" data-p="read">How to read this</a><a href="#rubric" data-p="rubric">Rubric · hours to people</a><a href="#ch1" data-p="ch1">Chapter 1 · allocation</a><a href="#sw1" data-p="sw1">Chapter 1 · swimlane</a><a href="#ch2" data-p="ch2">Chapter 2 · allocation</a><a href="#sw2" data-p="sw2">Chapter 2 · swimlane</a><a href="#flow" data-p="flow">Sequential vs parallel</a><div class="grp"><h4>Held back</h4></div><a href="#defer" data-p="defer" class="def">Deferred sections</a></nav><main><section class="pg" id="read"><p class="kicker">deck-aligned build plan</p>
+<h1>Resource allocation, Chapter 1 and Chapter 2</h1>
+<p class="lede"><span class="j" data-t="person-week" data-d="One person working one five-day week, taken as 40 hours. It measures effort, not elapsed time: 10 person-weeks is two people for five weeks or five people for two weeks.">Person-weeks</span> and person-hours by seat, for every activity in every milestone, with a swimlane per chapter. Built from the same <span class="j" data-t="work package" data-d="One unit of work with an owner, an effort figure and a place in the dependency order. The ledger holds 60 of them; this plan carries 55 forward and adds 3.">work packages</span> as the staffing analysis, re-composed onto the milestone structure the proposal deck prints.</p>
+<h2>What this document contains, and what is deferred</h2>
+<p>Two allocation plans and two swimlanes. Every other section of the build plan is carried forward but marked <span class="def-badge">deferred</span> and left unopened, pending your decision on whether it enters the build. Nothing has been removed.</p>
+<p>Neither source asset is modified. The deck is untouched. The staffing analysis and the ledger it reads are untouched.</p>
+<h2>Notation used on every page</h2>
+<p>Definitions only. The analysis that used to sit here is deferred.</p>
+<table><thead><tr><th>Term</th><th>What it means</th></tr></thead><tbody>
+<tr><td><b>A1 – A4</b></td><td>The four Chapter 1 milestones, one per phase column printed on slide 17 of the deck: weeks 1–4, 4–8, 7–13 and 12–16.</td></tr>
+<tr><td><b>B0 – B4</b></td><td>The five Chapter 2 milestones, drawn from the pattern stages on slide 30 and the work-stream lane segments on slide 31.</td></tr>
+<tr><td><b>WP-1.2c</b></td><td>A work package: one unit of work with an owner, an effort figure and a place in the dependency order. The number after WP is the deliverable it belongs to. Packages numbered WP-N were created for this plan because the deck promises something the ledger did not cover.</td></tr>
+<tr><td><b>person-week</b></td><td>One person working one five-day week, taken as 40 hours. The deck&#x27;s own $495,000 divided by 1,800 hours gives $275 exactly, matching its stated blended rate, so this conversion is carried from the deck rather than assumed.</td></tr>
+<tr><td><b>person-hour</b></td><td>One person working one hour. Person-weeks × 40.</td></tr>
+<tr><td><b>concurrency ceiling</b></td><td>The largest number of people who can usefully work one activity at the same time. Recorded per package in the ledger. It is 1 on eleven packages, 2 on forty-five and 3 on four.</td></tr>
+<tr><td><b>RTM</b></td><td>Route to market. Adobe has five: SMB, X-RTM, CORP, EDU and Channel.</td></tr>
+</tbody></table>
+<h2>The six seats, and where each name comes from</h2>
+<p>Seat names are the deck's, from slides 40 and 41. The ledger's own role codes are kept beside every activity so any figure walks back to the staffing analysis.</p>
+<table><thead><tr><th>Seat, as the deck names it</th><th>What the deck says it owns</th><th>Ledger roles folded into it</th></tr></thead><tbody>
+<tr><td><b>Program Lead</b></td><td>Delivery, the gates, escalation, commercial ownership</td><td>Delivery Coordination (CO)</td></tr>
+<tr><td><b>Enterprise AI Architect</b></td><td>Every architecture and context-layer verdict, target state; in Chapter 2, routing and orchestration decisions and integration verdicts</td><td>Solution Architect (SA); security on lifecycle policy (SEC)</td></tr>
+<tr><td><b>Context Architect</b></td><td>Repository machinery, retrieval quality, grounding, filtering</td><td>Analyst (AN) and AI Engineer (AIE) on context work; Security (SEC) on redaction and filtering</td></tr>
+<tr><td><b>Data Engineer</b></td><td>L2 gap sizing, medallion standards, agent-readiness, cost governance; in Chapter 2, MCP integration, observability and cost instrumentation into Sentinel</td><td>Data Engineer (DE); Security (SEC) on RBAC and identity; Platform/DevOps (DVO) on tracing, Sentinel and cost</td></tr>
+<tr><td><b>Eval Specialist</b></td><td>The harness, live-bar acceptance, usability, scorecards</td><td>AI Engineer (AIE) and Analyst (AN) on evaluation; Security (SEC) on the RBAC test suite</td></tr>
+<tr><td><b>AI Engineer</b></td><td>Copilot skills, Claude hubs, packaging, and per-route configuration</td><td>AI Engineer (AIE) on skills and orchestration; Platform/DevOps (DVO) on packaging, publishing and the registry</td></tr>
+</tbody></table>
+<div class="box"><h3>Two figures are held, not derived</h3><p style="max-width:none">Program Lead is carried at the deck's stated 160 hours in Chapter 1 and 170 in Chapter 2. The ledger models no management, steering or commercial overhead — its delivery-coordination role is 1.5 person-weeks across Chapter 1 and is marked uncosted — so a derived figure would understate the seat rather than measure it. Held figures are marked <i>held</i> wherever they appear.</p></div><div class="foot">Built from <code>staffing/ledger.json</code> and the deck anchors in <code>model.py</code>. No figure is typed into the prose; every one is computed. Person-week = 40 hours. Neither the deck nor the staffing analysis is modified.</div></section><section class="pg" id="rubric"><p class="kicker">conversion rubric</p>
+<h1>Converting person-hours to a number of people</h1>
+<p class="lede">This plan reports effort, not headcount. Effort is a fact of the work; headcount is a staffing choice made against a window. This page gives the arithmetic for making that choice, so the conversion is explicit rather than buried in a table.</p>
+<h2>The three quantities and how they relate</h2>
+<table><thead><tr><th>Quantity</th><th>Unit</th><th>How it is obtained</th></tr></thead><tbody><tr><td><b>Effort</b></td><td>person-weeks, or person-hours</td><td>Read from the ledger, per role, per activity. One person-week is 40 person-hours.</td></tr><tr><td><b>Elapsed time</b></td><td>weeks</td><td>The milestone window printed on the deck. Chapter 1 windows come from slide 17, Chapter 2 windows from slide 31.</td></tr><tr><td><b>People</b></td><td>full-time equivalents</td><td>Effort divided by elapsed time. This is the quantity being solved for.</td></tr></tbody></table>
+<h2>Step 1 · Effort to <span class="j" data-t="full-time equivalents" data-d="Effort divided by elapsed time. 1.39 full-time equivalents means one person full time plus a second person for about two days a week. It is not a headcount.">full-time equivalents</span></h2>
+<p>Divide the person-hours by the hours a full-time person supplies over the same window. A full-time person supplies 40 hours per week.</p>
+<div class="box"><p style="max-width:none"><b>full-time equivalents = person-hours ÷ (40 × weeks in the window)</b></p><p style="max-width:none">Worked example. The Context Architect seat carries 887 person-hours across Chapter 1's sixteen weeks. 887 ÷ (40 × 16) = 1.39 full-time equivalents. Read as: one person full time for the whole chapter, plus a second person for roughly two days a week.</p></div>
+<h2>Step 2 · Full-time equivalents to named people</h2>
+<p>A full-time equivalent is not a person. Turning one into the other needs two more inputs, and both change the answer.</p>
+<h3><span class="j" data-t="utilisation" data-d="The share of a person&#x27;s time that goes into the work rather than waiting on another role. Measured in the staffing analysis at 89% for the data engineer down to 45% for the solution architect.">Utilisation</span> — a person is not busy every hour they are on the programme</h3>
+<p>Roles sit idle waiting on other roles. The staffing analysis measured this directly when it ran the minimum crew against the whole programme: the data engineer reached 89% utilisation, the AI engineer 76%, the analyst 49% and the solution architect 45%. A dedicated person therefore delivers less than one full-time equivalent of useful work.</p>
+<div class="box"><p style="max-width:none"><b>people = full-time equivalents ÷ utilisation</b></p><p style="max-width:none">Worked example. 1.39 full-time equivalents of Context Architect at 70% utilisation needs 1.99 people, so two. At 100% utilisation it would need 1.39, which rounds to two as well — the rounding rule below decides that, not the utilisation.</p></div>
+<h3>The <span class="j" data-t="concurrency ceiling" data-d="The largest number of people who can usefully work one activity at the same time, recorded per package in the ledger. An activity at its ceiling cannot be made faster by adding people; it can only be started earlier.">concurrency ceiling</span> — some activities cannot absorb a second person</h3>
+<p>Each activity in the ledger records the largest number of people who can usefully work it at once. Eleven activities have a ceiling of one, forty-five have two and four have three. An activity at its ceiling cannot go faster by adding people; it can only be run earlier. The ceiling is printed beside every activity in both allocation plans.</p>
+<h2>Step 3 · Rounding</h2>
+<p>Three rules, in order of precedence.</p>
+<ol><li><b>Round up to a whole person where the seat is on the critical sequence.</b> Rounding down there converts a staffing shortfall into a date slip.</li><li><b>Round to the nearest quarter where the seat is shared.</b> A person split across two seats is normal at this scale; 0.25 is the smallest allocation worth stating, because anything finer disappears into meeting time.</li><li><b>Never round a seat below its own largest single activity.</b> If one activity needs 0.8 full-time equivalents of a seat for three weeks, that seat cannot be staffed at 0.5 for the chapter regardless of what the chapter average says.</li></ol>
+<h2>Why headcount is not printed in the allocation tables</h2>
+<p>Every headcount figure requires a utilisation assumption and a rounding rule, and both are commercial choices rather than measurements. Printing a number of people would bury those two choices inside a figure that looks like an observation. The tables therefore carry <span class="j" data-t="person-week" data-d="One person working one five-day week, taken as 40 hours. It measures effort, not elapsed time: 10 person-weeks is two people for five weeks or five people for two weeks.">person-weeks</span> and person-hours, which are read from the ledger, and this page carries the arithmetic for anyone who wants people.</p><div class="foot">Built from <code>staffing/ledger.json</code> and the deck anchors in <code>model.py</code>. No figure is typed into the prose; every one is computed. Person-week = 40 hours. Neither the deck nor the staffing analysis is modified.</div></section><section class="pg" id="ch1"><p class="kicker">chapter 1 · weeks 1–16 · fixed fee</p>
+<h1>Chapter 1 · resource allocation by milestone and activity</h1>
+<p class="lede">Milestones in the order they start. For each activity, the <span class="j" data-t="person-week" data-d="One person working one five-day week, taken as 40 hours. It measures effort, not elapsed time: 10 person-weeks is two people for five weeks or five people for two weeks.">person-weeks</span> and person-hours each seat carries, totalled at activity level and at milestone level, then for the chapter.</p>
+<h2>Scope tiers — how business-facing each milestone is</h2>
+<p>Every milestone is tagged with the BRD sections it contributes to and with a tier. The tiers are the deck's own staging on slide 30: work is built once, proved on one route, then configured for the rest. The nearer a milestone sits to rollout, the more it earns a named route to market; the further away, the more it is shared capability that no single route can be charged for.</p>
+<table><thead><tr><th>Tier</th><th>What it means</th><th>Milestones in this chapter</th></tr></thead><tbody>
+<tr><td><span class="chip t-foundation">Shared foundation</span></td><td>Business-agnostic. Nothing here is attributable to a route to market: assessment, architecture, the context repository and the measurement baselines.</td><td>A1, A2, A3, A4</td></tr>
+</tbody></table>
+<h2>Milestone sequence</h2>
+<p>Windows are the deck's own. They overlap, which is why the milestone effort figures below sum to more than a flat crew across the chapter. The overlap is where the peak load sits and is shown rather than flattened.</p>
+<table><thead><tr><th>Milestone</th><th>Scope tier and BRD sections covered</th><th>Where it comes from in the deck</th><th>Window</th><th class="n">Activities</th><th class="n">Person-weeks</th><th class="n">Person-hours</th></tr></thead><tbody>
+<tr><td><b>Current estate assessed and measurement baselines collected</b><br><span style="color:var(--mute)">A1</span></td><td><div class="chips tight"><span class="chip t-foundation">Shared foundation</span><span class="chip sec">1.1 Data foundation</span><span class="chip sec">1.2 Business context</span><span class="chip sec">1.4 Evaluation harness</span><span class="chip sec">1.5 Targets and baselines</span></div></td><td><b>Slide 17</b> — 02 · brd chapter 1 · sixteen weeks, phase by phase<br><span style="color:var(--mute)">phase column 1 of 4, &quot;WEEKS 1-4 · UNDERSTAND + BASELINE&quot;</span><br><b>Slide 16</b> — 02 · brd chapter 1 · the detailed plan<br><span style="color:var(--mute)">stage gate at week 4, &quot;baseline and scope confirmed&quot;</span></td><td>weeks 1–4<br><span style="color:var(--mute)">4 weeks</span></td><td class="n">7</td><td class="n">20.00</td><td class="n">800</td></tr>
+<tr><td><b>Target-state architecture and Layer 2 gap-closure plan approved</b><br><span style="color:var(--mute)">A2</span></td><td><div class="chips tight"><span class="chip t-foundation">Shared foundation</span><span class="chip sec">1.1 Data foundation</span><span class="chip sec">1.2 Business context</span><span class="chip sec">1.3 Access control and privacy</span></div></td><td><b>Slide 17</b> — 02 · brd chapter 1 · sixteen weeks, phase by phase<br><span style="color:var(--mute)">phase column 2 of 4, &quot;WEEKS 4-8 · DESIGN + PRIORITIZE&quot;</span></td><td>weeks 4–8<br><span style="color:var(--mute)">5 weeks</span></td><td class="n">5</td><td class="n">15.00</td><td class="n">600</td></tr>
+<tr><td><b>Context repository built and concepts curated to agent-ready</b><br><span style="color:var(--mute)">A3</span></td><td><div class="chips tight"><span class="chip t-foundation">Shared foundation</span><span class="chip sec">1.2 Business context</span><span class="chip sec">1.3 Access control and privacy</span><span class="chip sec">1.4 Evaluation harness</span><span class="chip sec">1.1 Data foundation</span></div></td><td><b>Slide 17</b> — 02 · brd chapter 1 · sixteen weeks, phase by phase<br><span style="color:var(--mute)">phase column 3 of 4, &quot;WEEKS 7-13 · ENGINEER FOUNDATION&quot;</span><br><b>Slide 16</b> — 02 · brd chapter 1 · the detailed plan<br><span style="color:var(--mute)">stage gate at week 12, &quot;foundation validated, implementation backlog confirmed&quot;</span></td><td>weeks 7–13<br><span style="color:var(--mute)">7 weeks</span></td><td class="n">8</td><td class="n">31.17</td><td class="n">1,247</td></tr>
+<tr><td><b>Foundation tested against the live bar and Chapter 2 priced</b><br><span style="color:var(--mute)">A4</span></td><td><div class="chips tight"><span class="chip t-foundation">Shared foundation</span><span class="chip sec">1.3 Access control and privacy</span><span class="chip sec">1.5 Targets and baselines</span></div></td><td><b>Slide 17</b> — 02 · brd chapter 1 · sixteen weeks, phase by phase<br><span style="color:var(--mute)">phase column 4 of 4, &quot;WEEKS 12-16 · VALIDATE + PREPARE BUILD&quot;</span><br><b>Slide 16</b> — 02 · brd chapter 1 · the detailed plan<br><span style="color:var(--mute)">stage gate at week 16, &quot;Chapter 2 scoped, staffed, and priced on Chapter 1 evidence&quot;</span></td><td>weeks 12–16<br><span style="color:var(--mute)">5 weeks</span></td><td class="n">5</td><td class="n">9.50</td><td class="n">380</td></tr>
+<tr class="tot"><td>Chapter total, derived</td><td></td><td></td><td>16 weeks</td><td class="n">25</td><td class="n">75.67</td><td class="n">3,027</td></tr>
+</tbody></table>
+<h2>Current estate assessed and measurement baselines collected</h2>
+<p class="kicker" style="color:var(--mute)">milestone A1 · slide 17 · slide 16</p>
+<div class="chips"><span class="chip t-foundation">Shared foundation</span><span class="chip sec">1.1 Data foundation</span><span class="chip sec">1.2 Business context</span><span class="chip sec">1.4 Evaluation harness</span><span class="chip sec">1.5 Targets and baselines</span></div>
+<p style="color:var(--mute);font-size:13.5px">Effort by BRD section: Evaluation harness 35%, Targets and baselines 22%, Mobilisation 15%, Data foundation 15%, Business context 12%. Scope tier: Business-agnostic. Nothing here is attributable to a route to market: assessment, architecture, the context repository and the measurement baselines.</p>
+<p><b>weeks 1–4 · 4 weeks · 7 activities · 20.00 person-weeks · 800 person-hours</b></p>
+<p>Establish the factual baseline every verdict stands on.</p>
+<div class="box"><h3>Where this milestone comes from in the deck</h3><ul>
+<li style="max-width:none"><b>Slide 17</b> — <i>02 · brd chapter 1 · sixteen weeks, phase by phase</i>. phase column 1 of 4, &quot;WEEKS 1-4 · UNDERSTAND + BASELINE&quot;.</li>
+<li style="max-width:none"><b>Slide 16</b> — <i>02 · brd chapter 1 · the detailed plan</i>. stage gate at week 4, &quot;baseline and scope confirmed&quot;.</li>
+</ul></div>
+<div class="scroll"><table class="wide"><thead><tr><th>Activity</th><th class="n">Ceiling</th>
+<th class="n">Enterprise AI Architect</th>
+<th class="n">Context Architect</th>
+<th class="n">Data Engineer</th>
+<th class="n">Eval Specialist</th>
+<th class="n">Activity total</th></tr><tr><th style="text-transform:none;font-weight:400">person-weeks above, person-hours below</th><th class="n">people at once</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th></tr></thead><tbody>
+<tr><td><b>Evaluation harness engine</b><br><span style="color:var(--mute)">WP-1.4a</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">4.00<br><span style="color:var(--mute)">160</span></td>
+<td class="n"><b>4.00</b><br><span style="color:var(--mute)">160</span></td></tr>
+<tr><td><b>Current-state discovery</b><br><span style="color:var(--mute)">WP-M2</span></td><td class="n">3</td>
+<td class="n">1.50<br><span style="color:var(--mute)">60</span></td>
+<td class="n">—</td>
+<td class="n">1.50<br><span style="color:var(--mute)">60</span></td>
+<td class="n">—</td>
+<td class="n"><b>3.00</b><br><span style="color:var(--mute)">120</span></td></tr>
+<tr><td><b>Endorse-or-critique verdict matrix</b><br><span style="color:var(--mute)">WP-1.1a</span></td><td class="n">2</td>
+<td class="n">2.00<br><span style="color:var(--mute)">80</span></td>
+<td class="n">—</td>
+<td class="n">1.00<br><span style="color:var(--mute)">40</span></td>
+<td class="n">—</td>
+<td class="n"><b>3.00</b><br><span style="color:var(--mute)">120</span></td></tr>
+<tr><td><b>Context-layer validation and benchmarking</b><br><span style="color:var(--mute)">WP-1.2a</span></td><td class="n">2</td>
+<td class="n">1.50<br><span style="color:var(--mute)">60</span></td>
+<td class="n">1.00<br><span style="color:var(--mute)">40</span></td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n"><b>2.50</b><br><span style="color:var(--mute)">100</span></td></tr>
+<tr><td><b>Baseline intake</b><br><span style="color:var(--mute)">WP-1.5b</span></td><td class="n">1</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">1.50<br><span style="color:var(--mute)">60</span></td>
+<td class="n"><b>1.50</b><br><span style="color:var(--mute)">60</span></td></tr>
+<tr><td><b>Test-question generator and versioned sets</b><br><span style="color:var(--mute)">WP-1.4b</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">3.00<br><span style="color:var(--mute)">120</span></td>
+<td class="n"><b>3.00</b><br><span style="color:var(--mute)">120</span></td></tr>
+<tr><td><b>Target-setting framework</b><br><span style="color:var(--mute)">WP-1.5a</span></td><td class="n">2</td>
+<td class="n">1.00<br><span style="color:var(--mute)">40</span></td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">2.00<br><span style="color:var(--mute)">80</span></td>
+<td class="n"><b>3.00</b><br><span style="color:var(--mute)">120</span></td></tr>
+<tr class="tot"><td>Milestone total</td><td class="n"></td>
+<td class="n">6.00<br>240</td>
+<td class="n">1.00<br>40</td>
+<td class="n">2.50<br>100</td>
+<td class="n">10.50<br>420</td>
+<td class="n">20.00<br>800</td></tr>
+<tr><td style="color:var(--mute)">Full-time equivalents across the window</td><td class="n"></td>
+<td class="n" style="color:var(--mute)">1.50</td>
+<td class="n" style="color:var(--mute)">0.25</td>
+<td class="n" style="color:var(--mute)">0.62</td>
+<td class="n" style="color:var(--mute)">2.62</td>
+<td class="n" style="color:var(--mute)">5.00</td></tr>
+</tbody></table></div>
+<h2>Target-state architecture and <span class="j" data-t="Layer 2" data-d="The third level of Adobe&#x27;s own six-layer data model, described in Chapter 1.1 of their requirements document. It holds the cleansed, modelled fact and dimension tables.">Layer 2</span> gap-closure plan approved</h2>
+<p class="kicker" style="color:var(--mute)">milestone A2 · slide 17</p>
+<div class="chips"><span class="chip t-foundation">Shared foundation</span><span class="chip sec">1.1 Data foundation</span><span class="chip sec">1.2 Business context</span><span class="chip sec">1.3 Access control and privacy</span></div>
+<p style="color:var(--mute);font-size:13.5px">Effort by BRD section: Data foundation 40%, Business context 33%, Access control and privacy 27%. Scope tier: Business-agnostic. Nothing here is attributable to a route to market: assessment, architecture, the context repository and the measurement baselines.</p>
+<p><b>weeks 4–8 · 5 weeks · 5 activities · 15.00 person-weeks · 600 person-hours</b></p>
+<p>Turn verdicts into a target state and a sequenced plan the owners approve.</p>
+<div class="box"><h3>Where this milestone comes from in the deck</h3><ul>
+<li style="max-width:none"><b>Slide 17</b> — <i>02 · brd chapter 1 · sixteen weeks, phase by phase</i>. phase column 2 of 4, &quot;WEEKS 4-8 · DESIGN + PRIORITIZE&quot;.</li>
+</ul></div>
+<div class="scroll"><table class="wide"><thead><tr><th>Activity</th><th class="n">Ceiling</th>
+<th class="n">Program Lead</th>
+<th class="n">Enterprise AI Architect</th>
+<th class="n">Context Architect</th>
+<th class="n">Data Engineer</th>
+<th class="n">Eval Specialist</th>
+<th class="n">Activity total</th></tr><tr><th style="text-transform:none;font-weight:400">person-weeks above, person-hours below</th><th class="n">people at once</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th></tr></thead><tbody>
+<tr><td><b>Target-state architecture blueprint</b><br><span style="color:var(--mute)">WP-1.1b</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">2.50<br><span style="color:var(--mute)">100</span></td>
+<td class="n">—</td>
+<td class="n">1.50<br><span style="color:var(--mute)">60</span></td>
+<td class="n">—</td>
+<td class="n"><b>4.00</b><br><span style="color:var(--mute)">160</span></td></tr>
+<tr><td><b>Context repository schema refinement</b><br><span style="color:var(--mute)">WP-1.2b</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">1.00<br><span style="color:var(--mute)">40</span></td>
+<td class="n">2.00<br><span style="color:var(--mute)">80</span></td>
+<td class="n">—</td>
+<td class="n"><b>3.00</b><br><span style="color:var(--mute)">120</span></td></tr>
+<tr><td><b>L2 gap-closure plan and effort estimate</b><br><span style="color:var(--mute)">WP-1.1c</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">0.50<br><span style="color:var(--mute)">20</span></td>
+<td class="n">—</td>
+<td class="n">1.00<br><span style="color:var(--mute)">40</span></td>
+<td class="n">0.50<br><span style="color:var(--mute)">20</span></td>
+<td class="n"><b>2.00</b><br><span style="color:var(--mute)">80</span></td></tr>
+<tr><td><b>Source-team onboarding</b><br><span style="color:var(--mute)">WP-1.2f</span></td><td class="n">2</td>
+<td class="n">0.50<br><span style="color:var(--mute)">20</span></td>
+<td class="n">—</td>
+<td class="n">1.50<br><span style="color:var(--mute)">60</span></td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n"><b>2.00</b><br><span style="color:var(--mute)">80</span></td></tr>
+<tr><td><b>Sensitive-information detection and redaction</b><br><span style="color:var(--mute)">WP-1.3a</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">4.00<br><span style="color:var(--mute)">160</span></td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n"><b>4.00</b><br><span style="color:var(--mute)">160</span></td></tr>
+<tr class="tot"><td>Milestone total</td><td class="n"></td>
+<td class="n">0.50<br>20</td>
+<td class="n">3.00<br>120</td>
+<td class="n">6.50<br>260</td>
+<td class="n">4.50<br>180</td>
+<td class="n">0.50<br>20</td>
+<td class="n">15.00<br>600</td></tr>
+<tr><td style="color:var(--mute)">Full-time equivalents across the window</td><td class="n"></td>
+<td class="n" style="color:var(--mute)">0.10</td>
+<td class="n" style="color:var(--mute)">0.60</td>
+<td class="n" style="color:var(--mute)">1.30</td>
+<td class="n" style="color:var(--mute)">0.90</td>
+<td class="n" style="color:var(--mute)">0.10</td>
+<td class="n" style="color:var(--mute)">3.00</td></tr>
+</tbody></table></div>
+<h2>Context repository built and concepts curated to agent-ready</h2>
+<p class="kicker" style="color:var(--mute)">milestone A3 · slide 17 · slide 16</p>
+<div class="chips"><span class="chip t-foundation">Shared foundation</span><span class="chip sec">1.2 Business context</span><span class="chip sec">1.3 Access control and privacy</span><span class="chip sec">1.4 Evaluation harness</span><span class="chip sec">1.1 Data foundation</span></div>
+<p style="color:var(--mute);font-size:13.5px">Effort by BRD section: Business context 66%, Evaluation harness 14%, Access control and privacy 11%, Data foundation 8%. Scope tier: Business-agnostic. Nothing here is attributable to a route to market: assessment, architecture, the context repository and the measurement baselines.</p>
+<p><b>weeks 7–13 · 7 weeks · 8 activities · 31.17 person-weeks · 1,247 person-hours</b></p>
+<p>Build the context and readiness layer while Adobe data engineering closes Layer 2.</p>
+<div class="box"><h3>Where this milestone comes from in the deck</h3><ul>
+<li style="max-width:none"><b>Slide 17</b> — <i>02 · brd chapter 1 · sixteen weeks, phase by phase</i>. phase column 3 of 4, &quot;WEEKS 7-13 · ENGINEER FOUNDATION&quot;.</li>
+<li style="max-width:none"><b>Slide 16</b> — <i>02 · brd chapter 1 · the detailed plan</i>. stage gate at week 12, &quot;foundation validated, implementation backlog confirmed&quot;.</li>
+</ul></div>
+<div class="scroll"><table class="wide"><thead><tr><th>Activity</th><th class="n">Ceiling</th>
+<th class="n">Enterprise AI Architect</th>
+<th class="n">Context Architect</th>
+<th class="n">Data Engineer</th>
+<th class="n">Eval Specialist</th>
+<th class="n">Activity total</th></tr><tr><th style="text-transform:none;font-weight:400">person-weeks above, person-hours below</th><th class="n">people at once</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th></tr></thead><tbody>
+<tr><td><b>Cross-functional ingestion connectors</b><br><span style="color:var(--mute)">WP-1.2c</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">6.00<br><span style="color:var(--mute)">240</span></td>
+<td class="n">—</td>
+<td class="n"><b>6.00</b><br><span style="color:var(--mute)">240</span></td></tr>
+<tr><td><b>Curation and review workflow</b><br><span style="color:var(--mute)">WP-1.2d</span></td><td class="n">3</td>
+<td class="n">—</td>
+<td class="n">3.00<br><span style="color:var(--mute)">120</span></td>
+<td class="n">1.00<br><span style="color:var(--mute)">40</span></td>
+<td class="n">—</td>
+<td class="n"><b>4.00</b><br><span style="color:var(--mute)">160</span></td></tr>
+<tr><td><b>Accuracy, latency and cost scoring</b><br><span style="color:var(--mute)">WP-1.4d</span></td><td class="n">1</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">2.50<br><span style="color:var(--mute)">100</span></td>
+<td class="n"><b>2.50</b><br><span style="color:var(--mute)">100</span></td></tr>
+<tr><td><b>L3/L4 agent-ready views</b><br><span style="color:var(--mute)">WP-1.1i</span></td><td class="n">2</td>
+<td class="n">0.50<br><span style="color:var(--mute)">20</span></td>
+<td class="n">—</td>
+<td class="n">2.00<br><span style="color:var(--mute)">80</span></td>
+<td class="n">—</td>
+<td class="n"><b>2.50</b><br><span style="color:var(--mute)">100</span></td></tr>
+<tr><td><b>RBAC enforcement validation</b> <span style="color:var(--mute)">(50% of it)</span><br><span style="color:var(--mute)">WP-1.3b</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">1.50<br><span style="color:var(--mute)">60</span></td>
+<td class="n">—</td>
+<td class="n"><b>1.50</b><br><span style="color:var(--mute)">60</span></td></tr>
+<tr><td><b>Redaction test evidence and tuning</b><br><span style="color:var(--mute)">WP-1.3d</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">1.00<br><span style="color:var(--mute)">40</span></td>
+<td class="n">—</td>
+<td class="n">1.00<br><span style="color:var(--mute)">40</span></td>
+<td class="n"><b>2.00</b><br><span style="color:var(--mute)">80</span></td></tr>
+<tr><td><b>RBAC test suite</b><br><span style="color:var(--mute)">WP-1.4e</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">2.00<br><span style="color:var(--mute)">80</span></td>
+<td class="n"><b>2.00</b><br><span style="color:var(--mute)">80</span></td></tr>
+<tr><td><b>Concept curation to agent-ready</b><br><span style="color:var(--mute)">WP-1.2e</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">10.67<br><span style="color:var(--mute)">427</span></td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n"><b>10.67</b><br><span style="color:var(--mute)">427</span></td></tr>
+<tr class="tot"><td>Milestone total</td><td class="n"></td>
+<td class="n">0.50<br>20</td>
+<td class="n">14.67<br>587</td>
+<td class="n">10.50<br>420</td>
+<td class="n">5.50<br>220</td>
+<td class="n">31.17<br>1,247</td></tr>
+<tr><td style="color:var(--mute)">Full-time equivalents across the window</td><td class="n"></td>
+<td class="n" style="color:var(--mute)">0.07</td>
+<td class="n" style="color:var(--mute)">2.10</td>
+<td class="n" style="color:var(--mute)">1.50</td>
+<td class="n" style="color:var(--mute)">0.79</td>
+<td class="n" style="color:var(--mute)">4.45</td></tr>
+</tbody></table></div>
+<h2>Foundation tested against the <span class="j" data-t="live bar" data-d="Adobe&#x27;s four-part acceptance standard: at least 95% accuracy, under 8 seconds at the 95th percentile, at least 5 of 8 non-technical users succeeding unassisted, and zero access-control violations. Slide 34 of the deck.">live bar</span> and Chapter 2 priced</h2>
+<p class="kicker" style="color:var(--mute)">milestone A4 · slide 17 · slide 16</p>
+<div class="chips"><span class="chip t-foundation">Shared foundation</span><span class="chip sec">1.3 Access control and privacy</span><span class="chip sec">1.5 Targets and baselines</span></div>
+<p style="color:var(--mute);font-size:13.5px">Effort by BRD section: New 53%, Targets and baselines 32%, Access control and privacy 16%. Scope tier: Business-agnostic. Nothing here is attributable to a route to market: assessment, architecture, the context repository and the measurement baselines.</p>
+<p><b>weeks 12–16 · 5 weeks · 5 activities · 9.50 person-weeks · 380 person-hours</b></p>
+<p>Prove the foundation on the live bar and hand Chapter 2 a priced starting line.</p>
+<div class="box"><h3>Where this milestone comes from in the deck</h3><ul>
+<li style="max-width:none"><b>Slide 17</b> — <i>02 · brd chapter 1 · sixteen weeks, phase by phase</i>. phase column 4 of 4, &quot;WEEKS 12-16 · VALIDATE + PREPARE BUILD&quot;.</li>
+<li style="max-width:none"><b>Slide 16</b> — <i>02 · brd chapter 1 · the detailed plan</i>. stage gate at week 16, &quot;Chapter 2 scoped, staffed, and priced on Chapter 1 evidence&quot;.</li>
+</ul></div>
+<div class="scroll"><table class="wide"><thead><tr><th>Activity</th><th class="n">Ceiling</th>
+<th class="n">Program Lead</th>
+<th class="n">Enterprise AI Architect</th>
+<th class="n">Data Engineer</th>
+<th class="n">Eval Specialist</th>
+<th class="n">Activity total</th></tr><tr><th style="text-transform:none;font-weight:400">person-weeks above, person-hours below</th><th class="n">people at once</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th></tr></thead><tbody>
+<tr><td><b>Observed L3 AI-readiness plan</b><br><span style="color:var(--mute)">WP-1.5c</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">1.00<br><span style="color:var(--mute)">40</span></td>
+<td class="n">1.50<br><span style="color:var(--mute)">60</span></td>
+<td class="n">0.50<br><span style="color:var(--mute)">20</span></td>
+<td class="n"><b>3.00</b><br><span style="color:var(--mute)">120</span></td></tr>
+<tr><td><b>Foundation blueprint export pack</b><br><span style="color:var(--mute)">WP-N2</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">1.50<br><span style="color:var(--mute)">60</span></td>
+<td class="n">0.50<br><span style="color:var(--mute)">20</span></td>
+<td class="n">—</td>
+<td class="n"><b>2.00</b><br><span style="color:var(--mute)">80</span></td></tr>
+<tr><td><b>Chapter 2 scope, staffing and price lock</b><br><span style="color:var(--mute)">WP-N3</span></td><td class="n">2</td>
+<td class="n">0.50<br><span style="color:var(--mute)">20</span></td>
+<td class="n">1.00<br><span style="color:var(--mute)">40</span></td>
+<td class="n">—</td>
+<td class="n">0.50<br><span style="color:var(--mute)">20</span></td>
+<td class="n"><b>2.00</b><br><span style="color:var(--mute)">80</span></td></tr>
+<tr><td><b>IT Security evidence package</b> <span style="color:var(--mute)">(50% of it)</span><br><span style="color:var(--mute)">WP-1.3c</span></td><td class="n">1</td>
+<td class="n">0.25<br><span style="color:var(--mute)">10</span></td>
+<td class="n">—</td>
+<td class="n">1.25<br><span style="color:var(--mute)">50</span></td>
+<td class="n">—</td>
+<td class="n"><b>1.50</b><br><span style="color:var(--mute)">60</span></td></tr>
+<tr><td><b>Per-RTM foundation validation runs</b><br><span style="color:var(--mute)">WP-N1</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">1.00<br><span style="color:var(--mute)">40</span></td>
+<td class="n"><b>1.00</b><br><span style="color:var(--mute)">40</span></td></tr>
+<tr class="tot"><td>Milestone total</td><td class="n"></td>
+<td class="n">0.75<br>30</td>
+<td class="n">3.50<br>140</td>
+<td class="n">3.25<br>130</td>
+<td class="n">2.00<br>80</td>
+<td class="n">9.50<br>380</td></tr>
+<tr><td style="color:var(--mute)">Full-time equivalents across the window</td><td class="n"></td>
+<td class="n" style="color:var(--mute)">0.15</td>
+<td class="n" style="color:var(--mute)">0.70</td>
+<td class="n" style="color:var(--mute)">0.65</td>
+<td class="n" style="color:var(--mute)">0.40</td>
+<td class="n" style="color:var(--mute)">1.90</td></tr>
+</tbody></table></div>
+<h2>Chapter 1 total by seat</h2>
+<table><thead><tr><th>Seat</th><th class="n">Person-weeks</th><th class="n">Person-hours</th><th class="n">Full-time equivalents over the chapter</th><th class="n">Deck states</th><th class="n">Deviation</th></tr></thead><tbody>
+<tr><td>Program Lead <span style="color:var(--mute)">held</span></td><td class="n">4.00</td><td class="n">160</td><td class="n">0.25</td><td class="n">160</td><td class="n">held</td></tr>
+<tr><td>Enterprise AI Architect</td><td class="n">13.00</td><td class="n">520</td><td class="n">0.81</td><td class="n">192</td><td class="n"><b>+170.8%</b></td></tr>
+<tr><td>Context Architect</td><td class="n">22.17</td><td class="n">887</td><td class="n">1.39</td><td class="n">544</td><td class="n"><b>+63.0%</b></td></tr>
+<tr><td>Data Engineer</td><td class="n">20.75</td><td class="n">830</td><td class="n">1.30</td><td class="n">448</td><td class="n"><b>+85.3%</b></td></tr>
+<tr><td>Eval Specialist</td><td class="n">18.50</td><td class="n">740</td><td class="n">1.16</td><td class="n">456</td><td class="n"><b>+62.3%</b></td></tr>
+<tr class="tot"><td>Total</td><td class="n">78.42</td><td class="n">3,137</td><td class="n">4.90</td><td class="n">1,800</td><td class="n">+74.3%</td></tr>
+</tbody></table><div class="foot">Built from <code>staffing/ledger.json</code> and the deck anchors in <code>model.py</code>. No figure is typed into the prose; every one is computed. Person-week = 40 hours. Neither the deck nor the staffing analysis is modified.</div></section><section class="pg" id="ch2"><p class="kicker">chapter 2 · months 5–9 · time and materials</p>
+<h1>Chapter 2 · resource allocation by milestone and activity</h1>
+<p class="lede">Milestones in the order they start. For each activity, the <span class="j" data-t="person-week" data-d="One person working one five-day week, taken as 40 hours. It measures effort, not elapsed time: 10 person-weeks is two people for five weeks or five people for two weeks.">person-weeks</span> and person-hours each seat carries, totalled at activity level and at milestone level, then for the chapter.</p>
+<h2>Scope tiers — how business-facing each milestone is</h2>
+<p>Every milestone is tagged with the BRD sections it contributes to and with a tier. The tiers are the deck's own staging on slide 30: work is built once, proved on one route, then configured for the rest. The nearer a milestone sits to rollout, the more it earns a named route to market; the further away, the more it is shared capability that no single route can be charged for.</p>
+<table><thead><tr><th>Tier</th><th>What it means</th><th>Milestones in this chapter</th></tr></thead><tbody>
+<tr><td><span class="chip t-once">Built once</span></td><td>Shared capability. Slide 30: &quot;BUILD THE PATTERN ONCE&quot;. The harness, the front door, the four skills and the hub template, none of it rebuilt per route.</td><td>B0, B1, B3</td></tr>
+<tr><td><span class="chip t-pathfinder">Pathfinder route</span></td><td>One named route to market carries the whole pattern through acceptance. Slide 30 stage 02; slide 32 WAVE 01. SMB in the deck, illustrative.</td><td>B2</td></tr>
+<tr><td><span class="chip t-waves">All five routes</span></td><td>Slide 30 stage 03, &quot;CONFIGURE THE PATTERN PER RTM&quot;; slide 32 waves 02 to 04. Per-route configuration and certification.</td><td>B4</td></tr>
+</tbody></table>
+<h2>Milestone sequence</h2>
+<p>Windows are the deck's own. They overlap, which is why the milestone effort figures below sum to more than a flat crew across the chapter. The overlap is where the peak load sits and is shown rather than flattened.</p>
+<table><thead><tr><th>Milestone</th><th>Scope tier and BRD sections covered</th><th>Where it comes from in the deck</th><th>Window</th><th class="n">Activities</th><th class="n">Person-weeks</th><th class="n">Person-hours</th></tr></thead><tbody>
+<tr><td><b>Copilot front door routing to governed data under the asking user identity</b><br><span style="color:var(--mute)">B0</span></td><td><div class="chips tight"><span class="chip t-once">Built once</span><span class="chip sec">2.3 Single entry point</span></div></td><td><b>Slide 31</b> — 03 · brd chapter 2 · the detailed plan · three work streams on one clock<br><span style="color:var(--mute)">lane &quot;2.3 SINGLE ENTRY POINT&quot;, BUILD segment, and the note &quot;2.3 lands first because the 2.1 pilots stand on its routing&quot;</span><br><b>Slide 33</b> — 03 · brd chapter 2 · work stream by work stream<br><span style="color:var(--mute)">work stream &quot;SEQUENCED FIRST · 2.3 SINGLE ENTRY POINT&quot;</span></td><td>months 5–5.9<br><span style="color:var(--mute)">4 weeks</span></td><td class="n">5</td><td class="n">13.50</td><td class="n">540</td></tr>
+<tr><td><b>Four capability skills and the hub template built once</b><br><span style="color:var(--mute)">B1</span></td><td><div class="chips tight"><span class="chip t-once">Built once</span><span class="chip sec">2.1 Copilot capabilities</span><span class="chip sec">2.2 Knowledge hubs</span><span class="chip sec">2.3 Single entry point</span></div></td><td><b>Slide 30</b> — 03 · brd chapter 2 · the pathfinder pattern<br><span style="color:var(--mute)">stage &quot;01 · BUILD THE PATTERN ONCE, M5-7&quot;</span><br><b>Slide 33</b> — 03 · brd chapter 2 · work stream by work stream<br><span style="color:var(--mute)">work streams &quot;MONTHS 5-9 · 2.1 COPILOT CAPABILITIES&quot; and &quot;MONTHS 5-9 · 2.2 KNOWLEDGE HUBS&quot;</span></td><td>months 5–7<br><span style="color:var(--mute)">8 weeks 3 days</span></td><td class="n">11</td><td class="n">33.20</td><td class="n">1,328</td></tr>
+<tr><td><b>All four capabilities cleared on the pathfinder route</b><br><span style="color:var(--mute)">B2</span></td><td><div class="chips tight"><span class="chip t-pathfinder">Pathfinder route</span><span class="chip sec">2.1 Copilot capabilities</span><span class="chip sec">2.2 Knowledge hubs</span><span class="chip sec">2.3 Single entry point</span><span class="chip rtm">2.1 · SMB <i>wave 01</i></span></div></td><td><b>Slide 30</b> — 03 · brd chapter 2 · the pathfinder pattern<br><span style="color:var(--mute)">stage &quot;02 · PROVE IT IN THE PATHFINDER RTM, M7-8&quot;</span><br><b>Slide 32</b> — 03 · brd chapter 2 · the rollout, route by route<br><span style="color:var(--mute)">WAVE 01 · THE PATHFINDER, &quot;all four capabilities and one hub, taken end to end through live-bar acceptance in a single route&quot;</span></td><td>months 7–8<br><span style="color:var(--mute)">4 weeks 2 days</span></td><td class="n">6</td><td class="n">14.50</td><td class="n">580</td></tr>
+<tr><td><b>Session tracing, citation checks and cost ceilings enforced</b><br><span style="color:var(--mute)">B3</span></td><td><div class="chips tight"><span class="chip t-once">Built once</span><span class="chip sec">2.3 Single entry point</span><span class="chip sec">2.4 Observability and cost</span><span class="chip sec">2.5 Registry and lifecycle</span></div></td><td><b>Slide 33</b> — 03 · brd chapter 2 · work stream by work stream<br><span style="color:var(--mute)">work stream 2.3 activities: observability into Sentinel, RBAC and cost guardrails, skill lifecycle and anti-sprawl registry</span><br><b>Slide 31</b> — 03 · brd chapter 2 · the detailed plan · three work streams on one clock<br><span style="color:var(--mute)">lane &quot;2.3 SINGLE ENTRY POINT&quot;, SCALE segment</span></td><td>months 7.5–9<br><span style="color:var(--mute)">6 weeks 3 days</span></td><td class="n">9</td><td class="n">23.80</td><td class="n">952</td></tr>
+<tr><td><b>Remaining sixteen capability-route pairs configured and certified</b><br><span style="color:var(--mute)">B4</span></td><td><div class="chips tight"><span class="chip t-waves">All five routes</span><span class="chip sec">2.1 Copilot capabilities</span><span class="chip sec">2.2 Knowledge hubs</span><span class="chip sec">2.5 Registry and lifecycle</span><span class="chip rtm">2.1 · X-RTM <i>wave 02</i></span><span class="chip rtm">2.1 · CORP <i>wave 02</i></span><span class="chip rtm">2.1 · EDU <i>wave 03</i></span><span class="chip rtm">2.1 · Channel <i>wave 04</i></span></div></td><td><b>Slide 30</b> — 03 · brd chapter 2 · the pathfinder pattern<br><span style="color:var(--mute)">stage &quot;03 · CONFIGURE THE PATTERN PER RTM, M8+&quot;</span><br><b>Slide 32</b> — 03 · brd chapter 2 · the rollout, route by route<br><span style="color:var(--mute)">WAVE 02 nearest neighbours, WAVE 03 longer tail, WAVE 04 Channel on its own clock</span></td><td>months 8–9<br><span style="color:var(--mute)">4 weeks 2 days</span></td><td class="n">6</td><td class="n">15.50</td><td class="n">620</td></tr>
+<tr class="tot"><td>Chapter total, derived</td><td></td><td></td><td>17 weeks 2 days</td><td class="n">37</td><td class="n">100.50</td><td class="n">4,020</td></tr>
+</tbody></table>
+<h2>Copilot front door routing to governed data under the asking user identity</h2>
+<p class="kicker" style="color:var(--mute)">milestone B0 · slide 31 · slide 33</p>
+<div class="chips"><span class="chip t-once">Built once</span><span class="chip sec">2.3 Single entry point</span></div>
+<p style="color:var(--mute);font-size:13.5px">Effort by BRD section: Single entry point 89%, Access control and privacy 11%. Scope tier: Shared capability. Slide 30: &quot;BUILD THE PATTERN ONCE&quot;. The harness, the front door, the four skills and the hub template, none of it rebuilt per route.</p>
+<p><b>months 5–5.9 · 4 weeks · 5 activities · 13.50 person-weeks · 540 person-hours</b></p>
+<p>The front door lands first, because the capability pilots stand on its routing.</p>
+<div class="box"><h3>Where this milestone comes from in the deck</h3><ul>
+<li style="max-width:none"><b>Slide 31</b> — <i>03 · brd chapter 2 · the detailed plan · three work streams on one clock</i>. lane &quot;2.3 SINGLE ENTRY POINT&quot;, BUILD segment, and the note &quot;2.3 lands first because the 2.1 pilots stand on its routing&quot;.</li>
+<li style="max-width:none"><b>Slide 33</b> — <i>03 · brd chapter 2 · work stream by work stream</i>. work stream &quot;SEQUENCED FIRST · 2.3 SINGLE ENTRY POINT&quot;.</li>
+</ul></div>
+<div class="scroll"><table class="wide"><thead><tr><th>Activity</th><th class="n">Ceiling</th>
+<th class="n">Enterprise AI Architect</th>
+<th class="n">Data Engineer</th>
+<th class="n">AI Engineer</th>
+<th class="n">Activity total</th></tr><tr><th style="text-transform:none;font-weight:400">person-weeks above, person-hours below</th><th class="n">people at once</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th></tr></thead><tbody>
+<tr><td><b>RBAC enforcement validation</b> <span style="color:var(--mute)">(50% of it)</span><br><span style="color:var(--mute)">WP-1.3b</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">1.50<br><span style="color:var(--mute)">60</span></td>
+<td class="n">—</td>
+<td class="n"><b>1.50</b><br><span style="color:var(--mute)">60</span></td></tr>
+<tr><td><b>Copilot PoC review and verdict</b><br><span style="color:var(--mute)">WP-2.3a</span></td><td class="n">2</td>
+<td class="n">1.00<br><span style="color:var(--mute)">40</span></td>
+<td class="n">1.00<br><span style="color:var(--mute)">40</span></td>
+<td class="n">—</td>
+<td class="n"><b>2.00</b><br><span style="color:var(--mute)">80</span></td></tr>
+<tr><td><b>Databricks MCP connectors</b><br><span style="color:var(--mute)">WP-2.3b</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">2.00<br><span style="color:var(--mute)">80</span></td>
+<td class="n">2.00<br><span style="color:var(--mute)">80</span></td>
+<td class="n"><b>4.00</b><br><span style="color:var(--mute)">160</span></td></tr>
+<tr><td><b>Intent-routing orchestrator</b><br><span style="color:var(--mute)">WP-2.3c</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">4.00<br><span style="color:var(--mute)">160</span></td>
+<td class="n"><b>4.00</b><br><span style="color:var(--mute)">160</span></td></tr>
+<tr><td><b>Identity pass-through end to end</b><br><span style="color:var(--mute)">WP-2.3e</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">2.00<br><span style="color:var(--mute)">80</span></td>
+<td class="n">—</td>
+<td class="n"><b>2.00</b><br><span style="color:var(--mute)">80</span></td></tr>
+<tr class="tot"><td>Milestone total</td><td class="n"></td>
+<td class="n">1.00<br>40</td>
+<td class="n">6.50<br>260</td>
+<td class="n">6.00<br>240</td>
+<td class="n">13.50<br>540</td></tr>
+<tr><td style="color:var(--mute)">Full-time equivalents across the window</td><td class="n"></td>
+<td class="n" style="color:var(--mute)">0.26</td>
+<td class="n" style="color:var(--mute)">1.66</td>
+<td class="n" style="color:var(--mute)">1.53</td>
+<td class="n" style="color:var(--mute)">3.45</td></tr>
+</tbody></table></div>
+<h2>Four capability skills and the hub template built once</h2>
+<p class="kicker" style="color:var(--mute)">milestone B1 · slide 30 · slide 33</p>
+<div class="chips"><span class="chip t-once">Built once</span><span class="chip sec">2.1 Copilot capabilities</span><span class="chip sec">2.2 Knowledge hubs</span><span class="chip sec">2.3 Single entry point</span></div>
+<p style="color:var(--mute);font-size:13.5px">Effort by BRD section: Copilot capabilities 68%, Knowledge hubs 15%, Evaluation harness 10%, Single entry point 8%. Scope tier: Shared capability. Slide 30: &quot;BUILD THE PATTERN ONCE&quot;. The harness, the front door, the four skills and the hub template, none of it rebuilt per route.</p>
+<p><b>months 5–7 · 8 weeks 3 days · 11 activities · 33.20 person-weeks · 1,328 person-hours</b></p>
+<p>The pattern is built one time: four capability skills behind one entry point, the artifacts they produce, the surfaces users read, and the hub template — none of it rebuilt per route.</p>
+<div class="box"><h3>Where this milestone comes from in the deck</h3><ul>
+<li style="max-width:none"><b>Slide 30</b> — <i>03 · brd chapter 2 · the <span class="j" data-t="pathfinder" data-d="The one route to market taken end to end through acceptance first, so that the remaining four are configuration rather than rebuilds. Slides 30 and 32 of the deck.">pathfinder</span> pattern</i>. stage &quot;01 · BUILD THE PATTERN ONCE, M5-7&quot;.</li>
+<li style="max-width:none"><b>Slide 33</b> — <i>03 · brd chapter 2 · work stream by work stream</i>. work streams &quot;MONTHS 5-9 · 2.1 COPILOT CAPABILITIES&quot; and &quot;MONTHS 5-9 · 2.2 KNOWLEDGE HUBS&quot;.</li>
+</ul></div>
+<div class="scroll"><table class="wide"><thead><tr><th>Activity</th><th class="n">Ceiling</th>
+<th class="n">Enterprise AI Architect</th>
+<th class="n">Context Architect</th>
+<th class="n">Eval Specialist</th>
+<th class="n">AI Engineer</th>
+<th class="n">Activity total</th></tr><tr><th style="text-transform:none;font-weight:400">person-weeks above, person-hours below</th><th class="n">people at once</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th></tr></thead><tbody>
+<tr><td><b>Hub template definition</b><br><span style="color:var(--mute)">WP-2.2a</span></td><td class="n">2</td>
+<td class="n">1.50<br><span style="color:var(--mute)">60</span></td>
+<td class="n">1.50<br><span style="color:var(--mute)">60</span></td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n"><b>3.00</b><br><span style="color:var(--mute)">120</span></td></tr>
+<tr><td><b>Answer-key authoring</b><br><span style="color:var(--mute)">WP-1.4c</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">3.20<br><span style="color:var(--mute)">128</span></td>
+<td class="n">—</td>
+<td class="n"><b>3.20</b><br><span style="color:var(--mute)">128</span></td></tr>
+<tr><td><b>Skill framework and scaffold</b><br><span style="color:var(--mute)">WP-2.1a</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">3.00<br><span style="color:var(--mute)">120</span></td>
+<td class="n"><b>3.00</b><br><span style="color:var(--mute)">120</span></td></tr>
+<tr><td><b>Persona-framing engine</b><br><span style="color:var(--mute)">WP-2.3d</span></td><td class="n">1</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">2.50<br><span style="color:var(--mute)">100</span></td>
+<td class="n"><b>2.50</b><br><span style="color:var(--mute)">100</span></td></tr>
+<tr><td><b>Hub and front-door handoff boundary</b><br><span style="color:var(--mute)">WP-2.2b</span></td><td class="n">2</td>
+<td class="n">1.00<br><span style="color:var(--mute)">40</span></td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">1.00<br><span style="color:var(--mute)">40</span></td>
+<td class="n"><b>2.00</b><br><span style="color:var(--mute)">80</span></td></tr>
+<tr><td><b>Analyst operations skill</b><br><span style="color:var(--mute)">WP-2.1e</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">4.00<br><span style="color:var(--mute)">160</span></td>
+<td class="n"><b>4.00</b><br><span style="color:var(--mute)">160</span></td></tr>
+<tr><td><b>Artifact generators</b><br><span style="color:var(--mute)">WP-2.1f</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">3.50<br><span style="color:var(--mute)">140</span></td>
+<td class="n"><b>3.50</b><br><span style="color:var(--mute)">140</span></td></tr>
+<tr><td><b>Pipeline and bookings skill</b><br><span style="color:var(--mute)">WP-2.1b</span></td><td class="n">1</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">3.00<br><span style="color:var(--mute)">120</span></td>
+<td class="n"><b>3.00</b><br><span style="color:var(--mute)">120</span></td></tr>
+<tr><td><b>Retention risk skill</b><br><span style="color:var(--mute)">WP-2.1c</span></td><td class="n">1</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">3.00<br><span style="color:var(--mute)">120</span></td>
+<td class="n"><b>3.00</b><br><span style="color:var(--mute)">120</span></td></tr>
+<tr><td><b>Accounts and briefing skill</b><br><span style="color:var(--mute)">WP-2.1d</span></td><td class="n">1</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">3.00<br><span style="color:var(--mute)">120</span></td>
+<td class="n"><b>3.00</b><br><span style="color:var(--mute)">120</span></td></tr>
+<tr><td><b>Front-end surfaces and output templates</b><br><span style="color:var(--mute)">WP-2.1g</span></td><td class="n">1</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">3.00<br><span style="color:var(--mute)">120</span></td>
+<td class="n"><b>3.00</b><br><span style="color:var(--mute)">120</span></td></tr>
+<tr class="tot"><td>Milestone total</td><td class="n"></td>
+<td class="n">2.50<br>100</td>
+<td class="n">1.50<br>60</td>
+<td class="n">3.20<br>128</td>
+<td class="n">26.00<br>1,040</td>
+<td class="n">33.20<br>1,328</td></tr>
+<tr><td style="color:var(--mute)">Full-time equivalents across the window</td><td class="n"></td>
+<td class="n" style="color:var(--mute)">0.29</td>
+<td class="n" style="color:var(--mute)">0.17</td>
+<td class="n" style="color:var(--mute)">0.37</td>
+<td class="n" style="color:var(--mute)">2.99</td>
+<td class="n" style="color:var(--mute)">3.82</td></tr>
+</tbody></table></div>
+<h2>All four capabilities cleared on the pathfinder route</h2>
+<p class="kicker" style="color:var(--mute)">milestone B2 · slide 30 · slide 32</p>
+<div class="chips"><span class="chip t-pathfinder">Pathfinder route</span><span class="chip sec">2.1 Copilot capabilities</span><span class="chip sec">2.2 Knowledge hubs</span><span class="chip sec">2.3 Single entry point</span><span class="chip rtm">2.1 · SMB <i>wave 01</i></span></div>
+<p style="color:var(--mute);font-size:13.5px">Effort by BRD section: Evaluation harness 55%, Knowledge hubs 17%, Single entry point 14%, Copilot capabilities 14%. Scope tier: One named route to market carries the whole pattern through acceptance. Slide 30 stage 02; slide 32 WAVE 01. SMB in the deck, illustrative.</p>
+<p><b>months 7–8 · 4 weeks 2 days · 6 activities · 14.50 person-weeks · 580 person-hours</b></p>
+<p>One route takes all four capabilities and one hub end to end through acceptance. Everything after this is configuration.</p>
+<div class="box"><h3>Where this milestone comes from in the deck</h3><ul>
+<li style="max-width:none"><b>Slide 30</b> — <i>03 · brd chapter 2 · the pathfinder pattern</i>. stage &quot;02 · PROVE IT IN THE PATHFINDER RTM, M7-8&quot;.</li>
+<li style="max-width:none"><b>Slide 32</b> — <i>03 · brd chapter 2 · the rollout, route by route</i>. WAVE 01 · THE PATHFINDER, &quot;all four capabilities and one hub, taken end to end through live-bar acceptance in a single route&quot;.</li>
+</ul></div>
+<div class="scroll"><table class="wide"><thead><tr><th>Activity</th><th class="n">Ceiling</th>
+<th class="n">Context Architect</th>
+<th class="n">Eval Specialist</th>
+<th class="n">AI Engineer</th>
+<th class="n">Activity total</th></tr><tr><th style="text-transform:none;font-weight:400">person-weeks above, person-hours below</th><th class="n">people at once</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th></tr></thead><tbody>
+<tr><td><b>Human evaluation protocol and rounds</b><br><span style="color:var(--mute)">WP-1.4f</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">8.00<br><span style="color:var(--mute)">320</span></td>
+<td class="n">—</td>
+<td class="n"><b>8.00</b><br><span style="color:var(--mute)">320</span></td></tr>
+<tr><td><b>Routing-quality measurement</b><br><span style="color:var(--mute)">WP-2.3g</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">2.00<br><span style="color:var(--mute)">80</span></td>
+<td class="n">—</td>
+<td class="n"><b>2.00</b><br><span style="color:var(--mute)">80</span></td></tr>
+<tr><td><b>Hub exemplar builds</b> <span style="color:var(--mute)">(50% of it)</span><br><span style="color:var(--mute)">WP-2.2c</span></td><td class="n">2</td>
+<td class="n">1.00<br><span style="color:var(--mute)">40</span></td>
+<td class="n">—</td>
+<td class="n">0.50<br><span style="color:var(--mute)">20</span></td>
+<td class="n"><b>1.50</b><br><span style="color:var(--mute)">60</span></td></tr>
+<tr><td><b>Per-RTM skill configuration</b> <span style="color:var(--mute)">(20% of it)</span><br><span style="color:var(--mute)">WP-2.1h</span></td><td class="n">3</td>
+<td class="n">0.48<br><span style="color:var(--mute)">19</span></td>
+<td class="n">—</td>
+<td class="n">0.72<br><span style="color:var(--mute)">29</span></td>
+<td class="n"><b>1.20</b><br><span style="color:var(--mute)">48</span></td></tr>
+<tr><td><b>Hub readiness acceptance tests</b> <span style="color:var(--mute)">(50% of it)</span><br><span style="color:var(--mute)">WP-2.2e</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">1.00<br><span style="color:var(--mute)">40</span></td>
+<td class="n">—</td>
+<td class="n"><b>1.00</b><br><span style="color:var(--mute)">40</span></td></tr>
+<tr><td><b>Skill certification against the live bar</b> <span style="color:var(--mute)">(20% of it)</span><br><span style="color:var(--mute)">WP-2.1i</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">0.80<br><span style="color:var(--mute)">32</span></td>
+<td class="n">—</td>
+<td class="n"><b>0.80</b><br><span style="color:var(--mute)">32</span></td></tr>
+<tr class="tot"><td>Milestone total</td><td class="n"></td>
+<td class="n">1.48<br>59</td>
+<td class="n">11.80<br>472</td>
+<td class="n">1.22<br>49</td>
+<td class="n">14.50<br>580</td></tr>
+<tr><td style="color:var(--mute)">Full-time equivalents across the window</td><td class="n"></td>
+<td class="n" style="color:var(--mute)">0.34</td>
+<td class="n" style="color:var(--mute)">2.72</td>
+<td class="n" style="color:var(--mute)">0.28</td>
+<td class="n" style="color:var(--mute)">3.34</td></tr>
+</tbody></table></div>
+<h2>Session tracing, citation checks and cost ceilings enforced</h2>
+<p class="kicker" style="color:var(--mute)">milestone B3 · slide 33 · slide 31</p>
+<div class="chips"><span class="chip t-once">Built once</span><span class="chip sec">2.3 Single entry point</span><span class="chip sec">2.4 Observability and cost</span><span class="chip sec">2.5 Registry and lifecycle</span></div>
+<p style="color:var(--mute);font-size:13.5px">Effort by BRD section: Observability and cost 61%, Registry and lifecycle 22%, Single entry point 11%, Access control and privacy 6%. Scope tier: Shared capability. Slide 30: &quot;BUILD THE PATTERN ONCE&quot;. The harness, the front door, the four skills and the hub template, none of it rebuilt per route.</p>
+<p><b>months 7.5–9 · 6 weeks 3 days · 9 activities · 23.80 person-weeks · 952 person-hours</b></p>
+<p>Every session traced, every claim checked against a source, cost bounded, and the security evidence Adobe needs in order to publish.</p>
+<div class="box"><h3>Where this milestone comes from in the deck</h3><ul>
+<li style="max-width:none"><b>Slide 33</b> — <i>03 · brd chapter 2 · work stream by work stream</i>. work stream 2.3 activities: observability into Sentinel, RBAC and cost guardrails, skill lifecycle and anti-sprawl registry.</li>
+<li style="max-width:none"><b>Slide 31</b> — <i>03 · brd chapter 2 · the detailed plan · three work streams on one clock</i>. lane &quot;2.3 SINGLE ENTRY POINT&quot;, SCALE segment.</li>
+</ul></div>
+<div class="scroll"><table class="wide"><thead><tr><th>Activity</th><th class="n">Ceiling</th>
+<th class="n">Program Lead</th>
+<th class="n">Enterprise AI Architect</th>
+<th class="n">Context Architect</th>
+<th class="n">Data Engineer</th>
+<th class="n">AI Engineer</th>
+<th class="n">Activity total</th></tr><tr><th style="text-transform:none;font-weight:400">person-weeks above, person-hours below</th><th class="n">people at once</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th></tr></thead><tbody>
+<tr><td><b>Session and tool-call tracer</b><br><span style="color:var(--mute)">WP-2.4a</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">3.50<br><span style="color:var(--mute)">140</span></td>
+<td class="n">—</td>
+<td class="n"><b>3.50</b><br><span style="color:var(--mute)">140</span></td></tr>
+<tr><td><b>Cost telemetry from system tables</b><br><span style="color:var(--mute)">WP-2.4e</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">2.00<br><span style="color:var(--mute)">80</span></td>
+<td class="n">—</td>
+<td class="n"><b>2.00</b><br><span style="color:var(--mute)">80</span></td></tr>
+<tr><td><b>IT Security evidence package</b> <span style="color:var(--mute)">(50% of it)</span><br><span style="color:var(--mute)">WP-1.3c</span></td><td class="n">1</td>
+<td class="n">0.25<br><span style="color:var(--mute)">10</span></td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">1.25<br><span style="color:var(--mute)">50</span></td>
+<td class="n">—</td>
+<td class="n"><b>1.50</b><br><span style="color:var(--mute)">60</span></td></tr>
+<tr><td><b>Agent packaging and publishing</b><br><span style="color:var(--mute)">WP-2.3f</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">2.50<br><span style="color:var(--mute)">100</span></td>
+<td class="n"><b>2.50</b><br><span style="color:var(--mute)">100</span></td></tr>
+<tr><td><b>Citation validation and hallucination detection</b><br><span style="color:var(--mute)">WP-2.4b</span></td><td class="n">1</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">3.00<br><span style="color:var(--mute)">120</span></td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n"><b>3.00</b><br><span style="color:var(--mute)">120</span></td></tr>
+<tr><td><b>Azure Sentinel integration</b><br><span style="color:var(--mute)">WP-2.4c</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">3.00<br><span style="color:var(--mute)">120</span></td>
+<td class="n">—</td>
+<td class="n"><b>3.00</b><br><span style="color:var(--mute)">120</span></td></tr>
+<tr><td><b>Cost guardrail enforcer</b><br><span style="color:var(--mute)">WP-2.4d</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">3.00<br><span style="color:var(--mute)">120</span></td>
+<td class="n">—</td>
+<td class="n"><b>3.00</b><br><span style="color:var(--mute)">120</span></td></tr>
+<tr><td><b>Skill registry</b><br><span style="color:var(--mute)">WP-2.5a</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">3.00<br><span style="color:var(--mute)">120</span></td>
+<td class="n"><b>3.00</b><br><span style="color:var(--mute)">120</span></td></tr>
+<tr><td><b>Lifecycle and deprecation policy</b><br><span style="color:var(--mute)">WP-2.5b</span></td><td class="n">2</td>
+<td class="n">0.30<br><span style="color:var(--mute)">12</span></td>
+<td class="n">2.00<br><span style="color:var(--mute)">80</span></td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n"><b>2.30</b><br><span style="color:var(--mute)">92</span></td></tr>
+<tr class="tot"><td>Milestone total</td><td class="n"></td>
+<td class="n">0.55<br>22</td>
+<td class="n">2.00<br>80</td>
+<td class="n">3.00<br>120</td>
+<td class="n">12.75<br>510</td>
+<td class="n">5.50<br>220</td>
+<td class="n">23.80<br>952</td></tr>
+<tr><td style="color:var(--mute)">Full-time equivalents across the window</td><td class="n"></td>
+<td class="n" style="color:var(--mute)">0.08</td>
+<td class="n" style="color:var(--mute)">0.31</td>
+<td class="n" style="color:var(--mute)">0.46</td>
+<td class="n" style="color:var(--mute)">1.96</td>
+<td class="n" style="color:var(--mute)">0.84</td>
+<td class="n" style="color:var(--mute)">3.65</td></tr>
+</tbody></table></div>
+<h2>Remaining sixteen capability-route pairs configured and certified</h2>
+<p class="kicker" style="color:var(--mute)">milestone B4 · slide 30 · slide 32</p>
+<div class="chips"><span class="chip t-waves">All five routes</span><span class="chip sec">2.1 Copilot capabilities</span><span class="chip sec">2.2 Knowledge hubs</span><span class="chip sec">2.5 Registry and lifecycle</span><span class="chip rtm">2.1 · X-RTM <i>wave 02</i></span><span class="chip rtm">2.1 · CORP <i>wave 02</i></span><span class="chip rtm">2.1 · EDU <i>wave 03</i></span><span class="chip rtm">2.1 · Channel <i>wave 04</i></span></div>
+<p style="color:var(--mute);font-size:13.5px">Effort by BRD section: Copilot capabilities 52%, Knowledge hubs 29%, Registry and lifecycle 19%. Scope tier: Slide 30 stage 03, &quot;CONFIGURE THE PATTERN PER RTM&quot;; slide 32 waves 02 to 04. Per-route configuration and certification.</p>
+<p><b>months 8–9 · 4 weeks 2 days · 6 activities · 15.50 person-weeks · 620 person-hours</b></p>
+<p>The remaining routes onboard in waves. Context, personas, routing weights and test deltas move; the pattern is never rewritten.</p>
+<div class="box"><h3>Where this milestone comes from in the deck</h3><ul>
+<li style="max-width:none"><b>Slide 30</b> — <i>03 · brd chapter 2 · the pathfinder pattern</i>. stage &quot;03 · CONFIGURE THE PATTERN PER RTM, M8+&quot;.</li>
+<li style="max-width:none"><b>Slide 32</b> — <i>03 · brd chapter 2 · the rollout, route by route</i>. WAVE 02 nearest neighbours, WAVE 03 longer tail, WAVE 04 Channel on its own clock.</li>
+</ul></div>
+<div class="scroll"><table class="wide"><thead><tr><th>Activity</th><th class="n">Ceiling</th>
+<th class="n">Enterprise AI Architect</th>
+<th class="n">Context Architect</th>
+<th class="n">Eval Specialist</th>
+<th class="n">AI Engineer</th>
+<th class="n">Activity total</th></tr><tr><th style="text-transform:none;font-weight:400">person-weeks above, person-hours below</th><th class="n">people at once</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th><th class="n" style="text-transform:none;font-weight:400">pw / hrs</th></tr></thead><tbody>
+<tr><td><b>Per-RTM skill configuration</b> <span style="color:var(--mute)">(80% of it)</span><br><span style="color:var(--mute)">WP-2.1h</span></td><td class="n">3</td>
+<td class="n">—</td>
+<td class="n">1.92<br><span style="color:var(--mute)">77</span></td>
+<td class="n">—</td>
+<td class="n">2.88<br><span style="color:var(--mute)">115</span></td>
+<td class="n"><b>4.80</b><br><span style="color:var(--mute)">192</span></td></tr>
+<tr><td><b>Portable implementation blueprint</b><br><span style="color:var(--mute)">WP-2.2d</span></td><td class="n">1</td>
+<td class="n">2.00<br><span style="color:var(--mute)">80</span></td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n"><b>2.00</b><br><span style="color:var(--mute)">80</span></td></tr>
+<tr><td><b>Hub exemplar builds</b> <span style="color:var(--mute)">(50% of it)</span><br><span style="color:var(--mute)">WP-2.2c</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">1.00<br><span style="color:var(--mute)">40</span></td>
+<td class="n">—</td>
+<td class="n">0.50<br><span style="color:var(--mute)">20</span></td>
+<td class="n"><b>1.50</b><br><span style="color:var(--mute)">60</span></td></tr>
+<tr><td><b>Hub readiness acceptance tests</b> <span style="color:var(--mute)">(50% of it)</span><br><span style="color:var(--mute)">WP-2.2e</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">1.00<br><span style="color:var(--mute)">40</span></td>
+<td class="n">—</td>
+<td class="n"><b>1.00</b><br><span style="color:var(--mute)">40</span></td></tr>
+<tr><td><b>Skill certification against the live bar</b> <span style="color:var(--mute)">(80% of it)</span><br><span style="color:var(--mute)">WP-2.1i</span></td><td class="n">2</td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n">3.20<br><span style="color:var(--mute)">128</span></td>
+<td class="n">—</td>
+<td class="n"><b>3.20</b><br><span style="color:var(--mute)">128</span></td></tr>
+<tr><td><b>Agent consolidation roadmap</b><br><span style="color:var(--mute)">WP-2.5c</span></td><td class="n">2</td>
+<td class="n">1.50<br><span style="color:var(--mute)">60</span></td>
+<td class="n">1.50<br><span style="color:var(--mute)">60</span></td>
+<td class="n">—</td>
+<td class="n">—</td>
+<td class="n"><b>3.00</b><br><span style="color:var(--mute)">120</span></td></tr>
+<tr class="tot"><td>Milestone total</td><td class="n"></td>
+<td class="n">3.50<br>140</td>
+<td class="n">4.42<br>177</td>
+<td class="n">4.20<br>168</td>
+<td class="n">3.38<br>135</td>
+<td class="n">15.50<br>620</td></tr>
+<tr><td style="color:var(--mute)">Full-time equivalents across the window</td><td class="n"></td>
+<td class="n" style="color:var(--mute)">0.81</td>
+<td class="n" style="color:var(--mute)">1.02</td>
+<td class="n" style="color:var(--mute)">0.97</td>
+<td class="n" style="color:var(--mute)">0.78</td>
+<td class="n" style="color:var(--mute)">3.57</td></tr>
+</tbody></table></div>
+<h2>Chapter 2 total by seat</h2>
+<table><thead><tr><th>Seat</th><th class="n">Person-weeks</th><th class="n">Person-hours</th><th class="n">Full-time equivalents over the chapter</th><th class="n">Deck states</th><th class="n">Deviation</th></tr></thead><tbody>
+<tr><td>Program Lead <span style="color:var(--mute)">held</span></td><td class="n">4.25</td><td class="n">170</td><td class="n">0.24</td><td class="n">170</td><td class="n">held</td></tr>
+<tr><td>Enterprise AI Architect</td><td class="n">9.00</td><td class="n">360</td><td class="n">0.52</td><td class="n">210</td><td class="n"><b>+71.4%</b></td></tr>
+<tr><td>Context Architect</td><td class="n">10.40</td><td class="n">416</td><td class="n">0.60</td><td class="n">590</td><td class="n"><b>-29.5%</b></td></tr>
+<tr><td>Data Engineer</td><td class="n">19.25</td><td class="n">770</td><td class="n">1.11</td><td class="n">490</td><td class="n"><b>+57.1%</b></td></tr>
+<tr><td>Eval Specialist</td><td class="n">19.20</td><td class="n">768</td><td class="n">1.10</td><td class="n">550</td><td class="n"><b>+39.6%</b></td></tr>
+<tr><td>AI Engineer</td><td class="n">42.10</td><td class="n">1,684</td><td class="n">2.42</td><td class="n">690</td><td class="n"><b>+144.1%</b></td></tr>
+<tr class="tot"><td>Total</td><td class="n">104.20</td><td class="n">4,168</td><td class="n">6.00</td><td class="n">2,700</td><td class="n">+54.4%</td></tr>
+</tbody></table><div class="foot">Built from <code>staffing/ledger.json</code> and the deck anchors in <code>model.py</code>. No figure is typed into the prose; every one is computed. Person-week = 40 hours. Neither the deck nor the staffing analysis is modified.</div></section><section class="pg" id="sw1"><p class="kicker">chapter 1 · weeks 1–16</p>
+<h1>Chapter 1 · swimlane</h1>
+<p class="lede">One column per seat, so the chart shows who is working at the same moment and where a seat carries a stretch of the chapter alone.</p>
+<h2>How to read the chart</h2>
+<p>Time runs down the page, earliest at the top. The seats run across it. Each row is one activity, listed in the order it starts, grouped under its milestone. A bar in a seat's column means that seat works on that activity; the bar spans the weeks the activity runs, and the number on it is that seat's <span class="j" data-t="person-week" data-d="One person working one five-day week, taken as 40 hours. It measures effort, not elapsed time: 10 person-weeks is two people for five weeks or five people for two weeks.">person-weeks</span>. Hover any bar for its hours, its dates and its <span class="j" data-t="concurrency ceiling" data-d="The largest number of people who can usefully work one activity at the same time, recorded per package in the ledger. An activity at its ceiling cannot be made faster by adding people; it can only be started earlier.">concurrency ceiling</span>.</p>
+<div class="box"><h3>The activity timings on this chart are derived, not carried</h3><p style="max-width:none">The ledger times its activities against the original eight-milestone structure, which this plan replaces, so those timings do not apply. Each activity here runs for its effort divided by its concurrency ceiling, placed as early as its predecessors allow, inside its milestone's printed deck window. Effort and roles are carried from the ledger unchanged; only the start and finish are derived.</p></div>
+<h3>Legend</h3>
+<div class="leg"><span><i style="background:var(--s-eaa)"></i>Enterprise AI Architect</span><span><i style="background:var(--s-ca)"></i>Context Architect</span><span><i style="background:var(--s-dek)"></i>Data Engineer</span><span><i style="background:var(--s-evs)"></i>Eval Specialist</span><span><i style="background:var(--accent-soft);border:1px solid var(--line)"></i>milestone band</span></div>
+<p style="color:var(--mute)">Program Lead has no lane. Its 160 hours are held from the deck rather than derived per activity, so there is nothing to place on a timeline. It runs across the whole chapter at 0.25 <span class="j" data-t="full-time equivalents" data-d="Effort divided by elapsed time. 1.39 full-time equivalents means one person full time plus a second person for about two days a week. It is not a headcount.">full-time equivalents</span>.</p>
+<h2>Why most of the chart is empty</h2>
+<p>The chart is sparse, and that is a property of the work rather than a drawing fault. It is <b>not</b> sequential: at the busiest point <b>6 activities are running at once</b>, and 2.5 on average. Two things make the ink thin.</p>
+<table><thead><tr><th>Cause</th><th class="n">Measured</th><th>Effect on the chart</th></tr></thead><tbody>
+<tr><td>Activities are short against the chapter</td><td class="n">1 week 3 days mean, on a 16 weeks axis</td><td>Each bar fills about 10% of its row width. The other 90% is time when that activity is not running.</td></tr>
+<tr><td>Each activity uses few seats</td><td class="n">1.60 of 4 lanes</td><td>An activity with two seats leaves the other lanes blank on that row, by definition.</td></tr>
+<tr><td>Resulting ink coverage</td><td class="n">3.7%</td><td>One row per activity is what makes it readable; it is also what makes it sparse.</td></tr>
+</tbody></table>
+<p>The bars also cluster to the left of each milestone block, because every activity is placed as early as its predecessors allow. That is the earliest-start view, not a claim that the work stops afterwards — the slack sits to the right of each bar and is where the schedule can absorb delay. Read density down a lane for how hard a seat is worked, and read the seat-load table below the chart for the peak.</p>
+<h2>The chart</h2>
+<div class="scroll"><svg viewBox="0 0 1138 878" width="1138" height="878" style="min-width:1138px" role="img" aria-label="Chapter 1 swimlane">
+<text class="lb" x="400" y="26" style="font-weight:600">Enterprise AI Architect</text>
+<line class="grid" x1="400.0" y1="42" x2="400.0" y2="848"/>
+<line class="grid" x1="439.0" y1="42" x2="439.0" y2="848"/>
+<line class="grid" x1="478.0" y1="42" x2="478.0" y2="848"/>
+<line class="grid" x1="517.0" y1="42" x2="517.0" y2="848"/>
+<line class="grid" x1="556.0" y1="42" x2="556.0" y2="848"/>
+<text class="ax" x="400.0" y="864" text-anchor="middle">0</text>
+<text class="ax" x="478.0" y="864" text-anchor="middle">8</text>
+<text class="ax" x="556.0" y="864" text-anchor="middle">16</text>
+<text class="lb" x="578" y="26" style="font-weight:600">Context Architect</text>
+<line class="grid" x1="578.0" y1="42" x2="578.0" y2="848"/>
+<line class="grid" x1="617.0" y1="42" x2="617.0" y2="848"/>
+<line class="grid" x1="656.0" y1="42" x2="656.0" y2="848"/>
+<line class="grid" x1="695.0" y1="42" x2="695.0" y2="848"/>
+<line class="grid" x1="734.0" y1="42" x2="734.0" y2="848"/>
+<text class="ax" x="578.0" y="864" text-anchor="middle">0</text>
+<text class="ax" x="656.0" y="864" text-anchor="middle">8</text>
+<text class="ax" x="734.0" y="864" text-anchor="middle">16</text>
+<text class="lb" x="756" y="26" style="font-weight:600">Data Engineer</text>
+<line class="grid" x1="756.0" y1="42" x2="756.0" y2="848"/>
+<line class="grid" x1="795.0" y1="42" x2="795.0" y2="848"/>
+<line class="grid" x1="834.0" y1="42" x2="834.0" y2="848"/>
+<line class="grid" x1="873.0" y1="42" x2="873.0" y2="848"/>
+<line class="grid" x1="912.0" y1="42" x2="912.0" y2="848"/>
+<text class="ax" x="756.0" y="864" text-anchor="middle">0</text>
+<text class="ax" x="834.0" y="864" text-anchor="middle">8</text>
+<text class="ax" x="912.0" y="864" text-anchor="middle">16</text>
+<text class="lb" x="934" y="26" style="font-weight:600">Eval Specialist</text>
+<line class="grid" x1="934.0" y1="42" x2="934.0" y2="848"/>
+<line class="grid" x1="973.0" y1="42" x2="973.0" y2="848"/>
+<line class="grid" x1="1012.0" y1="42" x2="1012.0" y2="848"/>
+<line class="grid" x1="1051.0" y1="42" x2="1051.0" y2="848"/>
+<line class="grid" x1="1090.0" y1="42" x2="1090.0" y2="848"/>
+<text class="ax" x="934.0" y="864" text-anchor="middle">0</text>
+<text class="ax" x="1012.0" y="864" text-anchor="middle">8</text>
+<text class="ax" x="1090.0" y="864" text-anchor="middle">16</text>
+<text class="ax" x="0" y="864">weeks from the start of chapter 1</text>
+<text class="lb" x="0" y="26" style="font-weight:600">Activity, earliest first</text>
+<rect class="msband" x="0" y="70" width="1138" height="26" rx="4"/>
+<text class="ms" x="8" y="89">Current estate assessed and measurement baselines collected<tspan class="lbm" dx="10">A1 · slide 17 · slide 16 · weeks 1–4 · 4 weeks · 7 activities · 20.00 person-weeks</tspan></text>
+<text class="lb" x="8" y="120">Evaluation harness engine</text>
+<g><title>Evaluation harness engine (WP-1.4a). Duration 2 weeks, running from 0 days to 2 weeks measured from the start of chapter 1. Eval Specialist carries 4.00 person-weeks of it, 160 hours. At most 2 people can work it at once.</title><rect class="bar-evs" x="934.0" y="109" width="19.5" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="146">Current-state discovery</text>
+<g><title>Current-state discovery (WP-M2). Duration 1 week, running from 0 days to 1 week measured from the start of chapter 1. Enterprise AI Architect carries 1.50 person-weeks of it, 60 hours. At most 3 people can work it at once.</title><rect class="bar-eaa" x="400.0" y="135" width="9.8" height="14" rx="3"/>
+</g>
+<g><title>Current-state discovery (WP-M2). Duration 1 week, running from 0 days to 1 week measured from the start of chapter 1. Data Engineer carries 1.50 person-weeks of it, 60 hours. At most 3 people can work it at once.</title><rect class="bar-dek" x="756.0" y="135" width="9.8" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="172">Endorse-or-critique verdict matrix</text>
+<g><title>Endorse-or-critique verdict matrix (WP-1.1a). Duration 1 week 2 days, running from 1 week to 2 weeks 2 days measured from the start of chapter 1. Enterprise AI Architect carries 2.00 person-weeks of it, 80 hours. At most 2 people can work it at once.</title><rect class="bar-eaa" x="409.8" y="161" width="14.6" height="14" rx="3"/>
+</g>
+<g><title>Endorse-or-critique verdict matrix (WP-1.1a). Duration 1 week 2 days, running from 1 week to 2 weeks 2 days measured from the start of chapter 1. Data Engineer carries 1.00 person-weeks of it, 40 hours. At most 2 people can work it at once.</title><rect class="bar-dek" x="765.8" y="161" width="14.6" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="198">Context-layer validation and benchmarking</text>
+<g><title>Context-layer validation and benchmarking (WP-1.2a). Duration 1 week 1 day, running from 1 week to 2 weeks 1 day measured from the start of chapter 1. Enterprise AI Architect carries 1.50 person-weeks of it, 60 hours. At most 2 people can work it at once.</title><rect class="bar-eaa" x="409.8" y="187" width="12.2" height="14" rx="3"/>
+</g>
+<g><title>Context-layer validation and benchmarking (WP-1.2a). Duration 1 week 1 day, running from 1 week to 2 weeks 1 day measured from the start of chapter 1. Context Architect carries 1.00 person-weeks of it, 40 hours. At most 2 people can work it at once.</title><rect class="bar-ca" x="587.8" y="187" width="12.2" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="224">Baseline intake</text>
+<g><title>Baseline intake (WP-1.5b). Duration 1 week 2 days, running from 1 week to 2 weeks 2 days measured from the start of chapter 1. Eval Specialist carries 1.50 person-weeks of it, 60 hours. At most 1 people can work it at once.</title><rect class="bar-evs" x="943.8" y="213" width="14.6" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="250">Test-question generator and versioned sets</text>
+<g><title>Test-question generator and versioned sets (WP-1.4b). Duration 1 week 2 days, running from 2 weeks to 3 weeks 2 days measured from the start of chapter 1. Eval Specialist carries 3.00 person-weeks of it, 120 hours. At most 2 people can work it at once.</title><rect class="bar-evs" x="953.5" y="239" width="14.6" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="276">Target-setting framework</text>
+<g><title>Target-setting framework (WP-1.5a). Duration 1 week 2 days, running from 2 weeks 2 days to 4 weeks measured from the start of chapter 1. Enterprise AI Architect carries 1.00 person-weeks of it, 40 hours. At most 2 people can work it at once.</title><rect class="bar-eaa" x="424.4" y="265" width="14.6" height="14" rx="3"/>
+</g>
+<g><title>Target-setting framework (WP-1.5a). Duration 1 week 2 days, running from 2 weeks 2 days to 4 weeks measured from the start of chapter 1. Eval Specialist carries 2.00 person-weeks of it, 80 hours. At most 2 people can work it at once.</title><rect class="bar-evs" x="958.4" y="265" width="14.6" height="14" rx="3"/>
+</g>
+<rect class="msband" x="0" y="282" width="1138" height="26" rx="4"/>
+<text class="ms" x="8" y="301">Target-state architecture and Layer 2 gap-closure plan approved<tspan class="lbm" dx="10">A2 · slide 17 · weeks 4–8 · 5 weeks · 5 activities · 15.00 person-weeks</tspan></text>
+<text class="lb" x="8" y="332">Target-state architecture blueprint</text>
+<g><title>Target-state architecture blueprint (WP-1.1b). Duration 2 weeks, running from 3 weeks to 5 weeks measured from the start of chapter 1. Enterprise AI Architect carries 2.50 person-weeks of it, 100 hours. At most 2 people can work it at once.</title><rect class="bar-eaa" x="429.2" y="321" width="19.5" height="14" rx="3"/>
+</g>
+<g><title>Target-state architecture blueprint (WP-1.1b). Duration 2 weeks, running from 3 weeks to 5 weeks measured from the start of chapter 1. Data Engineer carries 1.50 person-weeks of it, 60 hours. At most 2 people can work it at once.</title><rect class="bar-dek" x="785.2" y="321" width="19.5" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="358">Context repository schema refinement</text>
+<g><title>Context repository schema refinement (WP-1.2b). Duration 1 week 2 days, running from 3 weeks to 4 weeks 2 days measured from the start of chapter 1. Context Architect carries 1.00 person-weeks of it, 40 hours. At most 2 people can work it at once.</title><rect class="bar-ca" x="607.2" y="347" width="14.6" height="14" rx="3"/>
+</g>
+<g><title>Context repository schema refinement (WP-1.2b). Duration 1 week 2 days, running from 3 weeks to 4 weeks 2 days measured from the start of chapter 1. Data Engineer carries 2.00 person-weeks of it, 80 hours. At most 2 people can work it at once.</title><rect class="bar-dek" x="785.2" y="347" width="14.6" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="384">L2 gap-closure plan and effort estimate</text>
+<g><title>L2 gap-closure plan and effort estimate (WP-1.1c). Duration 1 week, running from 3 weeks to 4 weeks measured from the start of chapter 1. Enterprise AI Architect carries 0.50 person-weeks of it, 20 hours. At most 2 people can work it at once.</title><rect class="bar-eaa" x="429.2" y="373" width="9.8" height="14" rx="3"/>
+</g>
+<g><title>L2 gap-closure plan and effort estimate (WP-1.1c). Duration 1 week, running from 3 weeks to 4 weeks measured from the start of chapter 1. Data Engineer carries 1.00 person-weeks of it, 40 hours. At most 2 people can work it at once.</title><rect class="bar-dek" x="785.2" y="373" width="9.8" height="14" rx="3"/>
+</g>
+<g><title>L2 gap-closure plan and effort estimate (WP-1.1c). Duration 1 week, running from 3 weeks to 4 weeks measured from the start of chapter 1. Eval Specialist carries 0.50 person-weeks of it, 20 hours. At most 2 people can work it at once.</title><rect class="bar-evs" x="963.2" y="373" width="9.8" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="410">Source-team onboarding</text>
+<g><title>Source-team onboarding (WP-1.2f). Duration 1 week, running from 3 weeks to 4 weeks measured from the start of chapter 1. Context Architect carries 1.50 person-weeks of it, 60 hours. At most 2 people can work it at once.</title><rect class="bar-ca" x="607.2" y="399" width="9.8" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="436">Sensitive-information detection and redacti…</text>
+<g><title>Sensitive-information detection and redaction (WP-1.3a). Duration 2 weeks, running from 4 weeks 2 days to 6 weeks 2 days measured from the start of chapter 1. Context Architect carries 4.00 person-weeks of it, 160 hours. At most 2 people can work it at once.</title><rect class="bar-ca" x="621.9" y="425" width="19.5" height="14" rx="3"/>
+</g>
+<rect class="msband" x="0" y="442" width="1138" height="26" rx="4"/>
+<text class="ms" x="8" y="461">Context repository built and concepts curated to agent-ready<tspan class="lbm" dx="10">A3 · slide 17 · slide 16 · weeks 7–13 · 7 weeks · 8 activities · 31.17 person-weeks</tspan></text>
+<text class="lb" x="8" y="492">Cross-functional ingestion connectors</text>
+<g><title>Cross-functional ingestion connectors (WP-1.2c). Duration 3 weeks, running from 6 weeks to 9 weeks measured from the start of chapter 1. Data Engineer carries 6.00 person-weeks of it, 240 hours. At most 2 people can work it at once.</title><rect class="bar-dek" x="814.5" y="481" width="29.2" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="518">Curation and review workflow</text>
+<g><title>Curation and review workflow (WP-1.2d). Duration 1 week 2 days, running from 6 weeks to 7 weeks 2 days measured from the start of chapter 1. Context Architect carries 3.00 person-weeks of it, 120 hours. At most 3 people can work it at once.</title><rect class="bar-ca" x="636.5" y="507" width="13.0" height="14" rx="3"/>
+</g>
+<g><title>Curation and review workflow (WP-1.2d). Duration 1 week 2 days, running from 6 weeks to 7 weeks 2 days measured from the start of chapter 1. Data Engineer carries 1.00 person-weeks of it, 40 hours. At most 3 people can work it at once.</title><rect class="bar-dek" x="814.5" y="507" width="13.0" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="544">Accuracy, latency and cost scoring</text>
+<g><title>Accuracy, latency and cost scoring (WP-1.4d). Duration 2 weeks 2 days, running from 6 weeks to 8 weeks 2 days measured from the start of chapter 1. Eval Specialist carries 2.50 person-weeks of it, 100 hours. At most 1 people can work it at once.</title><rect class="bar-evs" x="992.5" y="533" width="24.4" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="570">L3/L4 agent-ready views</text>
+<g><title>L3/L4 agent-ready views (WP-1.1i). Duration 1 week 1 day, running from 6 weeks to 7 weeks 1 day measured from the start of chapter 1. Enterprise AI Architect carries 0.50 person-weeks of it, 20 hours. At most 2 people can work it at once.</title><rect class="bar-eaa" x="458.5" y="559" width="12.2" height="14" rx="3"/>
+</g>
+<g><title>L3/L4 agent-ready views (WP-1.1i). Duration 1 week 1 day, running from 6 weeks to 7 weeks 1 day measured from the start of chapter 1. Data Engineer carries 2.00 person-weeks of it, 80 hours. At most 2 people can work it at once.</title><rect class="bar-dek" x="814.5" y="559" width="12.2" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="596">RBAC enforcement validation<tspan class="lbm" dx="8">50% of it</tspan></text>
+<g><title>RBAC enforcement validation (WP-1.3b). Duration 4 days, running from 6 weeks to 6 weeks 4 days measured from the start of chapter 1. Data Engineer carries 1.50 person-weeks of it, 60 hours. At most 2 people can work it at once.</title><rect class="bar-dek" x="814.5" y="585" width="9.0" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="622">Redaction test evidence and tuning</text>
+<g><title>Redaction test evidence and tuning (WP-1.3d). Duration 1 week, running from 6 weeks 2 days to 7 weeks 2 days measured from the start of chapter 1. Context Architect carries 1.00 person-weeks of it, 40 hours. At most 2 people can work it at once.</title><rect class="bar-ca" x="641.4" y="611" width="9.8" height="14" rx="3"/>
+</g>
+<g><title>Redaction test evidence and tuning (WP-1.3d). Duration 1 week, running from 6 weeks 2 days to 7 weeks 2 days measured from the start of chapter 1. Eval Specialist carries 1.00 person-weeks of it, 40 hours. At most 2 people can work it at once.</title><rect class="bar-evs" x="997.4" y="611" width="9.8" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="648">RBAC test suite</text>
+<g><title>RBAC test suite (WP-1.4e). Duration 1 week, running from 6 weeks 4 days to 7 weeks 4 days measured from the start of chapter 1. Eval Specialist carries 2.00 person-weeks of it, 80 hours. At most 2 people can work it at once.</title><rect class="bar-evs" x="999.8" y="637" width="9.8" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="674">Concept curation to agent-ready</text>
+<g><title>Concept curation to agent-ready (WP-1.2e). Duration 5 weeks 2 days, running from 7 weeks 3 days to 13 weeks measured from the start of chapter 1. Context Architect carries 10.67 person-weeks of it, 427 hours. At most 2 people can work it at once.</title><rect class="bar-ca" x="652.7" y="663" width="52.0" height="14" rx="3"/>
+<text class="onbar" x="656.7" y="674">10.67</text>
+</g>
+<rect class="msband" x="0" y="680" width="1138" height="26" rx="4"/>
+<text class="ms" x="8" y="699">Foundation tested against the live bar and Chapter 2 priced<tspan class="lbm" dx="10">A4 · slide 17 · slide 16 · weeks 12–16 · 5 weeks · 5 activities · 9.50 person-weeks</tspan></text>
+<text class="lb" x="8" y="730">Observed L3 AI-readiness plan</text>
+<g><title>Observed L3 AI-readiness plan (WP-1.5c). Duration 1 week 2 days, running from 11 weeks to 12 weeks 2 days measured from the start of chapter 1. Enterprise AI Architect carries 1.00 person-weeks of it, 40 hours. At most 2 people can work it at once.</title><rect class="bar-eaa" x="507.2" y="719" width="14.6" height="14" rx="3"/>
+</g>
+<g><title>Observed L3 AI-readiness plan (WP-1.5c). Duration 1 week 2 days, running from 11 weeks to 12 weeks 2 days measured from the start of chapter 1. Data Engineer carries 1.50 person-weeks of it, 60 hours. At most 2 people can work it at once.</title><rect class="bar-dek" x="863.2" y="719" width="14.6" height="14" rx="3"/>
+</g>
+<g><title>Observed L3 AI-readiness plan (WP-1.5c). Duration 1 week 2 days, running from 11 weeks to 12 weeks 2 days measured from the start of chapter 1. Eval Specialist carries 0.50 person-weeks of it, 20 hours. At most 2 people can work it at once.</title><rect class="bar-evs" x="1041.2" y="719" width="14.6" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="756">Foundation blueprint export pack</text>
+<g><title>Foundation blueprint export pack (WP-N2). Duration 1 week, running from 11 weeks to 12 weeks measured from the start of chapter 1. Enterprise AI Architect carries 1.50 person-weeks of it, 60 hours. At most 2 people can work it at once.</title><rect class="bar-eaa" x="507.2" y="745" width="9.8" height="14" rx="3"/>
+</g>
+<g><title>Foundation blueprint export pack (WP-N2). Duration 1 week, running from 11 weeks to 12 weeks measured from the start of chapter 1. Data Engineer carries 0.50 person-weeks of it, 20 hours. At most 2 people can work it at once.</title><rect class="bar-dek" x="863.2" y="745" width="9.8" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="782">Chapter 2 scope, staffing and price lock</text>
+<g><title>Chapter 2 scope, staffing and price lock (WP-N3). Duration 1 week, running from 11 weeks to 12 weeks measured from the start of chapter 1. Enterprise AI Architect carries 1.00 person-weeks of it, 40 hours. At most 2 people can work it at once.</title><rect class="bar-eaa" x="507.2" y="771" width="9.8" height="14" rx="3"/>
+</g>
+<g><title>Chapter 2 scope, staffing and price lock (WP-N3). Duration 1 week, running from 11 weeks to 12 weeks measured from the start of chapter 1. Eval Specialist carries 0.50 person-weeks of it, 20 hours. At most 2 people can work it at once.</title><rect class="bar-evs" x="1041.2" y="771" width="9.8" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="808">IT Security evidence package<tspan class="lbm" dx="8">50% of it</tspan></text>
+<g><title>IT Security evidence package (WP-1.3c). Duration 1 week 2 days, running from 11 weeks to 12 weeks 2 days measured from the start of chapter 1. Data Engineer carries 1.25 person-weeks of it, 50 hours. At most 1 people can work it at once.</title><rect class="bar-dek" x="863.2" y="797" width="14.6" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="834">Per-RTM foundation validation runs</text>
+<g><title>Per-RTM foundation validation runs (WP-N1). Duration 2 days, running from 11 weeks to 11 weeks 2 days measured from the start of chapter 1. Eval Specialist carries 1.00 person-weeks of it, 40 hours. At most 2 people can work it at once.</title><rect class="bar-evs" x="1041.2" y="823" width="9.0" height="14" rx="3"/>
+</g>
+</svg></div>
+<h2>Seat load across the chapter</h2>
+<p>Derived from the chart above. Peak is the most that seat is asked to supply in any one week; the average spreads the same effort across the whole chapter.</p>
+<table><thead><tr><th>Seat</th><th class="n">Person-weeks</th><th class="n">Person-hours</th><th class="n">Peak in any one week</th><th class="n">Average over the chapter</th><th class="n">Peak to average</th></tr></thead><tbody>
+<tr><td>Enterprise AI Architect</td><td class="n">13.00</td><td class="n">520</td><td class="n">3.17</td><td class="n">0.81</td><td class="n">3.90</td></tr>
+<tr><td>Context Architect</td><td class="n">22.17</td><td class="n">887</td><td class="n">4.25</td><td class="n">1.39</td><td class="n">3.07</td></tr>
+<tr><td>Data Engineer</td><td class="n">20.75</td><td class="n">830</td><td class="n">6.35</td><td class="n">1.30</td><td class="n">4.90</td></tr>
+<tr><td>Eval Specialist</td><td class="n">18.50</td><td class="n">740</td><td class="n">4.00</td><td class="n">1.16</td><td class="n">3.46</td></tr>
+</tbody></table>
+<p>A seat whose peak sits far above its average is being asked to arrive in a burst and then stand down. That gap is what a single stated allocation percentage on the deck cannot express.</p><div class="foot">Built from <code>staffing/ledger.json</code> and the deck anchors in <code>model.py</code>. No figure is typed into the prose; every one is computed. Person-week = 40 hours. Neither the deck nor the staffing analysis is modified.</div></section><section class="pg" id="sw2"><p class="kicker">chapter 2 · months 5–9</p>
+<h1>Chapter 2 · swimlane</h1>
+<p class="lede">One column per seat, so the chart shows who is working at the same moment and where a seat carries a stretch of the chapter alone.</p>
+<h2>How to read the chart</h2>
+<p>Time runs down the page, earliest at the top. The seats run across it. Each row is one activity, listed in the order it starts, grouped under its milestone. A bar in a seat's column means that seat works on that activity; the bar spans the weeks the activity runs, and the number on it is that seat's <span class="j" data-t="person-week" data-d="One person working one five-day week, taken as 40 hours. It measures effort, not elapsed time: 10 person-weeks is two people for five weeks or five people for two weeks.">person-weeks</span>. Hover any bar for its hours, its dates and its <span class="j" data-t="concurrency ceiling" data-d="The largest number of people who can usefully work one activity at the same time, recorded per package in the ledger. An activity at its ceiling cannot be made faster by adding people; it can only be started earlier.">concurrency ceiling</span>.</p>
+<div class="box"><h3>The activity timings on this chart are derived, not carried</h3><p style="max-width:none">The ledger times its activities against the original eight-milestone structure, which this plan replaces, so those timings do not apply. Each activity here runs for its effort divided by its concurrency ceiling, placed as early as its predecessors allow, inside its milestone's printed deck window. Effort and roles are carried from the ledger unchanged; only the start and finish are derived.</p></div>
+<h3>Legend</h3>
+<div class="leg"><span><i style="background:var(--s-eaa)"></i>Enterprise AI Architect</span><span><i style="background:var(--s-ca)"></i>Context Architect</span><span><i style="background:var(--s-dek)"></i>Data Engineer</span><span><i style="background:var(--s-evs)"></i>Eval Specialist</span><span><i style="background:var(--s-awe)"></i>AI Engineer</span><span><i style="background:var(--accent-soft);border:1px solid var(--line)"></i>milestone band</span></div>
+<p style="color:var(--mute)">Program Lead has no lane. Its 170 hours are held from the deck rather than derived per activity, so there is nothing to place on a timeline. It runs across the whole chapter at 0.24 <span class="j" data-t="full-time equivalents" data-d="Effort divided by elapsed time. 1.39 full-time equivalents means one person full time plus a second person for about two days a week. It is not a headcount.">full-time equivalents</span>.</p>
+<h2>Why most of the chart is empty</h2>
+<p>The chart is sparse, and that is a property of the work rather than a drawing fault. It is <b>not</b> sequential: at the busiest point <b>7 activities are running at once</b>, and 3.5 on average. Two things make the ink thin.</p>
+<table><thead><tr><th>Cause</th><th class="n">Measured</th><th>Effect on the chart</th></tr></thead><tbody>
+<tr><td>Activities are short against the chapter</td><td class="n">1 week 3 days mean, on a 17 weeks 2 days axis</td><td>Each bar fills about 9% of its row width. The other 90% is time when that activity is not running.</td></tr>
+<tr><td>Each activity uses few seats</td><td class="n">1.24 of 5 lanes</td><td>An activity with two seats leaves the other lanes blank on that row, by definition.</td></tr>
+<tr><td>Resulting ink coverage</td><td class="n">2.2%</td><td>One row per activity is what makes it readable; it is also what makes it sparse.</td></tr>
+</tbody></table>
+<p>The bars also cluster to the left of each milestone block, because every activity is placed as early as its predecessors allow. That is the earliest-start view, not a claim that the work stops afterwards — the slack sits to the right of each bar and is where the schedule can absorb delay. Read density down a lane for how hard a seat is worked, and read the seat-load table below the chart for the peak.</p>
+<h2>The chart</h2>
+<div class="scroll"><svg viewBox="0 0 1316 1220" width="1316" height="1220" style="min-width:1316px" role="img" aria-label="Chapter 2 swimlane">
+<text class="lb" x="400" y="26" style="font-weight:600">Enterprise AI Architect</text>
+<line class="grid" x1="400.0" y1="42" x2="400.0" y2="1190"/>
+<line class="grid" x1="439.0" y1="42" x2="439.0" y2="1190"/>
+<line class="grid" x1="478.0" y1="42" x2="478.0" y2="1190"/>
+<line class="grid" x1="517.0" y1="42" x2="517.0" y2="1190"/>
+<line class="grid" x1="556.0" y1="42" x2="556.0" y2="1190"/>
+<text class="ax" x="400.0" y="1206" text-anchor="middle">0</text>
+<text class="ax" x="478.0" y="1206" text-anchor="middle">9</text>
+<text class="ax" x="556.0" y="1206" text-anchor="middle">17</text>
+<text class="lb" x="578" y="26" style="font-weight:600">Context Architect</text>
+<line class="grid" x1="578.0" y1="42" x2="578.0" y2="1190"/>
+<line class="grid" x1="617.0" y1="42" x2="617.0" y2="1190"/>
+<line class="grid" x1="656.0" y1="42" x2="656.0" y2="1190"/>
+<line class="grid" x1="695.0" y1="42" x2="695.0" y2="1190"/>
+<line class="grid" x1="734.0" y1="42" x2="734.0" y2="1190"/>
+<text class="ax" x="578.0" y="1206" text-anchor="middle">0</text>
+<text class="ax" x="656.0" y="1206" text-anchor="middle">9</text>
+<text class="ax" x="734.0" y="1206" text-anchor="middle">17</text>
+<text class="lb" x="756" y="26" style="font-weight:600">Data Engineer</text>
+<line class="grid" x1="756.0" y1="42" x2="756.0" y2="1190"/>
+<line class="grid" x1="795.0" y1="42" x2="795.0" y2="1190"/>
+<line class="grid" x1="834.0" y1="42" x2="834.0" y2="1190"/>
+<line class="grid" x1="873.0" y1="42" x2="873.0" y2="1190"/>
+<line class="grid" x1="912.0" y1="42" x2="912.0" y2="1190"/>
+<text class="ax" x="756.0" y="1206" text-anchor="middle">0</text>
+<text class="ax" x="834.0" y="1206" text-anchor="middle">9</text>
+<text class="ax" x="912.0" y="1206" text-anchor="middle">17</text>
+<text class="lb" x="934" y="26" style="font-weight:600">Eval Specialist</text>
+<line class="grid" x1="934.0" y1="42" x2="934.0" y2="1190"/>
+<line class="grid" x1="973.0" y1="42" x2="973.0" y2="1190"/>
+<line class="grid" x1="1012.0" y1="42" x2="1012.0" y2="1190"/>
+<line class="grid" x1="1051.0" y1="42" x2="1051.0" y2="1190"/>
+<line class="grid" x1="1090.0" y1="42" x2="1090.0" y2="1190"/>
+<text class="ax" x="934.0" y="1206" text-anchor="middle">0</text>
+<text class="ax" x="1012.0" y="1206" text-anchor="middle">9</text>
+<text class="ax" x="1090.0" y="1206" text-anchor="middle">17</text>
+<text class="lb" x="1112" y="26" style="font-weight:600">AI Engineer</text>
+<line class="grid" x1="1112.0" y1="42" x2="1112.0" y2="1190"/>
+<line class="grid" x1="1151.0" y1="42" x2="1151.0" y2="1190"/>
+<line class="grid" x1="1190.0" y1="42" x2="1190.0" y2="1190"/>
+<line class="grid" x1="1229.0" y1="42" x2="1229.0" y2="1190"/>
+<line class="grid" x1="1268.0" y1="42" x2="1268.0" y2="1190"/>
+<text class="ax" x="1112.0" y="1206" text-anchor="middle">0</text>
+<text class="ax" x="1190.0" y="1206" text-anchor="middle">9</text>
+<text class="ax" x="1268.0" y="1206" text-anchor="middle">17</text>
+<text class="ax" x="0" y="1206">weeks from the start of chapter 2</text>
+<text class="lb" x="0" y="26" style="font-weight:600">Activity, earliest first</text>
+<rect class="msband" x="0" y="70" width="1316" height="26" rx="4"/>
+<text class="ms" x="8" y="89">Copilot front door routing to governed data under the asking user identity<tspan class="lbm" dx="10">B0 · slide 31 · slide 33 · months 5–5.9 · 4 weeks · 5 activities · 13.50 person-weeks</tspan></text>
+<text class="lb" x="8" y="120">RBAC enforcement validation<tspan class="lbm" dx="8">50% of it</tspan></text>
+<g><title>RBAC enforcement validation (WP-1.3b). Duration 4 days, running from 0 days to 4 days measured from the start of chapter 2. Data Engineer carries 1.50 person-weeks of it, 60 hours. At most 2 people can work it at once.</title><rect class="bar-dek" x="756.0" y="109" width="9.0" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="146">Copilot PoC review and verdict</text>
+<g><title>Copilot PoC review and verdict (WP-2.3a). Duration 1 week, running from 1 week to 2 weeks measured from the start of chapter 2. Enterprise AI Architect carries 1.00 person-weeks of it, 40 hours. At most 2 people can work it at once.</title><rect class="bar-eaa" x="409.0" y="135" width="9.0" height="14" rx="3"/>
+</g>
+<g><title>Copilot PoC review and verdict (WP-2.3a). Duration 1 week, running from 1 week to 2 weeks measured from the start of chapter 2. Data Engineer carries 1.00 person-weeks of it, 40 hours. At most 2 people can work it at once.</title><rect class="bar-dek" x="765.0" y="135" width="9.0" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="172">Databricks MCP connectors</text>
+<g><title>Databricks MCP connectors (WP-2.3b). Duration 2 weeks, running from 2 weeks to 4 weeks measured from the start of chapter 2. Data Engineer carries 2.00 person-weeks of it, 80 hours. At most 2 people can work it at once.</title><rect class="bar-dek" x="773.1" y="161" width="18.0" height="14" rx="3"/>
+</g>
+<g><title>Databricks MCP connectors (WP-2.3b). Duration 2 weeks, running from 2 weeks to 4 weeks measured from the start of chapter 2. AI Engineer carries 2.00 person-weeks of it, 80 hours. At most 2 people can work it at once.</title><rect class="bar-awe" x="1129.1" y="161" width="18.0" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="198">Intent-routing orchestrator</text>
+<g><title>Intent-routing orchestrator (WP-2.3c). Duration 2 weeks, running from 2 weeks to 4 weeks measured from the start of chapter 2. AI Engineer carries 4.00 person-weeks of it, 160 hours. At most 2 people can work it at once.</title><rect class="bar-awe" x="1129.1" y="187" width="18.0" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="224">Identity pass-through end to end</text>
+<g><title>Identity pass-through end to end (WP-2.3e). Duration 1 week, running from 3 weeks to 4 weeks measured from the start of chapter 2. Data Engineer carries 2.00 person-weeks of it, 80 hours. At most 2 people can work it at once.</title><rect class="bar-dek" x="782.1" y="213" width="9.0" height="14" rx="3"/>
+</g>
+<rect class="msband" x="0" y="230" width="1316" height="26" rx="4"/>
+<text class="ms" x="8" y="249">Four capability skills and the hub template built once<tspan class="lbm" dx="10">B1 · slide 30 · slide 33 · months 5–7 · 8 weeks 3 days · 11 activities · 33.20 person-weeks</tspan></text>
+<text class="lb" x="8" y="280">Hub template definition</text>
+<g><title>Hub template definition (WP-2.2a). Duration 1 week 2 days, running from 2 weeks 1 day to 3 weeks 4 days measured from the start of chapter 2. Enterprise AI Architect carries 1.50 person-weeks of it, 60 hours. At most 2 people can work it at once.</title><rect class="bar-eaa" x="420.2" y="269" width="13.5" height="14" rx="3"/>
+</g>
+<g><title>Hub template definition (WP-2.2a). Duration 1 week 2 days, running from 2 weeks 1 day to 3 weeks 4 days measured from the start of chapter 2. Context Architect carries 1.50 person-weeks of it, 60 hours. At most 2 people can work it at once.</title><rect class="bar-ca" x="598.2" y="269" width="13.5" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="306">Answer-key authoring</text>
+<g><title>Answer-key authoring (WP-1.4c). Duration 1 week 3 days, running from 3 weeks 2 days to 5 weeks measured from the start of chapter 2. Eval Specialist carries 3.20 person-weeks of it, 128 hours. At most 2 people can work it at once.</title><rect class="bar-evs" x="965.4" y="295" width="14.4" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="332">Skill framework and scaffold</text>
+<g><title>Skill framework and scaffold (WP-2.1a). Duration 1 week 2 days, running from 4 weeks to 5 weeks 2 days measured from the start of chapter 2. AI Engineer carries 3.00 person-weeks of it, 120 hours. At most 2 people can work it at once.</title><rect class="bar-awe" x="1147.1" y="321" width="13.5" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="358">Persona-framing engine</text>
+<g><title>Persona-framing engine (WP-2.3d). Duration 2 weeks 2 days, running from 4 weeks to 6 weeks 2 days measured from the start of chapter 2. AI Engineer carries 2.50 person-weeks of it, 100 hours. At most 1 people can work it at once.</title><rect class="bar-awe" x="1147.1" y="347" width="22.4" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="384">Hub and front-door handoff boundary</text>
+<g><title>Hub and front-door handoff boundary (WP-2.2b). Duration 1 week, running from 4 weeks to 5 weeks measured from the start of chapter 2. Enterprise AI Architect carries 1.00 person-weeks of it, 40 hours. At most 2 people can work it at once.</title><rect class="bar-eaa" x="435.1" y="373" width="9.0" height="14" rx="3"/>
+</g>
+<g><title>Hub and front-door handoff boundary (WP-2.2b). Duration 1 week, running from 4 weeks to 5 weeks measured from the start of chapter 2. AI Engineer carries 1.00 person-weeks of it, 40 hours. At most 2 people can work it at once.</title><rect class="bar-awe" x="1147.1" y="373" width="9.0" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="410">Analyst operations skill</text>
+<g><title>Analyst operations skill (WP-2.1e). Duration 2 weeks, running from 5 weeks 2 days to 7 weeks 2 days measured from the start of chapter 2. AI Engineer carries 4.00 person-weeks of it, 160 hours. At most 2 people can work it at once.</title><rect class="bar-awe" x="1160.6" y="399" width="18.0" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="436">Artifact generators</text>
+<g><title>Artifact generators (WP-2.1f). Duration 1 week 4 days, running from 5 weeks 2 days to 7 weeks 1 day measured from the start of chapter 2. AI Engineer carries 3.50 person-weeks of it, 140 hours. At most 2 people can work it at once.</title><rect class="bar-awe" x="1160.6" y="425" width="15.7" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="462">Pipeline and bookings skill</text>
+<g><title>Pipeline and bookings skill (WP-2.1b). Duration 3 weeks, running from 5 weeks 2 days to 8 weeks 2 days measured from the start of chapter 2. AI Engineer carries 3.00 person-weeks of it, 120 hours. At most 1 people can work it at once.</title><rect class="bar-awe" x="1160.6" y="451" width="26.9" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="488">Retention risk skill</text>
+<g><title>Retention risk skill (WP-2.1c). Duration 3 weeks, running from 5 weeks 2 days to 8 weeks 2 days measured from the start of chapter 2. AI Engineer carries 3.00 person-weeks of it, 120 hours. At most 1 people can work it at once.</title><rect class="bar-awe" x="1160.6" y="477" width="26.9" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="514">Accounts and briefing skill</text>
+<g><title>Accounts and briefing skill (WP-2.1d). Duration 3 weeks, running from 5 weeks 2 days to 8 weeks 2 days measured from the start of chapter 2. AI Engineer carries 3.00 person-weeks of it, 120 hours. At most 1 people can work it at once.</title><rect class="bar-awe" x="1160.6" y="503" width="26.9" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="540">Front-end surfaces and output templates</text>
+<g><title>Front-end surfaces and output templates (WP-2.1g). Duration 3 weeks, running from 5 weeks 3 days to 8 weeks 3 days measured from the start of chapter 2. AI Engineer carries 3.00 person-weeks of it, 120 hours. At most 1 people can work it at once.</title><rect class="bar-awe" x="1163.1" y="529" width="26.9" height="14" rx="3"/>
+</g>
+<rect class="msband" x="0" y="546" width="1316" height="26" rx="4"/>
+<text class="ms" x="8" y="565">All four capabilities cleared on the pathfinder route<tspan class="lbm" dx="10">B2 · slide 30 · slide 32 · months 7–8 · 4 weeks 2 days · 6 activities · 14.50 person-weeks</tspan></text>
+<text class="lb" x="8" y="596">Human evaluation protocol and rounds</text>
+<g><title>Human evaluation protocol and rounds (WP-1.4f). Duration 4 weeks, running from 8 weeks 3 days to 12 weeks 3 days measured from the start of chapter 2. Eval Specialist carries 8.00 person-weeks of it, 320 hours. At most 2 people can work it at once.</title><rect class="bar-evs" x="1012.0" y="585" width="35.9" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="622">Routing-quality measurement</text>
+<g><title>Routing-quality measurement (WP-2.3g). Duration 1 week, running from 8 weeks 3 days to 9 weeks 3 days measured from the start of chapter 2. Eval Specialist carries 2.00 person-weeks of it, 80 hours. At most 2 people can work it at once.</title><rect class="bar-evs" x="1012.0" y="611" width="9.0" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="648">Hub exemplar builds<tspan class="lbm" dx="8">50% of it</tspan></text>
+<g><title>Hub exemplar builds (WP-2.2c). Duration 4 days, running from 8 weeks 3 days to 9 weeks 2 days measured from the start of chapter 2. Context Architect carries 1.00 person-weeks of it, 40 hours. At most 2 people can work it at once.</title><rect class="bar-ca" x="656.0" y="637" width="9.0" height="14" rx="3"/>
+</g>
+<g><title>Hub exemplar builds (WP-2.2c). Duration 4 days, running from 8 weeks 3 days to 9 weeks 2 days measured from the start of chapter 2. AI Engineer carries 0.50 person-weeks of it, 20 hours. At most 2 people can work it at once.</title><rect class="bar-awe" x="1190.0" y="637" width="9.0" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="674">Per-RTM skill configuration<tspan class="lbm" dx="8">20% of it</tspan></text>
+<g><title>Per-RTM skill configuration (WP-2.1h). Duration 2 days, running from 8 weeks 3 days to 9 weeks measured from the start of chapter 2. Context Architect carries 0.48 person-weeks of it, 19 hours. At most 3 people can work it at once.</title><rect class="bar-ca" x="656.0" y="663" width="9.0" height="14" rx="3"/>
+</g>
+<g><title>Per-RTM skill configuration (WP-2.1h). Duration 2 days, running from 8 weeks 3 days to 9 weeks measured from the start of chapter 2. AI Engineer carries 0.72 person-weeks of it, 29 hours. At most 3 people can work it at once.</title><rect class="bar-awe" x="1190.0" y="663" width="9.0" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="700">Hub readiness acceptance tests<tspan class="lbm" dx="8">50% of it</tspan></text>
+<g><title>Hub readiness acceptance tests (WP-2.2e). Duration 2 days, running from 9 weeks 2 days to 10 weeks measured from the start of chapter 2. Eval Specialist carries 1.00 person-weeks of it, 40 hours. At most 2 people can work it at once.</title><rect class="bar-evs" x="1018.7" y="689" width="9.0" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="726">Skill certification against the live bar<tspan class="lbm" dx="8">20% of it</tspan></text>
+<g><title>Skill certification against the live bar (WP-2.1i). Duration 2 days, running from 12 weeks 3 days to 13 weeks measured from the start of chapter 2. Eval Specialist carries 0.80 person-weeks of it, 32 hours. At most 2 people can work it at once.</title><rect class="bar-evs" x="1047.4" y="715" width="9.0" height="14" rx="3"/>
+</g>
+<rect class="msband" x="0" y="732" width="1316" height="26" rx="4"/>
+<text class="ms" x="8" y="751">Session tracing, citation checks and cost ceilings enforced<tspan class="lbm" dx="10">B3 · slide 33 · slide 31 · months 7.5–9 · 6 weeks 3 days · 9 activities · 23.80 person-weeks</tspan></text>
+<text class="lb" x="8" y="782">Session and tool-call tracer</text>
+<g><title>Session and tool-call tracer (WP-2.4a). Duration 1 week 4 days, running from 10 weeks 4 days to 12 weeks 3 days measured from the start of chapter 2. Data Engineer carries 3.50 person-weeks of it, 140 hours. At most 2 people can work it at once.</title><rect class="bar-dek" x="853.5" y="771" width="15.7" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="808">Cost telemetry from system tables</text>
+<g><title>Cost telemetry from system tables (WP-2.4e). Duration 1 week, running from 10 weeks 4 days to 11 weeks 4 days measured from the start of chapter 2. Data Engineer carries 2.00 person-weeks of it, 80 hours. At most 2 people can work it at once.</title><rect class="bar-dek" x="853.5" y="797" width="9.0" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="834">IT Security evidence package<tspan class="lbm" dx="8">50% of it</tspan></text>
+<g><title>IT Security evidence package (WP-1.3c). Duration 1 week 2 days, running from 10 weeks 4 days to 12 weeks 2 days measured from the start of chapter 2. Data Engineer carries 1.25 person-weeks of it, 50 hours. At most 1 people can work it at once.</title><rect class="bar-dek" x="853.5" y="823" width="13.5" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="860">Agent packaging and publishing</text>
+<g><title>Agent packaging and publishing (WP-2.3f). Duration 1 week 1 day, running from 12 weeks 2 days to 13 weeks 4 days measured from the start of chapter 2. AI Engineer carries 2.50 person-weeks of it, 100 hours. At most 2 people can work it at once.</title><rect class="bar-awe" x="1224.2" y="849" width="11.2" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="886">Citation validation and hallucination detec…</text>
+<g><title>Citation validation and hallucination detection (WP-2.4b). Duration 3 weeks, running from 12 weeks 3 days to 15 weeks 3 days measured from the start of chapter 2. Context Architect carries 3.00 person-weeks of it, 120 hours. At most 1 people can work it at once.</title><rect class="bar-ca" x="691.2" y="875" width="26.9" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="912">Azure Sentinel integration</text>
+<g><title>Azure Sentinel integration (WP-2.4c). Duration 1 week 2 days, running from 12 weeks 3 days to 14 weeks 1 day measured from the start of chapter 2. Data Engineer carries 3.00 person-weeks of it, 120 hours. At most 2 people can work it at once.</title><rect class="bar-dek" x="869.2" y="901" width="13.5" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="938">Cost guardrail enforcer</text>
+<g><title>Cost guardrail enforcer (WP-2.4d). Duration 1 week 2 days, running from 12 weeks 3 days to 14 weeks 1 day measured from the start of chapter 2. Data Engineer carries 3.00 person-weeks of it, 120 hours. At most 2 people can work it at once.</title><rect class="bar-dek" x="869.2" y="927" width="13.5" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="964">Skill registry</text>
+<g><title>Skill registry (WP-2.5a). Duration 1 week 2 days, running from 13 weeks 4 days to 15 weeks 1 day measured from the start of chapter 2. AI Engineer carries 3.00 person-weeks of it, 120 hours. At most 2 people can work it at once.</title><rect class="bar-awe" x="1235.4" y="953" width="13.5" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="990">Lifecycle and deprecation policy</text>
+<g><title>Lifecycle and deprecation policy (WP-2.5b). Duration 1 week 1 day, running from 15 weeks 1 day to 16 weeks 2 days measured from the start of chapter 2. Enterprise AI Architect carries 2.00 person-weeks of it, 80 hours. At most 2 people can work it at once.</title><rect class="bar-eaa" x="536.9" y="979" width="10.3" height="14" rx="3"/>
+</g>
+<rect class="msband" x="0" y="996" width="1316" height="26" rx="4"/>
+<text class="ms" x="8" y="1015">Remaining sixteen capability-route pairs configured and certified<tspan class="lbm" dx="10">B4 · slide 30 · slide 32 · months 8–9 · 4 weeks 2 days · 6 activities · 15.50 person-weeks</tspan></text>
+<text class="lb" x="8" y="1046">Per-RTM skill configuration<tspan class="lbm" dx="8">80% of it</tspan></text>
+<g><title>Per-RTM skill configuration (WP-2.1h). Duration 1 week 3 days, running from 13 weeks to 14 weeks 3 days measured from the start of chapter 2. Context Architect carries 1.92 person-weeks of it, 77 hours. At most 3 people can work it at once.</title><rect class="bar-ca" x="695.0" y="1035" width="14.4" height="14" rx="3"/>
+</g>
+<g><title>Per-RTM skill configuration (WP-2.1h). Duration 1 week 3 days, running from 13 weeks to 14 weeks 3 days measured from the start of chapter 2. AI Engineer carries 2.88 person-weeks of it, 115 hours. At most 3 people can work it at once.</title><rect class="bar-awe" x="1229.0" y="1035" width="14.4" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="1072">Portable implementation blueprint</text>
+<g><title>Portable implementation blueprint (WP-2.2d). Duration 2 weeks, running from 13 weeks to 15 weeks measured from the start of chapter 2. Enterprise AI Architect carries 2.00 person-weeks of it, 80 hours. At most 1 people can work it at once.</title><rect class="bar-eaa" x="517.0" y="1061" width="18.0" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="1098">Hub exemplar builds<tspan class="lbm" dx="8">50% of it</tspan></text>
+<g><title>Hub exemplar builds (WP-2.2c). Duration 4 days, running from 13 weeks to 13 weeks 4 days measured from the start of chapter 2. Context Architect carries 1.00 person-weeks of it, 40 hours. At most 2 people can work it at once.</title><rect class="bar-ca" x="695.0" y="1087" width="9.0" height="14" rx="3"/>
+</g>
+<g><title>Hub exemplar builds (WP-2.2c). Duration 4 days, running from 13 weeks to 13 weeks 4 days measured from the start of chapter 2. AI Engineer carries 0.50 person-weeks of it, 20 hours. At most 2 people can work it at once.</title><rect class="bar-awe" x="1229.0" y="1087" width="9.0" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="1124">Hub readiness acceptance tests<tspan class="lbm" dx="8">50% of it</tspan></text>
+<g><title>Hub readiness acceptance tests (WP-2.2e). Duration 2 days, running from 13 weeks 4 days to 14 weeks 1 day measured from the start of chapter 2. Eval Specialist carries 1.00 person-weeks of it, 40 hours. At most 2 people can work it at once.</title><rect class="bar-evs" x="1057.7" y="1113" width="9.0" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="1150">Skill certification against the live bar<tspan class="lbm" dx="8">80% of it</tspan></text>
+<g><title>Skill certification against the live bar (WP-2.1i). Duration 1 week 3 days, running from 14 weeks 3 days to 16 weeks 1 day measured from the start of chapter 2. Eval Specialist carries 3.20 person-weeks of it, 128 hours. At most 2 people can work it at once.</title><rect class="bar-evs" x="1065.4" y="1139" width="14.4" height="14" rx="3"/>
+</g>
+<text class="lb" x="8" y="1176">Agent consolidation roadmap</text>
+<g><title>Agent consolidation roadmap (WP-2.5c). Duration 1 week 2 days, running from 15 weeks 1 day to 16 weeks 4 days measured from the start of chapter 2. Enterprise AI Architect carries 1.50 person-weeks of it, 60 hours. At most 2 people can work it at once.</title><rect class="bar-eaa" x="536.9" y="1165" width="13.5" height="14" rx="3"/>
+</g>
+<g><title>Agent consolidation roadmap (WP-2.5c). Duration 1 week 2 days, running from 15 weeks 1 day to 16 weeks 4 days measured from the start of chapter 2. Context Architect carries 1.50 person-weeks of it, 60 hours. At most 2 people can work it at once.</title><rect class="bar-ca" x="714.9" y="1165" width="13.5" height="14" rx="3"/>
+</g>
+</svg></div>
+<h2>Seat load across the chapter</h2>
+<p>Derived from the chart above. Peak is the most that seat is asked to supply in any one week; the average spreads the same effort across the whole chapter.</p>
+<table><thead><tr><th>Seat</th><th class="n">Person-weeks</th><th class="n">Person-hours</th><th class="n">Peak in any one week</th><th class="n">Average over the chapter</th><th class="n">Peak to average</th></tr></thead><tbody>
+<tr><td>Enterprise AI Architect</td><td class="n">9.00</td><td class="n">360</td><td class="n">2.74</td><td class="n">0.52</td><td class="n">5.29</td></tr>
+<tr><td>Context Architect</td><td class="n">10.40</td><td class="n">416</td><td class="n">3.53</td><td class="n">0.60</td><td class="n">5.90</td></tr>
+<tr><td>Data Engineer</td><td class="n">19.25</td><td class="n">770</td><td class="n">4.83</td><td class="n">1.11</td><td class="n">4.36</td></tr>
+<tr><td>Eval Specialist</td><td class="n">19.20</td><td class="n">768</td><td class="n">6.00</td><td class="n">1.10</td><td class="n">5.43</td></tr>
+<tr><td>AI Engineer</td><td class="n">42.10</td><td class="n">1,684</td><td class="n">9.00</td><td class="n">2.42</td><td class="n">3.72</td></tr>
+</tbody></table>
+<p>A seat whose peak sits far above its average is being asked to arrive in a burst and then stand down. That gap is what a single stated allocation percentage on the deck cannot express.</p><div class="foot">Built from <code>staffing/ledger.json</code> and the deck anchors in <code>model.py</code>. No figure is typed into the prose; every one is computed. Person-week = 40 hours. Neither the deck nor the staffing analysis is modified.</div></section><section class="pg" id="flow"><p class="kicker">chapters 1 and 2 combined</p>
+<h1>What must run in sequence, and what can run at the same time</h1>
+<p class="lede">All nine milestones across both chapters on one dependency chart, so the work that sets the end date is separable from the work that only needs people.</p>
+<h2>How to read the chart</h2>
+<p>Each box is one milestone. An arrow means the work in the earlier box has to finish before the work the arrow feeds can start, and the label on the arrow names what passes along it. Time runs down the page. <b>Boxes drawn on the same row have no dependency between them, so they can run at the same time if people are available.</b></p>
+<p>Arrows drawn heavier and in the accent colour are on the critical path — the sequence where each activity cannot start until the one before it finishes, and the only sequence that sets the end date. Every other arrow is off the critical path: a real dependency, but one with slack behind it.</p>
+<h3>Legend — what each mark means</h3>
+<h4 style="font:600 13px/1.4 ui-sans-serif,system-ui;margin:14px 0 4px;color:var(--mute);letter-spacing:.04em;text-transform:uppercase">Connectors</h4>
+<div class="leg blocks"><span><svg width="34" height="12" style="flex:0 0 34px;margin-top:3px"><line x1="0" y1="6" x2="26" y2="6" stroke="var(--accent)" stroke-width="2.4"/><path d="M32 6 l-6 -4 v8 z" fill="var(--accent)"/></svg><span><b>On the critical path.</b> Each activity it feeds cannot start until the one before it finishes. Adding people does not shorten this.</span></span><span><svg width="34" height="12" style="flex:0 0 34px;margin-top:3px"><line x1="0" y1="6" x2="26" y2="6" stroke="var(--mute)" stroke-width="1.4" opacity=".75"/><path d="M32 6 l-6 -4 v8 z" fill="var(--mute)" opacity=".75"/></svg><span><b>Dependency with slack behind it.</b> Real, but delaying it does not move the end date.</span></span><span><svg width="34" height="12" style="flex:0 0 34px;margin-top:3px"><line x1="2" y1="10" x2="30" y2="2" stroke="var(--mute)" stroke-width="1" stroke-dasharray="2 2" opacity=".55"/></svg><span><b>Leader line.</b> Ties a label back to its own arrow where the label had to move aside to stay legible.</span></span><span><svg width="34" height="12" style="flex:0 0 34px;margin-top:3px"><rect x="0" y="1" width="34" height="11" rx="2" fill="none" stroke="var(--line)"/><text x="17" y="10" font-size="9" text-anchor="middle" fill="#a65add">label</text></svg><span><b>Label ink matches the box the arrow leaves.</b> A purple label belongs to an arrow leaving the purple box, so a label is always traceable to its own connector.</span></span></div>
+<h4 style="font:600 13px/1.4 ui-sans-serif,system-ui;margin:18px 0 4px;color:var(--mute);letter-spacing:.04em;text-transform:uppercase">Box outline colours — one per milestone</h4>
+<div class="leg blocks"><span><i style="background:#a65add;border:none"></i><span><b>Current estate assessed and measurement baselines collected</b> <span style="color:var(--mute)">A1 · Chapter 1</span></span></span><span><i style="background:#1d8c88;border:none"></i><span><b>Target-state architecture and <span class="j" data-t="Layer 2" data-d="The third level of Adobe&#x27;s own six-layer data model, described in Chapter 1.1 of their requirements document. It holds the cleansed, modelled fact and dimension tables.">Layer 2</span> gap-closure plan approved</b> <span style="color:var(--mute)">A2 · Chapter 1</span></span></span><span><i style="background:#b96a31;border:none"></i><span><b>Context repository built and concepts curated to agent-ready</b> <span style="color:var(--mute)">A3 · Chapter 1</span></span></span><span><i style="background:#3283bd;border:none"></i><span><b>Foundation tested against the <span class="j" data-t="live bar" data-d="Adobe&#x27;s four-part acceptance standard: at least 95% accuracy, under 8 seconds at the 95th percentile, at least 5 of 8 non-technical users succeeding unassisted, and zero access-control violations. Slide 34 of the deck.">live bar</span> and Chapter 2 priced</b> <span style="color:var(--mute)">A4 · Chapter 1</span></span></span><span><i style="background:#be6087;border:none"></i><span><b>Copilot front door routing to governed data under the asking user identity</b> <span style="color:var(--mute)">B0 · Chapter 2</span></span></span><span><i style="background:#488d3a;border:none"></i><span><b>Four capability skills and the hub template built once</b> <span style="color:var(--mute)">B1 · Chapter 2</span></span></span><span><i style="background:#987a1f;border:none"></i><span><b>All four capabilities cleared on the <span class="j" data-t="pathfinder" data-d="The one route to market taken end to end through acceptance first, so that the remaining four are configuration rather than rebuilds. Slides 30 and 32 of the deck.">pathfinder</span> route</b> <span style="color:var(--mute)">B2 · Chapter 2</span></span></span><span><i style="background:#6b79c2;border:none"></i><span><b>Session tracing, citation checks and cost ceilings enforced</b> <span style="color:var(--mute)">B3 · Chapter 2</span></span></span><span><i style="background:#d0594e;border:none"></i><span><b>Remaining sixteen capability-route pairs configured and certified</b> <span style="color:var(--mute)">B4 · Chapter 2</span></span></span></div>
+<div class="leg blocks"><span><i style="background:var(--card);border:1px solid var(--line)"></i><span><b>Box fill is the page surface, always.</b> The colour is carried on the outline only, so no label ever sits on a coloured background.</span></span><span><i style="background:none;border:none"></i><span><b>Row position.</b> Boxes drawn on the same row have no dependency between them and can run at the same time.</span></span></div>
+<h3>The rows, and what each one can run in parallel</h3>
+<table><thead><tr><th>Row</th><th>Milestones on it</th><th>Can they run together</th></tr></thead><tbody>
+<tr><td class="n">1</td><td><b>Current estate assessed and measurement baselines collected</b> <span style="color:var(--mute)">A1</span></td><td>Nothing precedes it</td></tr>
+<tr><td class="n">2</td><td><b>Target-state architecture and Layer 2 gap-closure plan approved</b> <span style="color:var(--mute)">A2</span></td><td>Alone on this row; everything on the row above must finish first</td></tr>
+<tr><td class="n">3</td><td><b>Context repository built and concepts curated to agent-ready</b> <span style="color:var(--mute)">A3</span></td><td>Alone on this row; everything on the row above must finish first</td></tr>
+<tr><td class="n">4</td><td><b>Foundation tested against the live bar and Chapter 2 priced</b> <span style="color:var(--mute)">A4</span><br><b>Copilot front door routing to governed data under the asking user identity</b> <span style="color:var(--mute)">B0</span></td><td>Yes — no dependency between them</td></tr>
+<tr><td class="n">5</td><td><b>Four capability skills and the hub template built once</b> <span style="color:var(--mute)">B1</span><br><b>Session tracing, citation checks and cost ceilings enforced</b> <span style="color:var(--mute)">B3</span></td><td>Yes — no dependency between them</td></tr>
+<tr><td class="n">6</td><td><b>All four capabilities cleared on the pathfinder route</b> <span style="color:var(--mute)">B2</span></td><td>Alone on this row; everything on the row above must finish first</td></tr>
+<tr><td class="n">7</td><td><b>Remaining sixteen capability-route pairs configured and certified</b> <span style="color:var(--mute)">B4</span></td><td>Alone on this row; everything on the row above must finish first</td></tr>
+</tbody></table>
+<h2>The chart</h2>
+<div class="scroll mid"><svg class="chart" viewBox="0 0 1200 1691" width="1200" height="1691" style="min-width:1200px" role="img" aria-label="Combined Chapter 1 and Chapter 2 dependency flowchart">
+<path d="M600.0 159 C600.0 218.0 600.0 218.0 600.0 277" class="flow"/>
+<path d="M600.0 277 l-4.5 -8 h9 z" class="flowhead"/>
+<path d="M600.0 159 C600.0 343.5 600.0 343.5 600.0 528" class="flow"/>
+<path d="M600.0 528 l-4.5 -8 h9 z" class="flowhead"/>
+<path d="M600.0 159 C600.0 469.0 900.0 469.0 900.0 779" class="flow crit"/>
+<path d="M900.0 779 l-4.5 -8 h9 z" class="flowhead crit"/>
+<path d="M600.0 159 C600.0 594.5 300.0 594.5 300.0 1030" class="flow"/>
+<path d="M300.0 1030 l-4.5 -8 h9 z" class="flowhead"/>
+<path d="M600.0 159 C600.0 720.0 600.0 720.0 600.0 1281" class="flow"/>
+<path d="M600.0 1281 l-4.5 -8 h9 z" class="flowhead"/>
+<path d="M600.0 410 C600.0 469.0 600.0 469.0 600.0 528" class="flow"/>
+<path d="M600.0 528 l-4.5 -8 h9 z" class="flowhead"/>
+<path d="M600.0 661 C600.0 720.0 300.0 720.0 300.0 779" class="flow"/>
+<path d="M300.0 779 l-4.5 -8 h9 z" class="flowhead"/>
+<path d="M600.0 661 C600.0 720.0 900.0 720.0 900.0 779" class="flow"/>
+<path d="M900.0 779 l-4.5 -8 h9 z" class="flowhead"/>
+<path d="M600.0 661 C600.0 971.0 600.0 971.0 600.0 1281" class="flow"/>
+<path d="M600.0 1281 l-4.5 -8 h9 z" class="flowhead"/>
+<path d="M300.0 912 C300.0 971.0 900.0 971.0 900.0 1030" class="flow"/>
+<path d="M900.0 1030 l-4.5 -8 h9 z" class="flowhead"/>
+<path d="M900.0 912 C900.0 971.0 300.0 971.0 300.0 1030" class="flow crit"/>
+<path d="M300.0 1030 l-4.5 -8 h9 z" class="flowhead crit"/>
+<path d="M900.0 912 C900.0 1096.5 600.0 1096.5 600.0 1281" class="flow"/>
+<path d="M600.0 1281 l-4.5 -8 h9 z" class="flowhead"/>
+<path d="M900.0 912 C900.0 971.0 900.0 971.0 900.0 1030" class="flow"/>
+<path d="M900.0 1030 l-4.5 -8 h9 z" class="flowhead"/>
+<path d="M300.0 1163 C300.0 1222.0 600.0 1222.0 600.0 1281" class="flow crit"/>
+<path d="M600.0 1281 l-4.5 -8 h9 z" class="flowhead crit"/>
+<path d="M600.0 1414 C600.0 1473.0 600.0 1473.0 600.0 1532" class="flow"/>
+<path d="M600.0 1532 l-4.5 -8 h9 z" class="flowhead"/>
+<path d="M900.0 1163 C900.0 1347.5 600.0 1347.5 600.0 1532" class="flow"/>
+<path d="M600.0 1532 l-4.5 -8 h9 z" class="flowhead"/>
+<path d="M600.0 263.5 L600.0 343.5" class="leader" stroke="#a65add"/>
+<path d="M318.8 594.5 L450.0 594.5" class="leader" stroke="#a65add"/>
+<path d="M600.0 449.0 L600.0 469.0" class="leader" stroke="#1d8c88"/>
+<path d="M450.0 700.0 L450.0 720.0" class="leader" stroke="#b96a31"/>
+<path d="M750.0 700.0 L750.0 720.0" class="leader" stroke="#b96a31"/>
+<path d="M600.0 951.0 L600.0 971.0" class="leader" stroke="#3283bd"/>
+<path d="M600.0 991.0 L600.0 971.0" class="leader" stroke="#be6087"/>
+<path d="M687.9 1096.5 L750.0 1096.5" class="leader" stroke="#be6087"/>
+<path d="M830.3 1347.5 L750.0 1347.5" class="leader" stroke="#6b79c2"/>
+<rect x="512.6" y="210.0" width="174.8" height="16" rx="3" class="edgelabbg"/>
+<text x="600.0" y="222.0" class="edgelab" fill="#a65add" text-anchor="middle">the verdicts and the estate</text>
+<rect x="558.6" y="255.5" width="82.7" height="16" rx="3" class="edgelabbg"/>
+<text x="600.0" y="267.5" class="edgelab" fill="#a65add" text-anchor="middle">the harness</text>
+<rect x="675.9" y="461.0" width="148.3" height="16" rx="3" class="edgelabbg"/>
+<text x="750.0" y="473.0" class="edgelab crit" fill="#a65add" text-anchor="middle">current-state evidence</text>
+<rect x="213.5" y="586.5" width="210.5" height="16" rx="3" class="edgelabbg"/>
+<text x="318.8" y="598.5" class="edgelab" fill="#a65add" text-anchor="middle">context benchmark and test sets</text>
+<rect x="480.1" y="712.0" width="239.7" height="16" rx="3" class="edgelabbg"/>
+<text x="600.0" y="724.0" class="edgelab" fill="#a65add" text-anchor="middle">the harness, for hub and routing tests</text>
+<rect x="499.0" y="441.0" width="202.1" height="16" rx="3" class="edgelabbg"/>
+<text x="600.0" y="453.0" class="edgelab" fill="#1d8c88" text-anchor="middle">target architecture and schema</text>
+<rect x="375.7" y="692.0" width="148.7" height="16" rx="3" class="edgelabbg"/>
+<text x="450.0" y="704.0" class="edgelab" fill="#b96a31" text-anchor="middle">RBAC proof and scores</text>
+<rect x="710.0" y="692.0" width="80.0" height="16" rx="3" class="edgelabbg"/>
+<text x="750.0" y="704.0" class="edgelab" fill="#b96a31" text-anchor="middle">RBAC proof</text>
+<rect x="514.9" y="963.0" width="170.3" height="16" rx="3" class="edgelabbg"/>
+<text x="600.0" y="975.0" class="edgelab" fill="#b96a31" text-anchor="middle">scores and the RBAC suite</text>
+<rect x="540.9" y="943.0" width="118.2" height="16" rx="3" class="edgelabbg"/>
+<text x="600.0" y="955.0" class="edgelab" fill="#3283bd" text-anchor="middle">security evidence</text>
+<rect x="507.0" y="983.0" width="186.0" height="16" rx="3" class="edgelabbg"/>
+<text x="600.0" y="995.0" class="edgelab crit" fill="#be6087" text-anchor="middle">the connector and the router</text>
+<rect x="651.8" y="1088.5" width="72.2" height="16" rx="3" class="edgelabbg"/>
+<text x="687.9" y="1100.5" class="edgelab" fill="#be6087" text-anchor="middle">the router</text>
+<rect x="863.9" y="963.0" width="72.2" height="16" rx="3" class="edgelabbg"/>
+<text x="900.0" y="975.0" class="edgelab" fill="#be6087" text-anchor="middle">the router</text>
+<rect x="336.3" y="1214.0" width="227.5" height="16" rx="3" class="edgelabbg"/>
+<text x="450.0" y="1226.0" class="edgelab crit" fill="#488d3a" text-anchor="middle">the four skills and the hub template</text>
+<rect x="543.6" y="1465.0" width="112.9" height="16" rx="3" class="edgelabbg"/>
+<text x="600.0" y="1477.0" class="edgelab" fill="#987a1f" text-anchor="middle">a proven pattern</text>
+<rect x="776.0" y="1339.5" width="108.5" height="16" rx="3" class="edgelabbg"/>
+<text x="830.3" y="1351.5" class="edgelab" fill="#6b79c2" text-anchor="middle">the skill registry</text>
+<g><title>Current estate assessed and measurement baselines collected (A1). Verdicts issued per component, per-RTM readiness baseline recorded, first versioned test sets exist. Window wk 1–4, 4 weeks. 7 activities, 20.00 person-weeks. 1 activities on the critical path; 6 off it.</title>
+<rect x="475.0" y="26" width="250" height="133" rx="6" class="msbox a1"/>
+<text x="487.0" y="46" class="msboxid">A1</text>
+<text x="713.0" y="46" class="msboxwk" text-anchor="end">wk 1–4 · 4 weeks</text>
+<text x="487.0" y="68" class="msboxname">Current estate assessed and</text>
+<text x="487.0" y="85" class="msboxname">measurement baselines collected</text>
+<text x="487.0" y="133" class="msboxmeta">7 activities · 20.00 person-weeks</text>
+<text x="487.0" y="149" class="msboxmeta">1 on critical path · 6 off critical path</text>
+</g>
+<g><title>Target-state architecture and Layer 2 gap-closure plan approved (A2). Target-state diagram and data-model standards accepted; gap-closure plan sized per route; numeric targets proposed for approval. Window wk 4–8, 5 weeks. 5 activities, 15.00 person-weeks. 0 activities on the critical path; 5 off it.</title>
+<rect x="475.0" y="277" width="250" height="133" rx="6" class="msbox a2"/>
+<text x="487.0" y="297" class="msboxid">A2</text>
+<text x="713.0" y="297" class="msboxwk" text-anchor="end">wk 4–8 · 5 weeks</text>
+<text x="487.0" y="319" class="msboxname">Target-state architecture and Layer 2</text>
+<text x="487.0" y="336" class="msboxname">gap-closure plan approved</text>
+<text x="487.0" y="384" class="msboxmeta">5 activities · 15.00 person-weeks</text>
+<text x="487.0" y="400" class="msboxmeta">0 on critical path · 5 off critical path</text>
+</g>
+<g><title>Context repository built and concepts curated to agent-ready (A3). Repository machinery live, filtering running upstream of any draft row, concepts reaching owner-approved state, harness reporting weekly. Window wk 7–13, 7 weeks. 8 activities, 31.17 person-weeks. 0 activities on the critical path; 8 off it.</title>
+<rect x="475.0" y="528" width="250" height="133" rx="6" class="msbox a3"/>
+<text x="487.0" y="548" class="msboxid">A3</text>
+<text x="713.0" y="548" class="msboxwk" text-anchor="end">wk 7–13 · 7 weeks</text>
+<text x="487.0" y="570" class="msboxname">Context repository built and</text>
+<text x="487.0" y="587" class="msboxname">concepts curated to agent-ready</text>
+<text x="487.0" y="635" class="msboxmeta">8 activities · 31.17 person-weeks</text>
+<text x="487.0" y="651" class="msboxmeta">0 on critical path · 8 off critical path</text>
+</g>
+<g><title>Foundation tested against the live bar and Chapter 2 priced (A4). Foundation re-tested per route against the bar; security evidence delivered; blueprint exported; Chapter 2 scope, staffing and price locked on evidence. Window wk 12–16, 5 weeks. 5 activities, 9.50 person-weeks. 0 activities on the critical path; 5 off it.</title>
+<rect x="175.0" y="779" width="250" height="133" rx="6" class="msbox a4"/>
+<text x="187.0" y="799" class="msboxid">A4</text>
+<text x="413.0" y="799" class="msboxwk" text-anchor="end">wk 12–16 · 5 weeks</text>
+<text x="187.0" y="821" class="msboxname">Foundation tested against the live</text>
+<text x="187.0" y="838" class="msboxname">bar and Chapter 2 priced</text>
+<text x="187.0" y="886" class="msboxmeta">5 activities · 9.50 person-weeks</text>
+<text x="187.0" y="902" class="msboxmeta">0 on critical path · 5 off critical path</text>
+</g>
+<g><title>Copilot front door routing to governed data under the asking user identity (B0). A question reaches governed data through Copilot on an endorsed MCP pattern, under the asking user&#x27;s own identity, and is routed to the right destination. Window M5–5.9, 4 weeks. 5 activities, 13.50 person-weeks. 2 activities on the critical path; 3 off it.</title>
+<rect x="775.0" y="779" width="250" height="133" rx="6" class="msbox b0"/>
+<text x="787.0" y="799" class="msboxid">B0</text>
+<text x="1013.0" y="799" class="msboxwk" text-anchor="end">M5–5.9 · 4 weeks</text>
+<text x="787.0" y="821" class="msboxname">Copilot front door routing to</text>
+<text x="787.0" y="838" class="msboxname">governed data under the asking user</text>
+<text x="787.0" y="855" class="msboxname">identity</text>
+<text x="787.0" y="886" class="msboxmeta">5 activities · 13.50 person-weeks</text>
+<text x="787.0" y="902" class="msboxmeta">2 on critical path · 3 off critical path</text>
+</g>
+<g><title>Four capability skills and the hub template built once (B1). All four skills invocable through the orchestrator; artifact generators rendering dashboard, deck and email; hub template defined; answer keys authored and owner-approved. Window M5–7, 8 weeks 3 days. 11 activities, 33.20 person-weeks. 3 activities on the critical path; 8 off it.</title>
+<rect x="175.0" y="1030" width="250" height="133" rx="6" class="msbox b1"/>
+<text x="187.0" y="1050" class="msboxid">B1</text>
+<text x="413.0" y="1050" class="msboxwk" text-anchor="end">M5–7 · 8 weeks 3 days</text>
+<text x="187.0" y="1072" class="msboxname">Four capability skills and the hub</text>
+<text x="187.0" y="1089" class="msboxname">template built once</text>
+<text x="187.0" y="1137" class="msboxmeta">11 activities · 33.20 person-weeks</text>
+<text x="187.0" y="1153" class="msboxmeta">3 on critical path · 8 off critical path</text>
+</g>
+<g><title>All four capabilities cleared on the pathfinder route (B2). The pathfinder route clears accuracy, latency, usability and access criteria on every capability; the eight-user panel has run; routing quality measured. Window M7–8, 4 weeks 2 days. 6 activities, 14.50 person-weeks. 2 activities on the critical path; 4 off it.</title>
+<rect x="475.0" y="1281" width="250" height="133" rx="6" class="msbox b2"/>
+<text x="487.0" y="1301" class="msboxid">B2</text>
+<text x="713.0" y="1301" class="msboxwk" text-anchor="end">M7–8 · 4 weeks 2 days</text>
+<text x="487.0" y="1323" class="msboxname">All four capabilities cleared on the</text>
+<text x="487.0" y="1340" class="msboxname">pathfinder route</text>
+<text x="487.0" y="1388" class="msboxmeta">6 activities · 14.50 person-weeks</text>
+<text x="487.0" y="1404" class="msboxmeta">2 on critical path · 4 off critical path</text>
+</g>
+<g><title>Session tracing, citation checks and cost ceilings enforced (B3). Sentinel receiving telemetry; citation validation live; per-query cost ceiling enforced; registry and lifecycle policy in force; agent published through Adobe. Window M7.5–9, 6 weeks 3 days. 9 activities, 23.80 person-weeks. 0 activities on the critical path; 9 off it.</title>
+<rect x="775.0" y="1030" width="250" height="133" rx="6" class="msbox b3"/>
+<text x="787.0" y="1050" class="msboxid">B3</text>
+<text x="1013.0" y="1050" class="msboxwk" text-anchor="end">M7.5–9 · 6 weeks 3 days</text>
+<text x="787.0" y="1072" class="msboxname">Session tracing, citation checks and</text>
+<text x="787.0" y="1089" class="msboxname">cost ceilings enforced</text>
+<text x="787.0" y="1137" class="msboxmeta">9 activities · 23.80 person-weeks</text>
+<text x="787.0" y="1153" class="msboxmeta">0 on critical path · 9 off critical path</text>
+</g>
+<g><title>Remaining sixteen capability-route pairs configured and certified (B4). The sixteen capability-route pairs outside the pathfinder pass the live bar; hubs live per route; portable blueprint handed over; consolidation roadmap accepted. Window M8–9, 4 weeks 2 days. 6 activities, 15.50 person-weeks. 1 activities on the critical path; 5 off it.</title>
+<rect x="475.0" y="1532" width="250" height="133" rx="6" class="msbox b4"/>
+<text x="487.0" y="1552" class="msboxid">B4</text>
+<text x="713.0" y="1552" class="msboxwk" text-anchor="end">M8–9 · 4 weeks 2 days</text>
+<text x="487.0" y="1574" class="msboxname">Remaining sixteen capability-route</text>
+<text x="487.0" y="1591" class="msboxname">pairs configured and certified</text>
+<text x="487.0" y="1639" class="msboxmeta">6 activities · 15.50 person-weeks</text>
+<text x="487.0" y="1655" class="msboxmeta">1 on critical path · 5 off critical path</text>
+</g>
+</svg></div>
+<h2>The critical path</h2>
+<p>Eight activities, in this order, each waiting on the one before it. Together they occupy <b>17 weeks 1 day</b> of strictly serial time. No amount of extra staffing shortens this; only removing a link does.</p>
+<table><thead><tr><th class="n">#</th><th>Activity</th><th>Milestone</th><th class="n">Duration at its concurrency ceiling</th></tr></thead><tbody>
+<tr><td class="n">1</td><td><b>Current-state discovery</b> <span style="color:var(--mute)">WP-M2</span></td><td>A1</td><td class="n">1 week</td></tr>
+<tr><td class="n">2</td><td><b>Copilot PoC review and verdict</b> <span style="color:var(--mute)">WP-2.3a</span></td><td>B0</td><td class="n">1 week</td></tr>
+<tr><td class="n">3</td><td><b>Databricks MCP connectors</b> <span style="color:var(--mute)">WP-2.3b</span></td><td>B0</td><td class="n">2 weeks</td></tr>
+<tr><td class="n">4</td><td><b>Skill framework and scaffold</b> <span style="color:var(--mute)">WP-2.1a</span></td><td>B1</td><td class="n">1 week 2 days</td></tr>
+<tr><td class="n">5</td><td><b>Pipeline and bookings skill</b> <span style="color:var(--mute)">WP-2.1b</span></td><td>B1</td><td class="n">3 weeks</td></tr>
+<tr><td class="n">6</td><td><b>Front-end surfaces and output templates</b> <span style="color:var(--mute)">WP-2.1g</span></td><td>B1</td><td class="n">3 weeks</td></tr>
+<tr><td class="n">7</td><td><b>Human evaluation protocol and rounds</b> <span style="color:var(--mute)">WP-1.4f</span></td><td>B2</td><td class="n">4 weeks</td></tr>
+<tr><td class="n">8</td><td><b>Skill certification against the live bar</b> <span style="color:var(--mute)">WP-2.1i</span></td><td>B2</td><td class="n">1 week 3 days</td></tr>
+</tbody></table>
+<h2>How much of the programme is actually sequential</h2>
+<table><thead><tr><th>Measure</th><th class="n">Value</th><th>What it means</th></tr></thead><tbody>
+<tr><td>Activity placements in the plan</td><td class="n">62</td><td>55 packages, six of which are split across two milestones and counted in each.</td></tr>
+<tr><td>On the critical path</td><td class="n">9</td><td>These set the end date. Delaying any one of them delays the programme.</td></tr>
+<tr><td>Off the critical path</td><td class="n">53</td><td>Bounded by how many people are available, not by what precedes them.</td></tr>
+<tr><td>Serial time on the critical path</td><td class="n">17 weeks 1 day</td><td>The shortest the programme can run with unlimited people.</td></tr>
+<tr><td>Total effort</td><td class="n">176.17 pw</td><td>What has to be paid for regardless of how it is sequenced.</td></tr>
+</tbody></table>
+<p><b>53 of 62 activity placements can be parallelised.</b> The critical path holds 17 weeks 1 day of serial work against 176.17 <span class="j" data-t="person-week" data-d="One person working one five-day week, taken as 40 hours. It measures effort, not elapsed time: 10 person-weeks is two people for five weeks or five people for two weeks.">person-weeks</span> of total effort. The programme is therefore limited by headcount rather than by sequence — which is the opposite of the usual constraint, and it means the deviation reported against the deck is a staffing decision, not a scheduling one.</p>
+<p>Two milestones sit off the chain entirely and can absorb delay without moving the end date: the Chapter 1 close-out that prices Chapter 2, and the governed-operations milestone. Everything on the critical path runs through the front door and the four skills.</p><div class="foot">Built from <code>staffing/ledger.json</code> and the deck anchors in <code>model.py</code>. No figure is typed into the prose; every one is computed. Person-week = 40 hours. Neither the deck nor the staffing analysis is modified.</div></section><section class="pg" id="defer"><p class="kicker">not in this build</p>
+<h1>Deferred sections</h1>
+<p class="lede">Nothing has been removed. Each section below exists in full in the build plan and is held pending your decision on whether it enters the build.</p>
+<p>Source: <code>proposal_work/deck-aligned-plan/deck-aligned-build-plan.md</code>.</p>
+<table><thead><tr><th>Section</th><th>What it holds</th><th>Why it is not needed to staff the work</th><th>Status</th></tr></thead><tbody>
+<tr><td><b>Deviation register</b></td><td>Every deck-stated limit with this plan beside it and a percentage: Chapter 1 hours, Chapter 2 hours at both the committed and full-tail figures, programme totals, per-seat deviations, elapsed time, mean and peak crew.</td><td>It is the argument for changing the deck, not the plan for building the work.</td><td><span class="def-badge">deferred</span></td></tr>
+<tr><td><b>Recomposition ledger — Appendix A</b></td><td>Where each of the original eight ledger milestones went, milestone by milestone and package by package.</td><td>Traceability back to the staffing analysis. Needed to defend a figure, not to staff the work.</td><td><span class="def-badge">deferred</span></td></tr>
+<tr><td><b>Defunct register — Appendix B</b></td><td>The two activities that do not survive the deck&#x27;s assumptions (environment provisioning, governance and gate calendar) and the one reduced activity (observed L3 readiness plan), each with its reason and carry-forward.</td><td>Decisions for the next deck revision.</td><td><span class="def-badge">deferred</span></td></tr>
+<tr><td><b>Packages created by this plan — Appendix C</b></td><td>The three packages created because the deck promises something the ledger did not cover: per-RTM foundation validation runs, the foundation blueprint export pack, and the Chapter 2 scope, staffing and price lock. Each with its derivation.</td><td>Their effort is already inside the Chapter 1 tables. Only the derivation is deferred.</td><td><span class="def-badge">deferred</span></td></tr>
+<tr><td><b>Packages split across the boundary — Appendix D</b></td><td>The six packages that sit on both sides of a milestone boundary, with the split ratio and the reason for each.</td><td>The split shares are already applied in the tables. Only the reasoning is deferred.</td><td><span class="def-badge">deferred</span></td></tr>
+<tr><td><b>Excluded work — Appendix E</b></td><td>Layer 2 build-out and validation, 51.94 person-weeks of Data Engineer owned by Adobe data engineering, and the fourteen weeks of Adobe-owned approval time removed from the duration.</td><td>Both are exclusions you have already ruled on.</td><td><span class="def-badge">deferred</span></td></tr>
+<tr><td><b>Dependency check — Appendix F</b></td><td>The two backward dependencies the deck contains as printed, and the count after recomposition.</td><td>A correctness proof for the recomposition, not an input to staffing.</td><td><span class="def-badge">deferred</span></td></tr>
+</tbody></table>
+<h2>Kept, because the tables are unreadable without them</h2>
+<p>Two things from the build plan are carried into this document rather than deferred. Both are definitions, not analysis.</p>
+<ul><li><b>The notation and seat definitions.</b> Deferring them would leave identifiers like A3 and the seat name AI Engineer undecodable on the page that first uses them.</li><li><b>The activity name beside every package identifier.</b> A list of identifiers is not content; each one carries the name of the work it stands for.</li></ul><div class="foot">Built from <code>staffing/ledger.json</code> and the deck anchors in <code>model.py</code>. No figure is typed into the prose; every one is computed. Person-week = 40 hours. Neither the deck nor the staffing analysis is modified.</div></section></main></div>
+<div id="pop"></div>
+<script>
+(function(){
+  var pages=[].slice.call(document.querySelectorAll('.pg'));
+  var links=[].slice.call(document.querySelectorAll('nav a[data-p]'));
+  function show(id,push){
+    var found=false;
+    pages.forEach(function(p){var on=p.id===id;p.classList.toggle('on',on);if(on)found=true;});
+    if(!found&&pages.length){pages[0].classList.add('on');id=pages[0].id;}
+    links.forEach(function(a){a.classList.toggle('on',a.getAttribute('data-p')===id);});
+    window.scrollTo(0,0);
+    if(push){try{history.replaceState(null,'','#'+id);}catch(e){}}
+  }
+  links.forEach(function(a){a.addEventListener('click',function(e){
+    e.preventDefault();show(a.getAttribute('data-p'),true);});});
+  var start=pages.length?pages[0].id:'';
+  try{if(location.hash){var h=location.hash.slice(1);if(document.getElementById(h))start=h;}}catch(e){}
+  show(start,false);
+  document.addEventListener('keydown',function(e){
+    if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+    if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
+    var i=links.findIndex(function(a){return a.classList.contains('on');});
+    if(i<0)return; var n=i+(e.key==='ArrowDown'?1:-1);
+    if(n<0||n>=links.length)return; e.preventDefault();
+    show(links[n].getAttribute('data-p'),true);
+  });
+  var pop=document.getElementById('pop');
+  function hide(){pop.style.display='none';}
+  document.addEventListener('click',function(e){
+    var t=e.target.closest?e.target.closest('.j'):null;
+    if(!t){hide();return;}
+    e.stopPropagation();
+    pop.innerHTML='<b>'+t.getAttribute('data-t')+'</b>'+t.getAttribute('data-d');
+    pop.style.display='block';
+    var r=t.getBoundingClientRect();
+    var x=Math.min(r.left+window.scrollX, window.scrollX+document.documentElement.clientWidth-350);
+    pop.style.left=Math.max(8,x)+'px';
+    pop.style.top=(r.bottom+window.scrollY+7)+'px';
+  });
+  window.addEventListener('resize',hide);
+})();
+</script></body></html>

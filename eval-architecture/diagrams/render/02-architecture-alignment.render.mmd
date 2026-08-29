@@ -1,0 +1,31 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial","fontSize":"18px","primaryColor":"#EAF1FB","primaryBorderColor":"#2E6FE0","primaryTextColor":"#12233F","lineColor":"#8A94A6","clusterBkg":"#FFFFFF","clusterBorder":"#FFFFFF"}}}%%
+flowchart TB
+  subgraph r1[" "]
+    direction LR
+    A1["<b>Serving</b><br/>Edge guardrails + online scoring;<br/>capture implicit user signals"]
+    A2["<b>Agent Orchestration · MCP</b><br/>Register eval suites/judges as<br/>versioned assets; per-agent scorecards"]
+    A1 ~~~ A2
+  end
+  subgraph r2[" "]
+    direction LR
+    B1["<b>Business Agent Store</b><br/>Task-success &amp; business-KPI<br/>scorecards per agent"]
+    B2["<b>Orchestration Engine</b> (LangGraph)<br/>Trajectory / tool-call /<br/>SQL-correctness / plan-adherence evals"]
+    B1 ~~~ B2
+  end
+  subgraph r3[" "]
+    direction LR
+    C1["<b>Foundation Assets</b><br/>Home of eval assets — golden sets,<br/>judge prompts, scorers, thresholds"]
+    C2["<b>Governance &amp; Trust</b><br/>Eval control plane — thresholds,<br/>sign-off, audit, quality reporting"]
+    C1 ~~~ C2
+  end
+  subgraph r4[" "]
+    direction LR
+    D1["<b>Sales Data Platform · DPaaS</b><br/>Ground-truth &amp; reference<br/>outcomes for golden sets"]
+    D2["<b>Platform Enablers · Azure</b><br/>Runtime substrate — traces,<br/>metrics/alerts, eval CI/CD"]
+    D1 ~~~ D2
+  end
+  r1 --> r2 --> r3 --> r4
+  classDef ctrl fill:#FCEEE9,stroke:#C2410C,color:#5A2410;
+  classDef asset fill:#EAF6EE,stroke:#1F9D6B,color:#0F5133;
+  class C2 ctrl;
+  class C1 asset;

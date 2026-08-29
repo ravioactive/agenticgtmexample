@@ -1,0 +1,71 @@
+```mermaid
+flowchart TB
+    %% Source Systems
+    subgraph L0 [Layer 0: Source Systems]
+		direction TB
+        Dynamics["Microsoft Dynamics"]
+        Chorus["Chorus"]
+        Amz["Amazon Connect"]
+        Anaplan["Anaplan, VIPMP, A.com, Pivot"]
+    end
+
+    %% Raw Data
+    subgraph L1 [Layer 1: Raw Data]
+		direction TB
+        RawData["EDA-Managed Raw Tables"]
+        EventLogs["Raw Event Logs"]
+    end
+
+    %% Processed & Modeled
+    subgraph L2 [Layer 2: Processed & Modeled]
+		direction TB
+        Facts["Curated Facts & Dimensions<br><b>(Azure Databricks)</b>"]
+        Entities["ARR, Pipeline, Account Data<br><b>(Azure Databricks)</b>"]
+    end
+
+    %% Business Logic
+    subgraph L3 [Layer 3: Business Logic]
+		direction TB
+        Rules["KPI Lineage & Logic<br><b>(Azure Databricks)</b>"]
+        Segments["RTM Segmentation Rules<br><b>(Azure Databricks)</b>"]
+        Defs["ARR & Pipeline Definitions<br><b>(Azure Databricks)</b>"]
+    end
+
+    %% Aggregation
+    subgraph L4 [Layer 4: Aggregated Layer]
+		direction TB
+        Rollups["RTM & KPI Rollups<br><b>(Azure Databricks)</b>"]
+        Views["Pre-joined Views<br><b>(Azure Databricks)</b>"]
+    end
+
+    %% Semantic / Context Layer
+    subgraph ContextLayer [Context & Semantic Layer]
+		direction TB
+        Dict["Data Dictionary<br><b>(Azure Databricks)</b>"]
+        Lineage["KPI Lineage<br><b>(Azure Databricks)</b>"]
+        QueryLib["Query Library<br><b>(Azure Databricks)</b>"]
+        BizContext["Business Context Repository<br><b>(Databricks via SharePoint, Wikis, Jira)</b>"]
+    end
+
+    %% Consumption & Delivery
+    subgraph L5 [Layer 5: Consumption & Insight Delivery]
+		direction TB
+        PBI["52 Curated Dashboards<br><b>(Microsoft Power BI)</b>"]
+        Copilot["Single Entry Point<br><b>(Microsoft 365 Copilot)</b>"]
+        Claude["Portable Domain Hubs<br><b>(Claude Projects)</b>"]
+        Tron["Interim Agents<br><b>(Tron)</b>"]
+    end
+
+    %% Data Flow Connections
+    L0 -->|Direct Ingestion| L1
+    L1 -->|Cleanse & Model| L2
+    L2 -->|Encode Rules| L3
+    L3 -->|Aggregate| L4
+    L4 -->|Feed Dashboards & Agents| L5
+
+    %% Context Layer Connections
+    L2 -.->|Informs| ContextLayer
+    L3 -.->|Informs| ContextLayer
+    ContextLayer ==>|Grounding, RBAC, MCP| Copilot
+    ContextLayer ==>|Grounding & Context| Claude
+```

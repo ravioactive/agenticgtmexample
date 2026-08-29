@@ -1,0 +1,548 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adobe GTM Agentic Insights · scope and roles</title>
+<style>
+:root {
+  --bg:#0F1318; --panel:#171C24; --line:#2A3242; --ink:#E6EAF2; --dim:#9AA6BC;
+  --amber:#F5A623; --grn:#22C08A; --red:#F26D6D; --ind:#8B93F8; --blue:#5AA9E6; --teal:#3FA7A0;
+  --fs:15px;
+}
+@media (prefers-color-scheme: light) {
+  :root { --bg:#FBFCFE; --panel:#FFFFFF; --line:#DFE5EF; --ink:#141922; --dim:#5C6880;
+           --amber:#946008; --grn:#0B7150; --red:#A8322F; --ind:#3A42B4; --blue:#1F5C8E; --teal:#1B6E68; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:var(--fs)/1.55 -apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:34px 34px 80px}
+main p,main ul,main ol{max-width:74ch}
+.mscard .msleft p,.ndesc{max-width:none}
+h1{font-size:27px;margin:0 0 6px;letter-spacing:-.01em}
+h2{font-size:19px;margin:32px 0 10px;letter-spacing:-.01em}
+h3{font-size:15.5px;margin:0 0 5px}
+.lede{color:var(--dim);max-width:74ch;margin:0 0 18px}
+.cap{color:var(--dim);font-size:13px;max-width:74ch}
+.sm{font-size:12.5px;color:var(--dim)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+.num{text-align:right;font-variant-numeric:tabular-nums;font-family:ui-monospace,Menlo,monospace}
+table.t{width:100%;border-collapse:collapse;margin:10px 0 6px;font-size:13.5px;
+  max-width:1080px}
+table.t th{text-align:left;font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--dim);border-bottom:1px solid var(--line);padding:7px 9px;font-weight:600}
+table.t td{border-bottom:1px solid var(--line);padding:8px 9px;vertical-align:top}
+.notation{background:var(--panel);border:1px solid var(--line);border-radius:8px;
+  padding:12px 15px;margin:14px 0 18px;max-width:1080px}
+.notation > b{font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--dim)}
+table.t.nt{margin:6px 0 0}
+table.t.nt td{border-bottom:1px solid var(--line);padding:7px 8px}
+table.t.nt tr:last-child td{border-bottom:none}
+.nterm{width:190px;font-weight:600;font-size:13px}
+.ndesc{font-size:13px;color:var(--dim)}
+.rl{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;padding:1px 5px;
+  border-radius:3px;border:1px solid var(--line);white-space:nowrap}
+.rl.DE{border-color:var(--blue);color:var(--blue)}
+.rl.AIE{border-color:var(--grn);color:var(--grn)}
+.rl.AN{border-color:var(--amber);color:var(--amber)}
+.rl.SA{border-color:var(--ind);color:var(--ind)}
+.rl.SEC{border-color:var(--red);color:var(--red)}
+.rl.DVO{border-color:var(--teal);color:var(--teal)}
+.msid{font-family:ui-monospace,Menlo,monospace;font-size:11px;font-weight:700;
+  padding:1px 6px;border-radius:3px;background:var(--line);color:var(--ink)}
+.scrollx{overflow-x:auto;max-width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:4px 0 14px;
+  font-size:12.5px;color:var(--dim)}
+.legend b{font-weight:600;color:var(--ink);font-size:12.5px}
+.lg{display:inline-flex;align-items:center;gap:6px}
+i.sw{width:12px;height:12px;border-radius:3px;display:inline-block;flex:0 0 auto;
+  border:1px solid transparent}
+.foot{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);
+  font-size:12.5px;color:var(--dim);max-width:1080px}
+@media print {
+  :root { --bg:#fff; --panel:#fff; --line:#ccd3e0; --ink:#111; --dim:#555; }
+  main { padding:0 }
+  .mscard { break-inside:avoid }
+}
+
+svg.chart .grid{stroke:var(--line);stroke-width:1}
+svg.chart .tick{font-size:12px;fill:var(--dim);font-family:ui-monospace,Menlo,monospace}
+svg.chart .node{fill:var(--panel);stroke:var(--line)}
+svg.chart .node.crit{stroke:var(--red);stroke-width:1.5}
+svg.chart .nid{font-size:12.5px;fill:var(--ink);font-family:ui-monospace,Menlo,monospace;font-weight:600}
+svg.chart .ndur{font-size:12px;fill:var(--dim);font-family:ui-monospace,Menlo,monospace}
+svg.chart .nname{font-size:12.5px;fill:var(--ink)}
+svg.chart .nwk{font-size:12px;fill:var(--dim);font-family:ui-monospace,Menlo,monospace}
+svg.chart .edge{stroke:var(--red);stroke-width:1.5;fill:none}
+svg.chart .edgehead{fill:var(--red)}
+svg.chart .flow{stroke:var(--dim);stroke-width:1.4;fill:none;opacity:.7}
+svg.chart .flowhead{fill:var(--dim)}
+svg.chart .msbox{fill:var(--panel);stroke-width:1.5}
+svg.chart .msboxid{font-size:12.5px;font-weight:700;fill:var(--ink);font-family:ui-monospace,Menlo,monospace}
+svg.chart .msboxwk{font-size:12px;fill:var(--dim);font-family:ui-monospace,Menlo,monospace}
+svg.chart .msboxname{font-size:12.5px;fill:var(--ink)}
+svg.chart .msboxmeta{font-size:12px;fill:var(--dim);font-family:ui-monospace,Menlo,monospace}
+svg.chart .colhdr{opacity:.22}
+svg.chart .colname{font-size:12px;fill:var(--ink);font-family:ui-monospace,Menlo,monospace;font-weight:700}
+svg.chart .colgroup{font-size:12px;fill:var(--dim)}
+svg.chart .bandbg{opacity:.16}
+svg.chart .bandtx{font-size:12.5px;fill:var(--ink);font-weight:700}
+svg.chart .bandwk{font-size:12px;fill:var(--dim);font-family:ui-monospace,Menlo,monospace}
+svg.chart .wpl{font-size:12px;fill:var(--ink)}
+svg.chart .wpid{font-size:12px;fill:var(--amber);font-family:ui-monospace,Menlo,monospace}
+svg.chart .bar{fill:var(--dim)}
+svg.chart .colsep{stroke:var(--line);stroke-width:1.5}
+svg.chart .rowline{stroke:var(--line);stroke-width:1;opacity:.45}
+svg.chart .wplc{font-size:12px;fill:var(--red)}
+svg.chart .wkcell{font-size:12px;fill:var(--dim);font-family:ui-monospace,Menlo,monospace}
+svg.chart .cellval{font-size:12px;fill:var(--dim);font-family:ui-monospace,Menlo,monospace}
+svg.chart .cellbar.crit{stroke:var(--red);stroke-width:1}
+svg.chart .area{opacity:.85}
+svg.chart .m0,svg.chart .bandbg.m0{fill:var(--dim);stroke:var(--dim)}
+svg.chart .m1,svg.chart .bandbg.m1{fill:var(--ind);stroke:var(--ind)}
+svg.chart .m2,svg.chart .bandbg.m2{fill:var(--grn);stroke:var(--grn)}
+svg.chart .m3,svg.chart .bandbg.m3{fill:var(--blue);stroke:var(--blue)}
+svg.chart .m4,svg.chart .bandbg.m4{fill:var(--amber);stroke:var(--amber)}
+svg.chart .m5,svg.chart .bandbg.m5{fill:#9C6ADE;stroke:#9C6ADE}
+svg.chart .m6,svg.chart .bandbg.m6{fill:#3FA7A0;stroke:#3FA7A0}
+svg.chart .m7,svg.chart .bandbg.m7{fill:#C77D3A;stroke:#C77D3A}
+svg.chart .msbox.m0,svg.chart .msbox.m1,svg.chart .msbox.m2,svg.chart .msbox.m3,
+svg.chart .msbox.m4,svg.chart .msbox.m5,svg.chart .msbox.m6,svg.chart .msbox.m7{fill:var(--panel)}
+svg.chart .DE,svg.chart .area.DE,svg.chart .cellbar.DE,svg.chart .colhdr.DE{fill:var(--blue)}
+svg.chart .AIE,svg.chart .area.AIE,svg.chart .cellbar.AIE,svg.chart .colhdr.AIE{fill:var(--grn)}
+svg.chart .AN,svg.chart .area.AN,svg.chart .cellbar.AN,svg.chart .colhdr.AN{fill:var(--amber)}
+svg.chart .SA,svg.chart .area.SA,svg.chart .cellbar.SA,svg.chart .colhdr.SA{fill:var(--ind)}
+svg.chart .SEC,svg.chart .area.SEC,svg.chart .cellbar.SEC,svg.chart .colhdr.SEC{fill:var(--red)}
+svg.chart .DVO,svg.chart .area.DVO,svg.chart .cellbar.DVO,svg.chart .colhdr.DVO{fill:#3FA7A0}
+svg.chart .CO,svg.chart .area.CO,svg.chart .cellbar.CO,svg.chart .colhdr.CO{fill:var(--line)}
+.notation{background:var(--panel);border:1px solid var(--line);border-radius:8px;
+  padding:11px 15px 13px;margin:14px 0}
+.notation h4{margin:0 0 7px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--dim);font-weight:600}
+.ndef{display:grid;grid-template-columns:210px 1fr;gap:14px;padding:5px 0;
+  border-top:1px solid var(--line)}
+.ndef:first-of-type{border-top:none}
+.nterm{font-size:13px;color:var(--ink)}
+.ndesc{font-size:13px;color:var(--dim)}
+.deflist{background:var(--panel);border:1px solid var(--line);border-radius:8px;
+  padding:11px 15px;margin:10px 0}
+.legend{margin:8px 0 14px;font-size:12.5px;color:var(--dim)}
+.legend b{color:var(--ink);margin-right:10px}
+.lg{display:inline-flex;align-items:center;margin:3px 14px 3px 0}
+i.sw{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:6px;
+  border:1px solid var(--line)}
+i.sw.crit{background:var(--red);border-color:var(--red)}
+i.sw.cwp{background:transparent;border-color:var(--red)}
+i.sw.owp{background:transparent;border-color:var(--dim)}
+i.sw.DE{background:var(--blue)} i.sw.AIE{background:var(--grn)}
+i.sw.AN{background:var(--amber)} i.sw.SA{background:var(--ind)}
+i.sw.SEC{background:var(--red)} i.sw.DVO{background:#3FA7A0}
+i.sw.CO{background:var(--line)}
+i.sw.m0{background:var(--dim)} i.sw.m1{background:var(--ind)}
+i.sw.m2{background:var(--grn)} i.sw.m3{background:var(--blue)}
+i.sw.m4{background:var(--amber)} i.sw.m5{background:#9C6ADE}
+i.sw.m6{background:#3FA7A0} i.sw.m7{background:#C77D3A}
+.ms{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--line);
+  border-radius:7px;margin:10px 0}
+.ms.m0{border-left-color:var(--dim)} .ms.m1{border-left-color:var(--ind)}
+.ms.m2{border-left-color:var(--grn)} .ms.m3{border-left-color:var(--blue)}
+.ms.m4{border-left-color:var(--amber)} .ms.m5{border-left-color:#9C6ADE}
+.ms.m6{border-left-color:#3FA7A0} .ms.m7{border-left-color:#C77D3A}
+.mshead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 14px;
+  border-bottom:1px solid var(--line)}
+.msid{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--ink);
+  border:1px solid var(--line);border-radius:4px;padding:1px 6px}
+.msw{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--amber)}
+.msbody{padding:10px 14px 12px}
+.msbody p{margin:0;font-size:13.5px}
+.msbody h4{margin:11px 0 4px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--dim);font-weight:600}
+ul.wplist{margin:0;padding-left:0;list-style:none;color:var(--ink)}
+ul.wplist li{font-size:13px;padding:5px 0;border-top:1px solid var(--line)}
+ul.wplist li:first-child{border-top:none}
+.cwp{color:var(--red);border:1px solid var(--red);border-radius:3px;padding:0 4px;
+  display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:11px}
+.owp{color:var(--dim);border:1px solid var(--line);border-radius:3px;padding:0 4px;
+  display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:11px}
+.phase{background:var(--panel);border:1px solid var(--line);border-radius:7px;
+  padding:11px 15px;margin:10px 0}
+.phase h3{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 4px;font-size:15px}
+svg.chart .stepno{font-size:12px;fill:var(--dim);font-family:ui-monospace,Menlo,monospace}
+svg.chart .edgelab{font-size:12px;fill:var(--dim);font-family:ui-monospace,Menlo,monospace}
+svg.chart .edgelab2{font-size:12px;fill:var(--ink)}
+svg.chart .edgelabbg{fill:var(--bg);opacity:.9}
+svg.chart .pipcrit{fill:var(--red)}
+svg.chart .piptight{fill:var(--amber)}
+svg.chart .piploose{fill:var(--dim)}
+svg.chart .pipn{font-size:12px;fill:var(--bg);font-family:ui-monospace,Menlo,monospace;font-weight:700}
+svg.chart .pipl{font-size:12.5px;fill:var(--ink)}
+svg.chart .cellbar{cursor:help}
+.scrollx{overflow-x:auto;overflow-y:hidden;padding-bottom:4px}
+.scrollx svg.chart{width:100%}
+i.sw.pipcrit{background:var(--red)} i.sw.piptight{background:var(--amber)}
+i.sw.piploose{background:var(--dim)}
+.chosen{background:var(--panel);border:1px solid var(--amber);border-radius:8px;
+  padding:12px 16px;margin:10px 0}
+.chosen .q{font-size:17px;color:var(--ink);margin-bottom:5px}
+.chosen .qmeta{font-size:12.5px;color:var(--dim)}
+ol.why{max-width:74ch;font-size:13.5px;color:var(--ink);padding-left:20px}
+ol.why li{padding:4px 0}
+.tprole{color:var(--amber);font-family:ui-monospace,Menlo,monospace;font-size:11.5px;margin:3px 0 6px}
+.tph{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin-top:6px}
+.tpl{font-size:12.5px;color:var(--ink)}
+.phase p{margin:0 0 6px}
+ol.acts{margin:0;padding-left:20px;font-size:13px;color:var(--ink)}
+ol.acts li{padding:3px 0}
+
+.mscard{display:grid;grid-template-columns:1fr 470px;gap:22px;background:var(--panel);
+  border:1px solid var(--line);border-left:3px solid var(--line);border-radius:9px;
+  padding:15px 18px;margin:12px 0;max-width:1080px}
+.mscard .msleft p{margin:6px 0 0;max-width:none}
+.mscard h4{margin:12px 0 3px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--dim)}
+.mscard .msright h4{margin-top:0}
+.mscard .mshead{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.mscard .mshead b{font-size:15.5px}
+/* The activity list runs the width of the card. M7 holds fifteen of them, which does
+   not fit a column beside the involvement bar. */
+.mscard .msacts{grid-column:1 / -1;border-top:1px solid var(--line);padding-top:10px}
+.mscard .msacts h4{margin-top:0}
+/* max-width:none overrides the document's 74ch measure for body lists. The measure is
+   right for prose; here it would leave the second column stacked under the first and
+   half the card empty. */
+.mscard ol.acts{margin:0;padding-left:22px;font-size:13px;color:var(--ink);
+  max-width:none;columns:2;column-gap:34px}
+.mscard ol.acts li{padding:3px 0;break-inside:avoid}
+@media (max-width:900px){.mscard ol.acts{columns:1}}
+svg.shbar{max-width:100%;height:auto;display:block;margin:2px 0 8px}
+/* The segment ink is pinned rather than themed. A label sits on a role fill, not on the
+   page, so following the page background would drop it to 2.9:1 in light mode. */
+svg.shbar .shtx{font-size:12px;fill:#0F1318;font-weight:700;
+  font-family:ui-monospace,Menlo,monospace}
+table.t.shtab{margin:0;font-size:13px}
+table.t.shtab td{padding:4px 8px;border-bottom:1px solid var(--line)}
+table.t.shtab tr:last-child td{border-bottom:none}
+svg.chart .rolechip{fill:none;stroke-width:1.2}
+svg.chart .rolechiptx{font-size:11.5px;fill:var(--ink);font-weight:700;
+  font-family:ui-monospace,Menlo,monospace}
+@media (max-width:1180px){.mscard{grid-template-columns:1fr}}
+svg.shbar .shseg.de{fill:#5AA9E6}
+svg.chart .rolechip.de{stroke:var(--blue)}
+svg.chart .rolechiptx.de{fill:var(--blue)}
+svg.shbar .shseg.aie{fill:#22C08A}
+svg.chart .rolechip.aie{stroke:var(--grn)}
+svg.chart .rolechiptx.aie{fill:var(--grn)}
+svg.shbar .shseg.an{fill:#E0A020}
+svg.chart .rolechip.an{stroke:var(--amber)}
+svg.chart .rolechiptx.an{fill:var(--amber)}
+svg.shbar .shseg.sa{fill:#8B93F8}
+svg.chart .rolechip.sa{stroke:var(--ind)}
+svg.chart .rolechiptx.sa{fill:var(--ind)}
+svg.shbar .shseg.sec{fill:#E86B6B}
+svg.chart .rolechip.sec{stroke:var(--red)}
+svg.chart .rolechiptx.sec{fill:var(--red)}
+svg.shbar .shseg.dvo{fill:#3FA7A0}
+svg.chart .rolechip.dvo{stroke:var(--teal)}
+svg.chart .rolechiptx.dvo{fill:var(--teal)}
+</style></head><body>
+<main>
+<h1>What gets built, who builds it, and in what order</h1>
+<p class="lede">Eight milestones, what each one is for, who works on it, and which ones depend on which. There are no dates, durations or effort figures on this page — it describes the shape of the work and the mix of people it takes, not how long it runs or what it costs.</p>
+
+<div class="notation"><h4>Notation used on this page</h4><div class="ndef"><div class="nterm"><b>M0</b> to <b>M7</b> — a <b>milestone</b></div><div class="ndesc">A group of activities that together reach a state worth naming. A milestone is finished when all of its activities are finished.</div></div><div class="ndef"><div class="nterm">an <b>activity</b></div><div class="ndesc">One unit of work with an owner and a place in the dependency order. Each milestone lists its own, earliest first.</div></div><div class="ndef"><div class="nterm"><b>share</b></div><div class="ndesc">A role’s portion of the work inside one milestone, as a percentage of that milestone. The shares in a milestone always add to 100.</div></div></div>
+
+<h2>How to read the involvement figures</h2>
+<p>Each milestone's roles add up to 100%. A figure is that role's share of the work
+inside that milestone, so the comparison that means something is between roles in the
+same row. Comparing one milestone's 40% against another's 40% says nothing, because the
+milestones are not the same size and this page does not say how big they are.</p>
+<p>A seventh role, delivery coordination, runs across all eight. It is real work and it
+is done by the people already named, so it has no share of its own and never appears as
+a separate person.</p>
+
+<h2>The six roles</h2>
+<table class="t"><thead><tr><th>role</th><th>what it does on this programme</th>
+</tr></thead><tbody><tr><td><span class="rl DE">DE</span> Data Engineer</td><td>Builds and validates the governed tables and the pipelines that fill them, across all five routes to market.</td></tr><tr><td><span class="rl AIE">AIE</span> AI Engineer</td><td>Builds the context layer, the connector surface and the model-side of evaluation, and the front-end surfaces that sit on top of them.</td></tr><tr><td><span class="rl AN">AN</span> Analyst</td><td>Authors the question sets and the definitions, runs the evaluation rounds, and works with the route owners on what each term means.</td></tr><tr><td><span class="rl SA">SA</span> Solution Architect</td><td>Owns the target architecture, the interface contracts between layers, and the decisions that later work is not allowed to break.</td></tr><tr><td><span class="rl SEC">SEC</span> Security &amp; Governance Engineer</td><td>Owns access control, redaction policy, retention and the audit trail, and carries the approvals through Privacy, IT Security and the AI Council.</td></tr><tr><td><span class="rl DVO">DVO</span> Platform / DevOps Engineer</td><td>Owns the environments, the deployment path, observability and the operational guardrails once capabilities are live.</td></tr></tbody></table>
+
+<h2>The eight milestones</h2>
+
+<div class="mscard m0">
+  <div class="msleft">
+    <div class="mshead"><span class="msid">M0</span><b>Access granted and the estate understood</b></div>
+    <p>Nothing can be built until the team can reach Adobe systems and has walked the existing platform. This milestone buys the right to start.</p>
+    <h4>Finished when</h4>
+    <p class="sm">Adobe environment reachable, the estate walked end to end, gate calendar agreed.</p>
+  </div>
+  <div class="msright">
+    <h4>Who is involved</h4>
+    <svg viewBox="0 0 430 26" class="shbar" role="img" style="min-width:430px"><rect x="0.0" y="0" width="141.9" height="26" class="shseg sa"><title>Solution Architect · 33% of this milestone</title></rect><text x="71.0" y="18" class="shtx" text-anchor="middle">SA</text><rect x="141.9" y="0" width="124.7" height="26" class="shseg dvo"><title>Platform / DevOps Engineer · 29% of this milestone</title></rect><text x="204.2" y="18" class="shtx" text-anchor="middle">DVO</text><rect x="266.6" y="0" width="81.7" height="26" class="shseg de"><title>Data Engineer · 19% of this milestone</title></rect><text x="307.5" y="18" class="shtx" text-anchor="middle">DE</text><rect x="348.3" y="0" width="81.7" height="26" class="shseg sec"><title>Security &amp; Governance Engineer · 19% of this milestone</title></rect><text x="389.2" y="18" class="shtx" text-anchor="middle">SEC</text></svg>
+    <table class="t shtab"><tbody><tr><td><span class="rl SA">SA</span> Solution Architect</td><td class="num">33%</td></tr><tr><td><span class="rl DVO">DVO</span> Platform / DevOps Engineer</td><td class="num">29%</td></tr><tr><td><span class="rl DE">DE</span> Data Engineer</td><td class="num">19%</td></tr><tr><td><span class="rl SEC">SEC</span> Security &amp; Governance Engineer</td><td class="num">19%</td></tr></tbody></table>
+  </div>
+  <div class="msacts"><h4>The 3 activities inside it, in the order they can be started</h4><ol class="acts"><li><b>Environment and access provisioning</b> — Databricks workspace, Unity Catalog roles, Entra identities, repo and CI onboarding inside Adobe tenancy.</li><li><b>Current-state discovery</b> — Walk L0–L5, the access-control model and cost governance with Adobe; collect the evidence the verdict matrix rests on.</li><li><b>Governance and gate calendar</b> — Steering cadence, Appendix C owner map per workstream, gate submission calendar.</li></ol></div>
+</div>
+<div class="mscard m1">
+  <div class="msleft">
+    <div class="mshead"><span class="msid">M1</span><b>Architecture endorsed and target state specified</b></div>
+    <p>The verdict Adobe asked for, plus the blueprint everything else builds against.</p>
+    <h4>Finished when</h4>
+    <p class="sm">Endorse-or-critique verdict issued; target-state architecture and L2 gap estimate accepted.</p>
+  </div>
+  <div class="msright">
+    <h4>Who is involved</h4>
+    <svg viewBox="0 0 430 26" class="shbar" role="img" style="min-width:430px"><rect x="0.0" y="0" width="240.8" height="26" class="shseg sa"><title>Solution Architect · 56% of this milestone</title></rect><text x="120.4" y="18" class="shtx" text-anchor="middle">SA</text><rect x="240.8" y="0" width="94.6" height="26" class="shseg de"><title>Data Engineer · 22% of this milestone</title></rect><text x="288.1" y="18" class="shtx" text-anchor="middle">DE</text><rect x="335.4" y="0" width="47.3" height="26" class="shseg an"><title>Analyst · 11% of this milestone</title></rect><text x="359.0" y="18" class="shtx" text-anchor="middle">AN</text><rect x="382.7" y="0" width="47.3" height="26" class="shseg sec"><title>Security &amp; Governance Engineer · 11% of this milestone</title></rect><text x="406.3" y="18" class="shtx" text-anchor="middle">SEC</text></svg>
+    <table class="t shtab"><tbody><tr><td><span class="rl SA">SA</span> Solution Architect</td><td class="num">56%</td></tr><tr><td><span class="rl DE">DE</span> Data Engineer</td><td class="num">22%</td></tr><tr><td><span class="rl AN">AN</span> Analyst</td><td class="num">11%</td></tr><tr><td><span class="rl SEC">SEC</span> Security &amp; Governance Engineer</td><td class="num">11%</td></tr></tbody></table>
+  </div>
+  <div class="msacts"><h4>The 5 activities inside it, in the order they can be started</h4><ol class="acts"><li><b>Endorse-or-critique verdict matrix</b> — Evidence-based verdict on the L0–L5 architecture, access control and cost governance against industry practice.</li><li><b>L2 gap-closure plan and effort estimate</b> — The estimate the BRD asks the vendor to produce, per RTM, against the committed Layer 2 targets.</li><li><b>Context-layer validation and benchmarking</b> — Endorse or critique the dictionary, KPI lineage, query library and the in-build context repository.</li><li><b>Copilot PoC review and verdict</b> — Endorse or critique the PoC integration pattern, RBAC enforcement, governed retrieval and cost controls.</li><li><b>Target-state architecture blueprint</b> — Target-state diagram and data-model standards for core GTM entities, separating L2 foundation maturity from L3 consumption readiness.</li></ol></div>
+</div>
+<div class="mscard m2">
+  <div class="msleft">
+    <div class="mshead"><span class="msid">M2</span><b>One governed answer, end to end</b></div>
+    <p>A real question reaches governed data through the front door, under the asking user&#x27;s own permissions, and comes back with a citation. This is the milestone that proves the architecture rather than describing it.</p>
+    <h4>Finished when</h4>
+    <p class="sm">One question answered through Copilot via MCP against L2/L3, identity carried through, RBAC enforced at the data.</p>
+  </div>
+  <div class="msright">
+    <h4>Who is involved</h4>
+    <svg viewBox="0 0 430 26" class="shbar" role="img" style="min-width:430px"><rect x="0.0" y="0" width="202.1" height="26" class="shseg aie"><title>AI Engineer · 47% of this milestone</title></rect><text x="101.0" y="18" class="shtx" text-anchor="middle">AIE</text><rect x="202.1" y="0" width="120.4" height="26" class="shseg de"><title>Data Engineer · 28% of this milestone</title></rect><text x="262.3" y="18" class="shtx" text-anchor="middle">DE</text><rect x="322.5" y="0" width="81.7" height="26" class="shseg sec"><title>Security &amp; Governance Engineer · 19% of this milestone</title></rect><text x="363.4" y="18" class="shtx" text-anchor="middle">SEC</text><rect x="404.2" y="0" width="12.9" height="26" class="shseg dvo"><title>Platform / DevOps Engineer · 3% of this milestone</title></rect><rect x="417.1" y="0" width="12.9" height="26" class="shseg sa"><title>Solution Architect · 3% of this milestone</title></rect></svg>
+    <table class="t shtab"><tbody><tr><td><span class="rl AIE">AIE</span> AI Engineer</td><td class="num">47%</td></tr><tr><td><span class="rl DE">DE</span> Data Engineer</td><td class="num">28%</td></tr><tr><td><span class="rl SEC">SEC</span> Security &amp; Governance Engineer</td><td class="num">19%</td></tr><tr><td><span class="rl DVO">DVO</span> Platform / DevOps Engineer</td><td class="num">3%</td></tr><tr><td><span class="rl SA">SA</span> Solution Architect</td><td class="num">3%</td></tr></tbody></table>
+  </div>
+  <div class="msacts"><h4>The 6 activities inside it, in the order they can be started</h4><ol class="acts"><li><b>RBAC enforcement validation</b> — Prove Unity Catalog row/column security and Entra pass-through hold under agent access.</li><li><b>Databricks MCP connectors</b> — Managed MCP tooling connecting Copilot to the governed L2/L3 layers and the query library.</li><li><b>Intent-routing orchestrator</b> — Intent taxonomy, classifier and routing layer behind one entry point.</li><li><b>Identity pass-through end to end</b> — The asking user&#x27;s identity carried into the query so access control applies at the data, not the prompt.</li><li><b>L3/L4 agent-ready views</b> — Rollups and pre-joined views shaped for agent retrieval rather than dashboard rendering.</li><li><b>Persona-framing engine</b> — Same governed answer, framed for the persona that asked.</li></ol></div>
+</div>
+<div class="mscard m3">
+  <div class="msleft">
+    <div class="mshead"><span class="msid">M3</span><b>The acceptance test exists and can be run</b></div>
+    <p>The live bar becomes measurable instead of aspirational. Nothing can be called done before this exists, because &quot;done&quot; is defined by it.</p>
+    <h4>Finished when</h4>
+    <p class="sm">Harness runs a versioned test set and reports accuracy, P95 latency, cost and RBAC violations against an approved answer key.</p>
+  </div>
+  <div class="msright">
+    <h4>Who is involved</h4>
+    <svg viewBox="0 0 430 26" class="shbar" role="img" style="min-width:430px"><rect x="0.0" y="0" width="202.1" height="26" class="shseg aie"><title>AI Engineer · 47% of this milestone</title></rect><text x="101.0" y="18" class="shtx" text-anchor="middle">AIE</text><rect x="202.1" y="0" width="150.5" height="26" class="shseg an"><title>Analyst · 35% of this milestone</title></rect><text x="277.4" y="18" class="shtx" text-anchor="middle">AN</text><rect x="352.6" y="0" width="38.7" height="26" class="shseg sec"><title>Security &amp; Governance Engineer · 9% of this milestone</title></rect><text x="372.0" y="18" class="shtx" text-anchor="middle">SEC</text><rect x="391.3" y="0" width="25.8" height="26" class="shseg dvo"><title>Platform / DevOps Engineer · 6% of this milestone</title></rect><rect x="417.1" y="0" width="12.9" height="26" class="shseg de"><title>Data Engineer · 3% of this milestone</title></rect></svg>
+    <table class="t shtab"><tbody><tr><td><span class="rl AIE">AIE</span> AI Engineer</td><td class="num">47%</td></tr><tr><td><span class="rl AN">AN</span> Analyst</td><td class="num">35%</td></tr><tr><td><span class="rl SEC">SEC</span> Security &amp; Governance Engineer</td><td class="num">9%</td></tr><tr><td><span class="rl DVO">DVO</span> Platform / DevOps Engineer</td><td class="num">6%</td></tr><tr><td><span class="rl DE">DE</span> Data Engineer</td><td class="num">3%</td></tr></tbody></table>
+  </div>
+  <div class="msacts"><h4>The 6 activities inside it, in the order they can be started</h4><ol class="acts"><li><b>Evaluation harness engine</b> — The runner that executes a versioned test set against a capability and records accuracy, latency, cost and citations.</li><li><b>Baseline intake</b> — Collect Adobe baselines with named measurement owners — the precondition for any target.</li><li><b>Test-question generator and versioned sets</b> — Generation and version control of test sets per capability.</li><li><b>Accuracy, latency and cost scoring</b> — Scoring against the answer key, P95 latency measurement and per-query cost metering.</li><li><b>RBAC test suite</b> — Automated boundary tests proving zero unauthorised exposure across the test set.</li><li><b>Answer-key authoring</b> — Defensible answer key per capability, proposed by us and approved by the RTM owner.</li></ol></div>
+</div>
+<div class="mscard m4">
+  <div class="msleft">
+    <div class="mshead"><span class="msid">M4</span><b>Context layer agent-ready</b></div>
+    <p>Concepts carry owners, freshness and conflict state, and nothing sensitive reaches a draft row.</p>
+    <h4>Finished when</h4>
+    <p class="sm">Redaction runs upstream of drafting; conflict and staleness detection live; concepts reaching owner-approved status at review throughput.</p>
+  </div>
+  <div class="msright">
+    <h4>Who is involved</h4>
+    <svg viewBox="0 0 430 26" class="shbar" role="img" style="min-width:430px"><rect x="0.0" y="0" width="210.7" height="26" class="shseg an"><title>Analyst · 49% of this milestone</title></rect><text x="105.3" y="18" class="shtx" text-anchor="middle">AN</text><rect x="210.7" y="0" width="124.7" height="26" class="shseg de"><title>Data Engineer · 29% of this milestone</title></rect><text x="273.0" y="18" class="shtx" text-anchor="middle">DE</text><rect x="335.4" y="0" width="47.3" height="26" class="shseg aie"><title>AI Engineer · 11% of this milestone</title></rect><text x="359.0" y="18" class="shtx" text-anchor="middle">AIE</text><rect x="382.7" y="0" width="47.3" height="26" class="shseg sec"><title>Security &amp; Governance Engineer · 11% of this milestone</title></rect><text x="406.3" y="18" class="shtx" text-anchor="middle">SEC</text></svg>
+    <table class="t shtab"><tbody><tr><td><span class="rl AN">AN</span> Analyst</td><td class="num">49%</td></tr><tr><td><span class="rl DE">DE</span> Data Engineer</td><td class="num">29%</td></tr><tr><td><span class="rl AIE">AIE</span> AI Engineer</td><td class="num">11%</td></tr><tr><td><span class="rl SEC">SEC</span> Security &amp; Governance Engineer</td><td class="num">11%</td></tr></tbody></table>
+  </div>
+  <div class="msacts"><h4>The 7 activities inside it, in the order they can be started</h4><ol class="acts"><li><b>Context repository schema refinement</b> — Schema and status model for concepts, owners, freshness and agent-ready state.</li><li><b>Source-team onboarding</b> — Map each source team to a named reviewer and prioritise content with the owning function.</li><li><b>Cross-functional ingestion connectors</b> — Connectors for RevOps, SOps, Product and Finance sources — SharePoint, wikis, transcripts, decision docs.</li><li><b>Curation and review workflow</b> — Freshness tracking, staleness flagging, conflict detection across overlapping concepts, named-reviewer routing.</li><li><b>Sensitive-information detection and redaction</b> — Detection and redaction applied before any draft context row is written, tuned with Adobe Privacy.</li><li><b>Redaction test evidence and tuning</b> — Test corpus, false-positive and false-negative evidence, tuning rounds with Privacy.</li><li><b>Concept curation to agent-ready</b> — Prepare, dedupe and route concepts until owner-approved agent-ready status is reached across all RTM scopes.</li></ol></div>
+</div>
+<div class="mscard m5">
+  <div class="msleft">
+    <div class="mshead"><span class="msid">M5</span><b>Capabilities packaged</b></div>
+    <p>Four skills built once behind one entry point, with the artifacts they produce and the surfaces users actually read.</p>
+    <h4>Finished when</h4>
+    <p class="sm">All four skills invocable through the orchestrator, artifact generators working, first human-eval round complete.</p>
+  </div>
+  <div class="msright">
+    <h4>Who is involved</h4>
+    <svg viewBox="0 0 430 26" class="shbar" role="img" style="min-width:430px"><rect x="0.0" y="0" width="339.7" height="26" class="shseg aie"><title>AI Engineer · 79% of this milestone</title></rect><text x="169.8" y="18" class="shtx" text-anchor="middle">AIE</text><rect x="339.7" y="0" width="55.9" height="26" class="shseg an"><title>Analyst · 13% of this milestone</title></rect><text x="367.6" y="18" class="shtx" text-anchor="middle">AN</text><rect x="395.6" y="0" width="34.4" height="26" class="shseg dvo"><title>Platform / DevOps Engineer · 8% of this milestone</title></rect><text x="412.8" y="18" class="shtx" text-anchor="middle">DVO</text></svg>
+    <table class="t shtab"><tbody><tr><td><span class="rl AIE">AIE</span> AI Engineer</td><td class="num">79%</td></tr><tr><td><span class="rl AN">AN</span> Analyst</td><td class="num">13%</td></tr><tr><td><span class="rl DVO">DVO</span> Platform / DevOps Engineer</td><td class="num">8%</td></tr></tbody></table>
+  </div>
+  <div class="msacts"><h4>The 8 activities inside it, in the order they can be started</h4><ol class="acts"><li><b>Skill framework and scaffold</b> — The shared packaging, invocation contract and deployment path all four skills reuse.</li><li><b>Pipeline and bookings skill</b> — Coverage view, stalled-deal flags, forecast variance, leadership email draft.</li><li><b>Retention risk skill</b> — Risk-ranked account list, QBR health slide, outreach email draft.</li><li><b>Accounts and briefing skill</b> — Account briefing, call-prep notes, top-account list, risk flags.</li><li><b>Analyst operations skill</b> — RTB review deck, QBR pack, drift and anomaly flags — including the asynchronous long-running path.</li><li><b>Artifact generators</b> — Reusable atomic operations that render Power BI views, PowerPoint decks and email drafts.</li><li><b>Front-end surfaces and output templates</b> — Answer layouts, persona-framed presentation, refusal and withholding behaviour, output templates. LLM-generated by the AI engineer — no designer on the programme.</li><li><b>Human evaluation protocol and rounds</b> — Protocol kit plus the facilitated rounds that test whether 5 of 8 non-technical users succeed unassisted.</li></ol></div>
+</div>
+<div class="mscard m6">
+  <div class="msleft">
+    <div class="mshead"><span class="msid">M6</span><b>Governed operations</b></div>
+    <p>Every session traced, every claim checked against a source, cost bounded, and the security evidence Adobe needs in order to publish.</p>
+    <h4>Finished when</h4>
+    <p class="sm">Sentinel receiving telemetry, citation validation live, cost ceiling enforced, agent published through Adobe.</p>
+  </div>
+  <div class="msright">
+    <h4>Who is involved</h4>
+    <svg viewBox="0 0 430 26" class="shbar" role="img" style="min-width:430px"><rect x="0.0" y="0" width="176.3" height="26" class="shseg aie"><title>AI Engineer · 41% of this milestone</title></rect><text x="88.1" y="18" class="shtx" text-anchor="middle">AIE</text><rect x="176.3" y="0" width="111.8" height="26" class="shseg dvo"><title>Platform / DevOps Engineer · 26% of this milestone</title></rect><text x="232.2" y="18" class="shtx" text-anchor="middle">DVO</text><rect x="288.1" y="0" width="90.3" height="26" class="shseg sec"><title>Security &amp; Governance Engineer · 21% of this milestone</title></rect><text x="333.2" y="18" class="shtx" text-anchor="middle">SEC</text><rect x="378.4" y="0" width="25.8" height="26" class="shseg de"><title>Data Engineer · 6% of this milestone</title></rect><rect x="404.2" y="0" width="17.2" height="26" class="shseg sa"><title>Solution Architect · 4% of this milestone</title></rect><rect x="421.4" y="0" width="8.6" height="26" class="shseg an"><title>Analyst · 2% of this milestone</title></rect></svg>
+    <table class="t shtab"><tbody><tr><td><span class="rl AIE">AIE</span> AI Engineer</td><td class="num">41%</td></tr><tr><td><span class="rl DVO">DVO</span> Platform / DevOps Engineer</td><td class="num">26%</td></tr><tr><td><span class="rl SEC">SEC</span> Security &amp; Governance Engineer</td><td class="num">21%</td></tr><tr><td><span class="rl DE">DE</span> Data Engineer</td><td class="num">6%</td></tr><tr><td><span class="rl SA">SA</span> Solution Architect</td><td class="num">4%</td></tr><tr><td><span class="rl AN">AN</span> Analyst</td><td class="num">2%</td></tr></tbody></table>
+  </div>
+  <div class="msacts"><h4>The 10 activities inside it, in the order they can be started</h4><ol class="acts"><li><b>Cost telemetry from system tables</b> — Databricks System Tables wired into the cost view so the guardrail measures something real.</li><li><b>IT Security evidence package</b> — Audit logging, access evidence and the verification pack that supports the agent-publishing gate.</li><li><b>Routing-quality measurement</b> — Measure whether questions reach the right skill, and what happens when they do not.</li><li><b>Session and tool-call tracer</b> — Turn-by-turn session logging and tool execution tracing for every request.</li><li><b>Citation validation and hallucination detection</b> — Check that every claim resolves to a governed source before the answer is returned.</li><li><b>Azure Sentinel integration</b> — Agent telemetry into the enterprise SIEM in real time.</li><li><b>Cost guardrail enforcer</b> — Per-query cost ceiling, partition enforcement and the quarterly cost-per-active-user review.</li><li><b>Agent packaging and publishing</b> — Copilot Studio packaging and the handoff through which Adobe publishes each release.</li><li><b>Skill registry</b> — Invocation rules, version control and lifecycle state for every skill in the estate.</li><li><b>Lifecycle and deprecation policy</b> — How a skill is promoted, versioned, deprecated and removed, and who decides.</li></ol></div>
+</div>
+<div class="mscard m7">
+  <div class="msleft">
+    <div class="mshead"><span class="msid">M7</span><b>Every capability certified on every route to market</b></div>
+    <p>Every capability certified on every RTM, hubs replicable from a template, the data foundation closed out and the consolidation path written.</p>
+    <h4>Finished when</h4>
+    <p class="sm">All skill-RTM pairs pass the live bar; L2 targets met for Channel, CORP and EDU; hub blueprint portable; consolidation roadmap accepted.</p>
+  </div>
+  <div class="msright">
+    <h4>Who is involved</h4>
+    <svg viewBox="0 0 430 26" class="shbar" role="img" style="min-width:430px"><rect x="0.0" y="0" width="275.2" height="26" class="shseg de"><title>Data Engineer · 64% of this milestone</title></rect><text x="137.6" y="18" class="shtx" text-anchor="middle">DE</text><rect x="275.2" y="0" width="68.8" height="26" class="shseg an"><title>Analyst · 16% of this milestone</title></rect><text x="309.6" y="18" class="shtx" text-anchor="middle">AN</text><rect x="344.0" y="0" width="43.0" height="26" class="shseg aie"><title>AI Engineer · 10% of this milestone</title></rect><text x="365.5" y="18" class="shtx" text-anchor="middle">AIE</text><rect x="387.0" y="0" width="43.0" height="26" class="shseg sa"><title>Solution Architect · 10% of this milestone</title></rect><text x="408.5" y="18" class="shtx" text-anchor="middle">SA</text></svg>
+    <table class="t shtab"><tbody><tr><td><span class="rl DE">DE</span> Data Engineer</td><td class="num">64%</td></tr><tr><td><span class="rl AN">AN</span> Analyst</td><td class="num">16%</td></tr><tr><td><span class="rl AIE">AIE</span> AI Engineer</td><td class="num">10%</td></tr><tr><td><span class="rl SA">SA</span> Solution Architect</td><td class="num">10%</td></tr></tbody></table>
+  </div>
+  <div class="msacts"><h4>The 15 activities inside it, in the order they can be started</h4><ol class="acts"><li><b>Layer 2 build-out — Channel</b> — Build and sign off the modelled fact/dimension tables that close Channel from 40% to 95%.</li><li><b>Layer 2 build-out — CORP</b> — Close CORP from 80% to 95%.</li><li><b>Layer 2 build-out — EDU</b> — Close EDU from 80% to 95%.</li><li><b>L2 final validation — SMB and X-RTM</b> — Validation only; both already at the 95% target.</li><li><b>Hub template definition</b> — Required source types, owner model, approved data-access pattern, refresh cadence and usage guidance.</li><li><b>Hub exemplar builds</b> — Two hubs built to the template as working exemplars; Adobe replicates the rest.</li><li><b>Target-setting framework</b> — Framework and proposed numeric targets across the four value pillars, with stated reasoning per target.</li><li><b>Portable implementation blueprint</b> — Domain assets, source mappings, operating instructions, retrieval config, evaluation questions and ownership metadata separated from any vendor implementation.</li><li><b>Hub readiness acceptance tests</b> — Representative questions from RTM owners, analysts, data engineers and RevOps, run against each hub.</li><li><b>Hub and front-door handoff boundary</b> — Which questions belong in a specialist hub and which belong at the single entry point.</li><li><b>Pipeline build and rework</b> — The ingestion and transformation pipelines the new and completed tables require.</li><li><b>Agent consolidation roadmap</b> — Consolidation candidates across Tron agents and the 52 dashboards, sequenced against Adobe&#x27;s deprecation gates. Adobe decides what retires.</li><li><b>Per-RTM skill configuration</b> — Configure the four skills for each RTM rather than cloning agents — the anti-multiplication position.</li><li><b>Skill certification against the live bar</b> — Run each skill-RTM pair through the harness until accuracy, latency, usability and access criteria all pass.</li><li><b>Observed L3 AI-readiness plan</b> — L3 readiness assessed from real agent query logs, which the BRD defers until agents are running.</li></ol></div>
+</div>
+
+<h2>The order they have to happen in</h2>
+<p>Each milestone sits below everything it depends on. Two milestones drawn on the same
+row have no dependency between them, so they can be worked at the same time by different
+people. The labels on the connectors say what one milestone hands to the next.</p>
+<div class="legend"><b>Chips in each box are the roles with the largest shares, in order</b><span class="lg"><i class="sw DE"></i>Data Engineer</span><span class="lg"><i class="sw AIE"></i>AI Engineer</span><span class="lg"><i class="sw AN"></i>Analyst</span><span class="lg"><i class="sw SA"></i>Solution Architect</span><span class="lg"><i class="sw SEC"></i>Security &amp; Governance Engineer</span><span class="lg"><i class="sw DVO"></i>Platform / DevOps Engineer</span></div>
+<svg viewBox="0 0 801 1206" class="chart" role="img">
+<path d="M284.0 138 C284.0 290.0 137.0 290.0 137.0 442" class="flow"/>
+<path d="M137.0 442 l-4.5 -8 h9 z" class="flowhead"/>
+<rect x="230.4" y="147.0" width="107.2" height="15" rx="3" class="edgelabbg"/>
+<text x="284.0" y="158.0" class="edgelab" text-anchor="middle">working access</text>
+<path d="M284.0 138 C284.0 394.0 137.0 394.0 137.0 650" class="flow"/>
+<path d="M137.0 650 l-4.5 -8 h9 z" class="flowhead"/>
+<path d="M284.0 138 C284.0 186.0 284.0 186.0 284.0 234" class="flow"/>
+<path d="M284.0 234 l-4.5 -8 h9 z" class="flowhead"/>
+<rect x="216.8" y="164.0" width="134.4" height="15" rx="3" class="edgelabbg"/>
+<text x="284.0" y="175.0" class="edgelab" text-anchor="middle">estate walkthrough</text>
+<path d="M284.0 138 C284.0 498.0 284.0 498.0 284.0 858" class="flow"/>
+<path d="M284.0 858 l-4.5 -8 h9 z" class="flowhead"/>
+<path d="M284.0 346 C284.0 394.0 137.0 394.0 137.0 442" class="flow"/>
+<path d="M137.0 442 l-4.5 -8 h9 z" class="flowhead"/>
+<rect x="213.4" y="355.0" width="141.2" height="15" rx="3" class="edgelabbg"/>
+<text x="284.0" y="366.0" class="edgelab" text-anchor="middle">target architecture</text>
+<path d="M284.0 346 C284.0 706.0 284.0 706.0 284.0 1066" class="flow"/>
+<path d="M284.0 1066 l-4.5 -8 h9 z" class="flowhead"/>
+<rect x="227.0" y="372.0" width="114.0" height="15" rx="3" class="edgelabbg"/>
+<text x="284.0" y="383.0" class="edgelab" text-anchor="middle">L2 gap estimate</text>
+<path d="M284.0 346 C284.0 394.0 431.0 394.0 431.0 442" class="flow"/>
+<path d="M431.0 442 l-4.5 -8 h9 z" class="flowhead"/>
+<rect x="206.6" y="389.0" width="154.8" height="15" rx="3" class="edgelabbg"/>
+<text x="284.0" y="400.0" class="edgelab" text-anchor="middle">context-layer verdict</text>
+<path d="M137.0 554 C137.0 602.0 137.0 602.0 137.0 650" class="flow"/>
+<path d="M137.0 650 l-4.5 -8 h9 z" class="flowhead"/>
+<rect x="59.6" y="563.0" width="154.8" height="15" rx="3" class="edgelabbg"/>
+<text x="137.0" y="574.0" class="edgelab" text-anchor="middle">a governed query path</text>
+<path d="M137.0 554 C137.0 706.0 284.0 706.0 284.0 858" class="flow"/>
+<path d="M284.0 858 l-4.5 -8 h9 z" class="flowhead"/>
+<rect x="69.8" y="580.0" width="134.4" height="15" rx="3" class="edgelabbg"/>
+<text x="137.0" y="591.0" class="edgelab" text-anchor="middle">traceable requests</text>
+<path d="M137.0 554 C137.0 810.0 284.0 810.0 284.0 1066" class="flow"/>
+<path d="M284.0 1066 l-4.5 -8 h9 z" class="flowhead"/>
+<rect x="97.0" y="597.0" width="80.0" height="15" rx="3" class="edgelabbg"/>
+<text x="137.0" y="608.0" class="edgelab" text-anchor="middle">the router</text>
+<path d="M137.0 554 C137.0 602.0 431.0 602.0 431.0 650" class="flow"/>
+<path d="M431.0 650 l-4.5 -8 h9 z" class="flowhead"/>
+<rect x="86.8" y="614.0" width="100.4" height="15" rx="3" class="edgelabbg"/>
+<text x="137.0" y="625.0" class="edgelab" text-anchor="middle">the connector</text>
+<path d="M137.0 762 C137.0 810.0 284.0 810.0 284.0 858" class="flow"/>
+<path d="M284.0 858 l-4.5 -8 h9 z" class="flowhead"/>
+<rect x="76.6" y="771.0" width="120.8" height="15" rx="3" class="edgelabbg"/>
+<text x="137.0" y="782.0" class="edgelab" text-anchor="middle">the test harness</text>
+<path d="M137.0 762 C137.0 914.0 284.0 914.0 284.0 1066" class="flow"/>
+<path d="M284.0 1066 l-4.5 -8 h9 z" class="flowhead"/>
+<rect x="66.4" y="788.0" width="141.2" height="15" rx="3" class="edgelabbg"/>
+<text x="137.0" y="799.0" class="edgelab" text-anchor="middle">pass or fail scores</text>
+<path d="M431.0 762 C431.0 914.0 284.0 914.0 284.0 1066" class="flow"/>
+<path d="M284.0 1066 l-4.5 -8 h9 z" class="flowhead"/>
+<rect x="374.0" y="771.0" width="114.0" height="15" rx="3" class="edgelabbg"/>
+<text x="431.0" y="782.0" class="edgelab" text-anchor="middle">the four skills</text>
+<path d="M284.0 970 C284.0 1018.0 284.0 1018.0 284.0 1066" class="flow"/>
+<path d="M284.0 1066 l-4.5 -8 h9 z" class="flowhead"/>
+<rect x="227.0" y="979.0" width="114.0" height="15" rx="3" class="edgelabbg"/>
+<text x="284.0" y="990.0" class="edgelab" text-anchor="middle">session tracing</text>
+<rect x="159.0" y="26" width="250" height="112" rx="6" class="msbox m0"/>
+<text x="171.0" y="46" class="msboxid">M0</text>
+<text x="171.0" y="66" class="msboxname">Access granted and the estate</text>
+<text x="171.0" y="82" class="msboxname">understood</text>
+<text x="171.0" y="108" class="msboxmeta">3 activities</text>
+<rect x="171.0" y="114" width="30" height="15" rx="3" class="rolechip sa"/>
+<text x="186.0" y="125" class="rolechiptx sa" text-anchor="middle">SA</text>
+<rect x="205.0" y="114" width="30" height="15" rx="3" class="rolechip dvo"/>
+<text x="220.0" y="125" class="rolechiptx dvo" text-anchor="middle">DVO</text>
+<rect x="239.0" y="114" width="30" height="15" rx="3" class="rolechip de"/>
+<text x="254.0" y="125" class="rolechiptx de" text-anchor="middle">DE</text>
+<rect x="273.0" y="114" width="30" height="15" rx="3" class="rolechip sec"/>
+<text x="288.0" y="125" class="rolechiptx sec" text-anchor="middle">SEC</text>
+<rect x="159.0" y="234" width="250" height="112" rx="6" class="msbox m1"/>
+<text x="171.0" y="254" class="msboxid">M1</text>
+<text x="171.0" y="274" class="msboxname">Architecture endorsed and target</text>
+<text x="171.0" y="290" class="msboxname">state specified</text>
+<text x="171.0" y="316" class="msboxmeta">5 activities</text>
+<rect x="171.0" y="322" width="30" height="15" rx="3" class="rolechip sa"/>
+<text x="186.0" y="333" class="rolechiptx sa" text-anchor="middle">SA</text>
+<rect x="205.0" y="322" width="30" height="15" rx="3" class="rolechip de"/>
+<text x="220.0" y="333" class="rolechiptx de" text-anchor="middle">DE</text>
+<rect x="239.0" y="322" width="30" height="15" rx="3" class="rolechip an"/>
+<text x="254.0" y="333" class="rolechiptx an" text-anchor="middle">AN</text>
+<rect x="273.0" y="322" width="30" height="15" rx="3" class="rolechip sec"/>
+<text x="288.0" y="333" class="rolechiptx sec" text-anchor="middle">SEC</text>
+<rect x="12.0" y="442" width="250" height="112" rx="6" class="msbox m2"/>
+<text x="24.0" y="462" class="msboxid">M2</text>
+<text x="24.0" y="482" class="msboxname">One governed answer, end to end</text>
+<text x="24.0" y="524" class="msboxmeta">6 activities</text>
+<rect x="24.0" y="530" width="30" height="15" rx="3" class="rolechip aie"/>
+<text x="39.0" y="541" class="rolechiptx aie" text-anchor="middle">AIE</text>
+<rect x="58.0" y="530" width="30" height="15" rx="3" class="rolechip de"/>
+<text x="73.0" y="541" class="rolechiptx de" text-anchor="middle">DE</text>
+<rect x="92.0" y="530" width="30" height="15" rx="3" class="rolechip sec"/>
+<text x="107.0" y="541" class="rolechiptx sec" text-anchor="middle">SEC</text>
+<rect x="126.0" y="530" width="30" height="15" rx="3" class="rolechip dvo"/>
+<text x="141.0" y="541" class="rolechiptx dvo" text-anchor="middle">DVO</text>
+<rect x="306.0" y="442" width="250" height="112" rx="6" class="msbox m4"/>
+<text x="318.0" y="462" class="msboxid">M4</text>
+<text x="318.0" y="482" class="msboxname">Context layer agent-ready</text>
+<text x="318.0" y="524" class="msboxmeta">7 activities</text>
+<rect x="318.0" y="530" width="30" height="15" rx="3" class="rolechip an"/>
+<text x="333.0" y="541" class="rolechiptx an" text-anchor="middle">AN</text>
+<rect x="352.0" y="530" width="30" height="15" rx="3" class="rolechip de"/>
+<text x="367.0" y="541" class="rolechiptx de" text-anchor="middle">DE</text>
+<rect x="386.0" y="530" width="30" height="15" rx="3" class="rolechip aie"/>
+<text x="401.0" y="541" class="rolechiptx aie" text-anchor="middle">AIE</text>
+<rect x="420.0" y="530" width="30" height="15" rx="3" class="rolechip sec"/>
+<text x="435.0" y="541" class="rolechiptx sec" text-anchor="middle">SEC</text>
+<rect x="12.0" y="650" width="250" height="112" rx="6" class="msbox m3"/>
+<text x="24.0" y="670" class="msboxid">M3</text>
+<text x="24.0" y="690" class="msboxname">The acceptance test exists and</text>
+<text x="24.0" y="706" class="msboxname">can be run</text>
+<text x="24.0" y="732" class="msboxmeta">6 activities</text>
+<rect x="24.0" y="738" width="30" height="15" rx="3" class="rolechip aie"/>
+<text x="39.0" y="749" class="rolechiptx aie" text-anchor="middle">AIE</text>
+<rect x="58.0" y="738" width="30" height="15" rx="3" class="rolechip an"/>
+<text x="73.0" y="749" class="rolechiptx an" text-anchor="middle">AN</text>
+<rect x="92.0" y="738" width="30" height="15" rx="3" class="rolechip sec"/>
+<text x="107.0" y="749" class="rolechiptx sec" text-anchor="middle">SEC</text>
+<rect x="126.0" y="738" width="30" height="15" rx="3" class="rolechip dvo"/>
+<text x="141.0" y="749" class="rolechiptx dvo" text-anchor="middle">DVO</text>
+<rect x="306.0" y="650" width="250" height="112" rx="6" class="msbox m5"/>
+<text x="318.0" y="670" class="msboxid">M5</text>
+<text x="318.0" y="690" class="msboxname">Capabilities packaged</text>
+<text x="318.0" y="732" class="msboxmeta">8 activities</text>
+<rect x="318.0" y="738" width="30" height="15" rx="3" class="rolechip aie"/>
+<text x="333.0" y="749" class="rolechiptx aie" text-anchor="middle">AIE</text>
+<rect x="352.0" y="738" width="30" height="15" rx="3" class="rolechip an"/>
+<text x="367.0" y="749" class="rolechiptx an" text-anchor="middle">AN</text>
+<rect x="386.0" y="738" width="30" height="15" rx="3" class="rolechip dvo"/>
+<text x="401.0" y="749" class="rolechiptx dvo" text-anchor="middle">DVO</text>
+<rect x="159.0" y="858" width="250" height="112" rx="6" class="msbox m6"/>
+<text x="171.0" y="878" class="msboxid">M6</text>
+<text x="171.0" y="898" class="msboxname">Governed operations</text>
+<text x="171.0" y="940" class="msboxmeta">10 activities</text>
+<rect x="171.0" y="946" width="30" height="15" rx="3" class="rolechip aie"/>
+<text x="186.0" y="957" class="rolechiptx aie" text-anchor="middle">AIE</text>
+<rect x="205.0" y="946" width="30" height="15" rx="3" class="rolechip dvo"/>
+<text x="220.0" y="957" class="rolechiptx dvo" text-anchor="middle">DVO</text>
+<rect x="239.0" y="946" width="30" height="15" rx="3" class="rolechip sec"/>
+<text x="254.0" y="957" class="rolechiptx sec" text-anchor="middle">SEC</text>
+<rect x="273.0" y="946" width="30" height="15" rx="3" class="rolechip de"/>
+<text x="288.0" y="957" class="rolechiptx de" text-anchor="middle">DE</text>
+<rect x="159.0" y="1066" width="250" height="112" rx="6" class="msbox m7"/>
+<text x="171.0" y="1086" class="msboxid">M7</text>
+<text x="171.0" y="1106" class="msboxname">Every capability certified on</text>
+<text x="171.0" y="1122" class="msboxname">every route to market</text>
+<text x="171.0" y="1148" class="msboxmeta">15 activities</text>
+<rect x="171.0" y="1154" width="30" height="15" rx="3" class="rolechip de"/>
+<text x="186.0" y="1165" class="rolechiptx de" text-anchor="middle">DE</text>
+<rect x="205.0" y="1154" width="30" height="15" rx="3" class="rolechip an"/>
+<text x="220.0" y="1165" class="rolechiptx an" text-anchor="middle">AN</text>
+<rect x="239.0" y="1154" width="30" height="15" rx="3" class="rolechip aie"/>
+<text x="254.0" y="1165" class="rolechiptx aie" text-anchor="middle">AIE</text>
+<rect x="273.0" y="1154" width="30" height="15" rx="3" class="rolechip sa"/>
+<text x="288.0" y="1165" class="rolechiptx sa" text-anchor="middle">SA</text>
+<text x="12" y="14" class="tick">dependency runs downward · milestones on the same row do not depend on each other and can run in parallel</text>
+</svg>
+<p class="cap">The rows are a dependency order, not a calendar. Nothing on this diagram
+says how long a milestone takes or how many people are on it at once.</p>
+
+<div class="foot">Adobe GTM Agentic Insights, Deliverables 1 and 2 &middot; prepared by
+Ruvu &middot; scope and role view. Schedule, effort and cost are held in the full
+staffing analysis and are deliberately absent here.</div>
+</main></body></html>

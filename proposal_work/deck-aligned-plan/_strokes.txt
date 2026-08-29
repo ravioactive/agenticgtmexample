@@ -1,0 +1,9 @@
+svg.chart .msbox.a1{stroke:#a65add}
+svg.chart .msbox.a2{stroke:#1d8c88}
+svg.chart .msbox.a3{stroke:#b96a31}
+svg.chart .msbox.a4{stroke:#3283bd}
+svg.chart .msbox.b0{stroke:#be6087}
+svg.chart .msbox.b1{stroke:#488d3a}
+svg.chart .msbox.b2{stroke:#987a1f}
+svg.chart .msbox.b3{stroke:#6b79c2}
+svg.chart .msbox.b4{stroke:#d0594e}

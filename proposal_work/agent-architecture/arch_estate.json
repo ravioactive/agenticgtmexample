@@ -1,0 +1,74 @@
+[
+ [
+  "L0-L1",
+  "Source systems",
+  "Dynamics 365, Chorus, Anaplan, VIPMP",
+  "CRM, conversation intelligence, planning and partner data. Agents never read these directly."
+ ],
+ [
+  "L2",
+  "Conformed fact and dimension tables",
+  "Databricks Delta",
+  "425 core production tables. SMB and X-RTM at ~95% readiness; CORP and EDU ~80%; Channel ~40%."
+ ],
+ [
+  "L3",
+  "Consumption views",
+  "Databricks SQL",
+  "Business-shaped views over L2. Where agent-ready rollups are added."
+ ],
+ [
+  "L4-L5",
+  "Reporting surfaces",
+  "Power BI, 52 dashboards",
+  "The reporting estate the agent layer is meant to relieve, not replace."
+ ],
+ [
+  "Governance",
+  "Unity Catalog",
+  "Databricks",
+  "Row and column security, lineage, and the object model every permission decision resolves against."
+ ],
+ [
+  "Identity",
+  "Entra ID",
+  "Microsoft",
+  "The caller identity that is passed through on every request."
+ ],
+ [
+  "Compute",
+  "Serverless SQL Warehouse",
+  "Databricks",
+  "Executes the approved query. The only step in a request measured in seconds."
+ ],
+ [
+  "Front door",
+  "Microsoft 365 Copilot",
+  "Copilot Studio",
+  "The single business-facing entry point, inside Teams and M365."
+ ],
+ [
+  "Hubs",
+  "Claude Projects",
+  "Anthropic",
+  "Twelve live projects today, to become one governed, portable pattern."
+ ],
+ [
+  "Security",
+  "Azure Sentinel",
+  "Microsoft",
+  "Enterprise SIEM. Receives agent telemetry in real time."
+ ],
+ [
+  "Delivery",
+  "Teams, Outlook, PowerPoint",
+  "Microsoft 365",
+  "Where answers land, each stamped with source, freshness and confidence."
+ ],
+ [
+  "Existing agents",
+  "Tron agents",
+  "Adobe",
+  "The current agent estate, assessed for consolidation against the new pattern."
+ ]
+]

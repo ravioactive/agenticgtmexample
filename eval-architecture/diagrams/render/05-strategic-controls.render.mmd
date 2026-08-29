@@ -1,0 +1,39 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial","fontSize":"18px","primaryColor":"#EAF1FB","primaryBorderColor":"#2E6FE0","primaryTextColor":"#12233F","lineColor":"#6B7686","clusterBkg":"#F5F8FD","clusterBorder":"#C7D6EC"}}}%%
+flowchart LR
+  OBJ["<b>STRATEGIC<br/>OBJECTIVES</b><br/><br/>Trust &amp;<br/>adoption<br/>· Contained<br/>risk<br/>· Compounding<br/>quality<br/>· Auditability<br/>· Cost control"]
+  subgraph PREVENT["PREVENT — stop bad changes"]
+    direction TB
+    PV1["Offline regression<br/>gate in CI/CD"]
+    PV2["Judge validated<br/>vs human labels"]
+    PV3["Bias &amp; drift<br/>checks pre-promotion"]
+    PVT["<b>Days → hours</b><br/>caught before users"]
+    PV1 ~~~ PV2 ~~~ PV3 ~~~ PVT
+  end
+  subgraph DETECT["DETECT — minimize MTTD"]
+    direction TB
+    DT1["Online evals on<br/>live traffic"]
+    DT2["Real-time thresholds<br/>&amp; alerts (Azure Monitor)"]
+    DT3["Per-agent scorecards<br/>&amp; trend tracking"]
+    DTT["<b>Hours → minutes</b><br/>caught in production"]
+    DT1 ~~~ DT2 ~~~ DT3 ~~~ DTT
+  end
+  subgraph CORRECT["CORRECT — minimize MTTR"]
+    direction TB
+    CR1["Auto-rollback /<br/>version pin"]
+    CR2["Span-level<br/>root cause"]
+    CR3["Failure → permanent<br/>regression case"]
+    CRT["<b>Bounded blast radius</b><br/>fast, auditable recovery"]
+    CR1 ~~~ CR2 ~~~ CR3 ~~~ CRT
+  end
+  OBJ --> PREVENT --> DETECT --> CORRECT
+  CORRECT -.->|"every incident hardens PREVENT"| PREVENT
+  classDef prevent fill:#EAF6EE,stroke:#1F9D6B,color:#0F5133;
+  classDef detect fill:#FFF7E6,stroke:#B7791F,color:#5A4410;
+  classDef correct fill:#FCEEE9,stroke:#C2410C,color:#5A2410;
+  classDef obj fill:#EDEAFB,stroke:#5B4FE0,color:#241C5A;
+  classDef time fill:#F2F4F7,stroke:#6B7686,color:#12233F;
+  class PV1,PV2,PV3 prevent;
+  class DT1,DT2,DT3 detect;
+  class CR1,CR2,CR3 correct;
+  class OBJ obj;
+  class PVT,DTT,CRT time;

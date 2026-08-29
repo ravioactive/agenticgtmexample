@@ -1,0 +1,37 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial","fontSize":"14px","primaryColor":"#EAF1FB","primaryBorderColor":"#2E6FE0","primaryTextColor":"#12233F","lineColor":"#6B7686","clusterBkg":"#F5F8FD","clusterBorder":"#C7D6EC"}}}%%
+flowchart LR
+    subgraph DEV["DEV"]
+      direction TB
+      D1["Author eval assets<br/>rubrics · judge prompts ·<br/>scorers · datasets"]
+      D2["Local run on<br/>golden set (20&ndash;50 cases)"]
+      D3["Judge calibration<br/>vs human labels"]
+      D1 --> D2 --> D3
+    end
+    subgraph STG["STAGE / PRE-PROD"]
+      direction TB
+      S1["Full regression on<br/>versioned golden set (500+)"]
+      S2["Bias &amp; drift checks<br/>position/verbosity/family"]
+      S3["Shadow-run against<br/>prod-like traffic"]
+      S1 --> S2 --> S3
+    end
+    subgraph PRD["PRODUCTION"]
+      direction TB
+      P1["Online eval on<br/>traffic sample"]
+      P2["Guardrails &amp; live<br/>scorecards"]
+      P3["Alerting →<br/>rollback / hotfix"]
+      P1 --> P2 --> P3
+    end
+
+    REPO[("Git / Azure DevOps<br/>eval assets versioned<br/>&amp; audited")]
+    REG[["Adobe MCP Server<br/>registry + version control"]]
+
+    REPO --> DEV
+    D3 -->|"PR + CI gate"| STG
+    S3 -->|"promotion gate<br/>(&kappa; ≥ 0.6, no P0 regressions)"| PRD
+    PRD -->|"failures &amp; wins"| REPO
+    DEV --- REG
+    STG --- REG
+    PRD --- REG
+
+    classDef repo fill:#EDEAFB,stroke:#5B4FE0,color:#241C5A;
+    class REPO,REG repo;

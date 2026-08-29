@@ -1,0 +1,2429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adobe GTM Agent Mockups · Ruvu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0F1318; --panel:#171C24; --panel2:#1D2330; --panel3:#232A38; --line:#2A3242; --line2:#39445A;
+  --txt:#E8EBF1; --mut:#9AA3B4; --dim:#6B7384;
+  --amber:#F5A623; --amber2:#FFC65C; --mag:#EC4899; --grn:#22C08A; --ind:#8B93F8; --red:#F26D6D;
+  /* Microsoft Fluent, for the product-faithful windows */
+  --ms-canvas:#FAF9F8; --ms-surface:#FFFFFF; --ms-line:#EDEBE9; --ms-line2:#E1DFDD;
+  --ms-txt:#323130; --ms-txt2:#605E5C; --ms-txt3:#8A8886;
+  --ms-teams:#6264A7; --ms-blue:#2870ED; --ms-hover:#F3F2F1;
+  --ms-good:#107C10; --ms-warn:#C19C00; --ms-bad:#A4262C;
+  --sg:'Space Grotesk',sans-serif; --px:'IBM Plex Sans',sans-serif; --pm:'IBM Plex Mono',monospace;
+  --ms-font:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#080A0D;color:var(--txt);font-family:var(--px);overflow:hidden}
+::selection{background:rgba(245,166,35,.3)}
+
+/* ---------- shell ---------- */
+#rail{position:fixed;left:0;top:0;bottom:0;width:236px;background:var(--panel);border-right:1px solid var(--line);
+  z-index:60;overflow-y:auto;padding:18px 0 24px}
+#rail .brand{padding:0 18px 16px;border-bottom:1px solid var(--line);margin-bottom:12px}
+#rail .brand b{font-family:var(--sg);font-size:15px;letter-spacing:.02em;display:block}
+#rail .brand span{font-family:var(--pm);font-size:10px;color:var(--dim);letter-spacing:.13em;text-transform:uppercase}
+.navgrp{margin:0 0 4px}
+.navgrp>h4{font-family:var(--pm);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);
+  padding:11px 18px 5px;display:flex;justify-content:space-between;align-items:center}
+.navgrp>h4 i{font-style:normal;color:var(--line2)}
+.dtag{display:inline-block;font-family:var(--pm);font-size:9px;letter-spacing:.06em;padding:1.5px 5px;
+  border-radius:3px;border:1px solid var(--line2);color:var(--dim);margin-left:6px;vertical-align:1px}
+.dtag.d1{border-color:rgba(139,147,248,.5);color:var(--ind)}
+.dtag.d2{border-color:rgba(245,166,35,.5);color:var(--amber)}
+.navitem{display:block;width:100%;text-align:left;background:none;border:0;border-left:2px solid transparent;
+  color:var(--mut);font-family:var(--px);font-size:12px;padding:6px 18px 6px 26px;cursor:pointer;line-height:1.35}
+.navitem:hover{background:var(--panel2);color:var(--txt)}
+.navitem.on{border-left-color:var(--amber);color:var(--amber);background:rgba(245,166,35,.07)}
+.navitem.pending{color:var(--dim);font-style:italic}
+#stagewrap{position:fixed;left:236px;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#stage{width:1600px;height:900px;position:relative;transform-origin:center center;background:var(--bg);
+  box-shadow:0 24px 80px rgba(0,0,0,.6);flex:none}
+.page{position:absolute;inset:0;display:none;overflow:hidden;background:var(--bg)}
+.page.active{display:block}
+#hud{position:fixed;right:20px;bottom:14px;z-index:60;font-family:var(--pm);font-size:10.5px;color:var(--dim);letter-spacing:.07em}
+#hint{position:fixed;left:256px;bottom:14px;z-index:60;font-family:var(--pm);font-size:10px;color:var(--dim);letter-spacing:.05em}
+body.shot #rail,body.shot #hud,body.shot #hint{display:none}
+body.shot #stagewrap{left:0}
+
+/* ---------- page furniture ---------- */
+.eyebrow{position:absolute;left:48px;top:26px;font-family:var(--pm);font-size:10.5px;letter-spacing:.17em;
+  text-transform:uppercase;color:var(--amber)}
+.eyebrow em{font-style:normal;color:var(--dim)}
+.ptitle{position:absolute;left:48px;top:60px;font-family:var(--sg);font-size:24px;font-weight:600;letter-spacing:-.01em}
+.psub{position:absolute;right:48px;top:26px;text-align:right;font-family:var(--pm);font-size:10px;color:var(--dim);
+  letter-spacing:.06em;line-height:1.7}
+.psub b{color:var(--mut);font-weight:500}
+.pfoot{position:absolute;left:48px;right:48px;bottom:26px;font-size:11.5px;color:var(--mut);line-height:1.5;
+  border-top:1px solid var(--line);padding-top:11px}
+.pfoot b{color:var(--txt);font-weight:600}
+.mono{font-family:var(--pm)}
+.def{border-bottom:1px dotted var(--line2);cursor:help}
+
+/* ---------- Mockup 1 : stack ---------- */
+.band{position:absolute;left:48px;width:600px;background:var(--panel);border:1px solid var(--line);
+  border-radius:9px;padding:11px 15px;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.band .bh{display:flex;align-items:baseline;gap:10px}
+.band .bcode{font-family:var(--pm);font-size:13.5px;font-weight:600;color:var(--amber);min-width:26px}
+.band .bname{font-family:var(--sg);font-size:16.5px;font-weight:600;letter-spacing:.01em}
+.band .bjob{margin-left:auto;font-size:12px;color:var(--dim);font-style:italic}
+.band .bdet{font-family:var(--pm);font-size:11.5px;color:var(--mut);line-height:1.55;letter-spacing:.01em}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.chip{font-family:var(--pm);font-size:11.5px;padding:2.5px 7px;border-radius:4px;background:var(--panel3);
+  border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.chip.ok{border-color:rgba(34,192,138,.45);color:var(--grn)}
+.chip.warn{border-color:rgba(245,166,35,.45);color:var(--amber)}
+.chip.bad{border-color:rgba(242,109,109,.6);color:var(--red);background:rgba(242,109,109,.09)}
+.chip.sem{border-color:var(--line2);color:var(--ind)}
+
+.ucwall{position:absolute;left:676px;width:76px;background:linear-gradient(180deg,rgba(139,147,248,.16),rgba(139,147,248,.06));
+  border:1px solid rgba(139,147,248,.5);border-radius:9px;display:flex;align-items:center;justify-content:center}
+.ucwall .ucl{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--sg);font-size:15px;font-weight:600;
+  color:var(--ind);letter-spacing:.09em;text-align:center;line-height:1.5}
+.ucwall .ucs{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--pm);font-size:11px;color:var(--mut);
+  letter-spacing:.06em;margin-left:5px}
+
+.abox{position:absolute;left:812px;width:330px;background:var(--panel2);border:1px solid var(--line2);
+  border-radius:9px;padding:12px 14px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.abox .an{font-family:var(--sg);font-size:15.5px;font-weight:600}
+.abox .ad{font-family:var(--pm);font-size:11.5px;color:var(--dim);line-height:1.5}
+.abox.hi{border-color:rgba(245,166,35,.55);background:rgba(245,166,35,.06)}
+
+.notecol{position:absolute;left:1186px;width:366px}
+.note{background:var(--panel);border:1px solid var(--line);border-left:2px solid var(--amber);border-radius:0 8px 8px 0;
+  padding:11px 13px;margin-bottom:11px}
+.note h5{font-family:var(--pm);font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--amber);margin-bottom:6px}
+.note p{font-size:12.5px;color:var(--mut);line-height:1.55}
+.note p b{color:var(--txt);font-weight:600}
+.note.red{border-left-color:var(--red)} .note.red h5{color:var(--red)}
+.note.grn{border-left-color:var(--grn)} .note.grn h5{color:var(--grn)}
+.note.ind{border-left-color:var(--ind)} .note.ind h5{color:var(--ind)}
+#m1p2 .dim{opacity:.30}
+
+.strip{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:13px 16px}
+.strip h5{font-family:var(--pm);font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--amber);margin-bottom:9px}
+.srcbox{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:10px 12px}
+.srcbox .sn{font-family:var(--sg);font-size:12.5px;font-weight:600;margin-bottom:3px}
+.srcbox .sd{font-size:10.5px;color:var(--mut);line-height:1.5}
+.srcbox .sf{font-family:var(--pm);font-size:9.5px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line);
+  display:flex;justify-content:space-between}
+.srcbox .sf2{font-family:var(--pm);font-size:10px;display:flex;justify-content:space-between;padding:2.5px 0;color:var(--dim)}
+.srcbox .sf2:first-of-type{margin-top:7px;padding-top:6px;border-top:1px solid var(--line)}
+.srcbox .sf2 b{color:var(--mut);font-weight:500}
+.srcbox .sf2 b.g{color:var(--grn)} .srcbox .sf2 b.r{color:var(--red)}
+.sfv{font-family:var(--pm);font-size:10px;font-weight:600;letter-spacing:.09em;text-align:right;margin-top:3px}
+.sfv.g{color:var(--grn)} .sfv.r{color:var(--red)}
+.srcbox.ok{border-color:rgba(34,192,138,.45)} .srcbox.ok .sf b{color:var(--grn)}
+.srcbox.dead{border-color:rgba(242,109,109,.5);opacity:.72} .srcbox.dead .sf b{color:var(--red)}
+.srcbox .sf span{color:var(--dim)}
+.qbr{width:236px;height:112px;background:#fff;border-radius:4px;padding:9px 10px;font-family:var(--ms-font);
+  color:#201F1E;flex:none;box-shadow:0 3px 12px rgba(0,0,0,.5)}
+.qbr .qt{font-size:8.5px;font-weight:700;letter-spacing:.01em}
+.qbr .qs{font-size:6px;color:#605E5C;margin-bottom:6px}
+.qbr .qr{display:flex;align-items:center;gap:5px;font-size:6px;margin-bottom:3px}
+.qbr .qr .qn{width:74px;overflow:hidden;white-space:nowrap}
+.qbr .qr .qb{height:5px;border-radius:2px;background:#C43E1C}
+.qbr .qf{font-size:5px;color:#8A8886;border-top:1px solid #EDEBE9;margin-top:5px;padding-top:4px}
+.leg{display:flex;flex-wrap:wrap;gap:7px 14px;margin-top:2px}
+.legi{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--mut);line-height:1.3}
+.legsw{font-family:var(--pm);font-size:9.5px;padding:2.5px 6px;border-radius:3px;white-space:nowrap;flex:none}
+.legsw.s1{color:#2870ED;border:1px solid #CBDEFB;background:#EFF6FF}
+.legsw.s2{color:#605E5C;border:1px solid #E1DFDD;background:#F3F2F1}
+.legsw.s3{color:#107C10;border:1px solid #BDE5BD;background:#F1FAF1}
+.legsw.s4{color:#7A5B00;border:1px solid #F2D48F;background:#FFF8E8}
+.pcol{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:0;display:flex;flex-direction:column;overflow:hidden}
+.pcol>*:not(.pbadge){margin-left:13px;margin-right:13px}
+.pbadge{display:flex;align-items:center;justify-content:space-between;padding:8px 13px;margin-bottom:11px;
+  font-family:var(--sg);font-size:15px;font-weight:700;letter-spacing:.11em;text-transform:uppercase}
+.pbadge span{font-family:var(--pm);font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:none;opacity:.85}
+.pbadge.exec{background:rgba(245,166,35,.16);border-bottom:2px solid var(--amber);color:var(--amber2)}
+.pbadge.analyst{background:rgba(139,147,248,.16);border-bottom:2px solid var(--ind);color:var(--ind)}
+.pbadge.csm{background:rgba(236,72,153,.16);border-bottom:2px solid var(--mag);color:#F58BC2}
+.pbadge.seller{background:rgba(34,192,138,.16);border-bottom:2px solid var(--grn);color:var(--grn)}
+.phead{display:flex;align-items:center;gap:9px;padding-bottom:9px;border-bottom:1px solid var(--line);margin-bottom:9px}
+.phead b{font-family:var(--sg);font-size:13px;font-weight:600;display:block}
+.phead i{font-style:normal;font-family:var(--pm);font-size:9.5px;color:var(--dim);display:block;margin-top:2px}
+.pjob{font-size:11.5px;color:var(--amber);line-height:1.45;min-height:33px}
+.pbig{font-family:var(--sg);font-size:26px;font-weight:600;letter-spacing:-.02em;color:var(--txt);margin:9px 0 8px}
+.pbig span{display:block;font-family:var(--px);font-size:10.5px;font-weight:400;color:var(--mut);letter-spacing:0;margin-top:3px;line-height:1.35}
+.pans{font-size:11.5px;color:var(--mut);line-height:1.55}
+.pomit{margin-top:auto;margin-bottom:9px;background:var(--panel2);border-left:2px solid var(--red);
+  border-radius:0 5px 5px 0;padding:8px 10px;font-size:11px;color:var(--mut);line-height:1.5}
+.pomit b{display:block;font-family:var(--pm);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--red);margin-bottom:4px;font-weight:600}
+.pans b{color:var(--txt);font-weight:600}
+.pmeta{display:flex;justify-content:space-between;font-family:var(--pm);font-size:10px;color:var(--dim);padding:3px 0;border-top:1px solid var(--line)}
+.pmeta b{color:var(--mut);font-weight:500}
+.kvr{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--mut);padding:3.5px 0;border-bottom:1px solid var(--line)}
+.kvr:last-child{border-bottom:0}
+.kvr b{color:var(--txt);font-weight:500;font-family:var(--pm);font-size:10.5px;text-align:right}
+.wf{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 13px}
+.wf h5{font-family:var(--pm);font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--amber);margin-bottom:9px}
+.wfrow{display:grid;grid-template-columns:18px 1fr 52px;align-items:center;gap:7px;margin-bottom:6px}
+.wfrow .n{font-family:var(--pm);font-size:11.5px;color:var(--amber);text-align:right}
+.wfrow .l{font-size:12px;color:var(--mut);line-height:1.3}
+.wfrow .l i{font-style:normal;display:block;font-family:var(--pm);font-size:10.5px;color:var(--dim)}
+.wfrow .s{font-family:var(--pm);font-size:11.5px;color:var(--txt);text-align:right}
+.wfbar{height:3px;border-radius:2px;background:var(--amber);margin-top:3px;opacity:.75}
+.wfrow.big .wfbar{background:var(--grn)}
+.wftot{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:8px;padding-top:7px;
+  font-family:var(--pm);font-size:12.5px}
+.wftot b{color:var(--grn)}
+
+/* ---------- Mockup 4 : Copilot window ---------- */
+.ribbon{position:absolute;background:var(--panel2);border:1px solid var(--line2);border-radius:7px;
+  display:flex;align-items:center;gap:9px;padding:0 13px;font-family:var(--pm);font-size:10.5px;color:var(--mut)}
+.ribbon .tag{font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim)}
+.ribbon .rc{background:var(--panel3);border:1px solid var(--line);border-radius:4px;padding:3px 8px;color:var(--txt);white-space:nowrap}
+.ribbon .rc.amb{border-color:rgba(245,166,35,.5);color:var(--amber)}
+.ribbon .rc.grn{border-color:rgba(34,192,138,.5);color:var(--grn)}
+.ribbon .arw{color:var(--dim)}
+.ribbon .rnote{margin-left:auto;font-size:10.5px;color:var(--dim);font-style:italic;white-space:nowrap}
+
+.frame{position:absolute;background:#0A0C10;border:1px solid var(--line2);border-radius:11px;padding:9px}
+.cwin{width:100%;height:100%;background:var(--ms-canvas);border-radius:6px;overflow:hidden;display:flex;flex-direction:column;
+  font-family:var(--ms-font);color:var(--ms-txt);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.cwin-hdr{height:38px;flex:none;background:var(--ms-surface);border-bottom:1px solid var(--ms-line);
+  display:flex;align-items:center;gap:9px;padding:0 14px}
+.cmark{width:20px;height:20px;border-radius:50%;flex:none;
+  background:conic-gradient(from 210deg,#2870ED,#8B5CF6,#E85CA0,#F0A23C,#2870ED)}
+.cwin-hdr .ct{font-size:13.5px;font-weight:600;color:var(--ms-txt)}
+.cwin-hdr .cs{font-size:11px;color:var(--ms-txt3)}
+.cwho{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:11px;color:var(--ms-txt2)}
+.cav{width:22px;height:22px;border-radius:50%;background:var(--ms-teams);color:#fff;font-size:9.5px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;letter-spacing:.02em}
+.cav.b{background:#0F7B6C} .cav.c{background:#8764B8} .cav.d{background:#C4314B}
+.cwin-body{flex:1;padding:13px 14px;display:flex;flex-direction:column;gap:9px;overflow:hidden}
+.cwin-body.tight{gap:5px;padding:9px 12px}
+
+.cmsg{max-width:88%;font-size:12px;line-height:1.5}
+.cmsg.user{align-self:flex-end;background:var(--ms-teams);color:#fff;border-radius:7px 7px 2px 7px;padding:8px 12px;max-width:74%}
+.cmsg.bot{align-self:flex-start;background:var(--ms-surface);border:1px solid var(--ms-line);border-radius:7px 7px 7px 2px;
+  padding:9px 12px;width:100%;max-width:100%}
+.cmsg.bot p{margin-bottom:6px} .cmsg.bot p:last-child{margin-bottom:0}
+.cmsg.bot b{font-weight:600;color:#201F1E}
+.clead{font-size:13px;font-weight:600;color:#201F1E;margin-bottom:4px}
+.csys{align-self:stretch;background:#FFF8E8;border:1px solid #F2D48F;border-left:3px solid var(--ms-warn);
+  border-radius:5px;padding:7px 12px;font-size:11.5px;line-height:1.5}
+.csys .st{font-weight:600;font-size:12px;color:#7A5B00;margin-bottom:3px;display:flex;align-items:center;gap:6px}
+.csys .st .dotw{width:6px;height:6px;border-radius:50%;background:var(--ms-warn)}
+.cnote{background:#F3F2F1;border-left:3px solid var(--ms-txt3);border-radius:0 5px 5px 0;padding:8px 11px;
+  font-size:11.5px;line-height:1.5;color:var(--ms-txt2)}
+.cnote b{color:var(--ms-txt)}
+.cwarn{background:#FDF3F4;border:1px solid #EFC6C9;border-left:3px solid var(--ms-bad);border-radius:0 5px 5px 0;
+  padding:8px 11px;font-size:11.5px;line-height:1.5;color:#6B2226}
+.cwarn b{color:var(--ms-bad)}
+
+.copt{display:flex;gap:9px;align-items:flex-start;padding:3.5px 0;font-size:11.5px;line-height:1.45;border-bottom:1px solid var(--ms-line)}
+.copt:last-of-type{border-bottom:0}
+.copt .k{font-weight:600;color:#201F1E;min-width:196px}
+.copt .v{color:var(--ms-txt2);flex:1}
+.copt .badge{font-size:10px;font-weight:600;color:var(--ms-blue);background:#EFF6FF;border:1px solid #CBDEFB;
+  border-radius:3px;padding:1.5px 6px;white-space:nowrap}
+.cbtns{display:flex;gap:7px;margin-top:6px}
+.cbtn{font-size:11px;padding:5px 11px;border-radius:4px;border:1px solid var(--ms-line2);background:var(--ms-surface);
+  color:var(--ms-txt);font-family:var(--ms-font);cursor:default}
+.cbtn.pri{background:var(--ms-teams);border-color:var(--ms-teams);color:#fff;font-weight:600}
+.cbtn.dis{color:var(--ms-txt3);background:var(--ms-hover)}
+
+table.ctab{width:100%;border-collapse:collapse;font-size:11px;margin:5px 0 3px}
+table.ctab th{text-align:left;font-weight:600;color:var(--ms-txt2);font-size:10px;letter-spacing:.06em;
+  text-transform:uppercase;padding:4px 7px;border-bottom:1px solid var(--ms-line2)}
+table.ctab td{padding:3.5px 7px;border-bottom:1px solid var(--ms-line);color:var(--ms-txt);line-height:1.35}
+table.ctab td.n,table.ctab th.n{text-align:right}
+table.ctab td.n{font-variant-numeric:tabular-nums}
+table.ctab tr:last-child td{border-bottom:0}
+table.ctab td.neg{color:var(--ms-bad);font-weight:600}
+table.ctab td.pos{color:var(--ms-good)}
+table.ctab td.why{font-size:10px;color:var(--ms-txt2);line-height:1.35}
+table.ctab tr.flag td{background:#FFFBF0}
+
+.cchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;padding-top:6px;border-top:1px solid var(--ms-line)}
+.cc{font-family:var(--pm);font-size:9.5px;padding:2.5px 6px;border-radius:3px;background:var(--ms-hover);
+  border:1px solid var(--ms-line2);color:var(--ms-txt2);white-space:nowrap}
+.cc.src{color:var(--ms-blue);border-color:#CBDEFB;background:#EFF6FF}
+.cc.ok{color:var(--ms-good);border-color:#BDE5BD;background:#F1FAF1}
+.cc.warn{color:#7A5B00;border-color:#F2D48F;background:#FFF8E8}
+
+.cart{display:flex;align-items:center;gap:11px;background:var(--ms-surface);border:1px solid var(--ms-line2);
+  border-radius:6px;padding:7px 12px}
+.cart .ico{width:30px;height:30px;border-radius:4px;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:9.5px;font-weight:700;color:#fff;letter-spacing:.02em}
+.ico.ppt{background:#C43E1C} .ico.eml{background:#0F6CBD} .ico.pbi{background:#E9A200;color:#3B2A00}
+.cart .cn{font-size:11.5px;font-weight:600;color:#201F1E}
+.cart .cd{font-size:10px;color:var(--ms-txt3);margin-top:1.5px}
+.cart .rt{margin-left:auto;display:flex;gap:6px;align-items:center}
+.cflag{font-size:9.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:2.5px 7px;border-radius:3px;
+  background:#FFF8E8;border:1px solid #F2D48F;color:#7A5B00}
+
+.cprog{background:var(--ms-surface);border:1px solid var(--ms-line);border-radius:6px;padding:10px 12px}
+.cprog .pr{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ms-txt2);padding:3px 0}
+.cprog .pr .tick{width:13px;height:13px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:9.5px;color:#fff;background:var(--ms-good)}
+.cprog .pr.run .tick{background:var(--ms-blue)}
+.cprog .pr.wait .tick{background:#D2D0CE}
+.cprog .pr .el{margin-left:auto;font-family:var(--pm);font-size:10px;color:var(--ms-txt3)}
+
+.ccompose{flex:none;margin:0 12px 10px;background:var(--ms-surface);border:1px solid var(--ms-line2);border-radius:6px;
+  height:30px;display:flex;align-items:center;padding:0 12px;font-size:11.5px;color:var(--ms-txt3);gap:9px}
+.ccompose .snd{margin-left:auto;color:var(--ms-teams);font-size:13px}
+.cnum{display:flex;align-items:baseline;gap:9px;background:#F1FAF1;border:1px solid #BDE5BD;border-radius:6px;padding:9px 13px}
+.cnum .big{font-size:27px;font-weight:600;color:#0B5C0B;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.cnum .vs{font-size:11.5px;color:var(--ms-txt2)}
+.cnum.warnb{background:#FFF8E8;border-color:#F2D48F} .cnum.warnb .big{color:#7A5B00}
+
+/* annotation column (Ruvu dark, outside the window chrome) */
+.annocol{position:absolute}
+.anno{background:var(--panel);border:1px solid var(--line);border-left:2px solid var(--amber);border-radius:0 8px 8px 0;
+  padding:11px 13px;margin-bottom:10px}
+.anno h5{font-family:var(--pm);font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--amber);margin-bottom:6px}
+.anno p{font-size:11.5px;color:var(--mut);line-height:1.58;margin-bottom:6px}
+.anno p:last-child{margin-bottom:0}
+.anno p b{color:var(--txt);font-weight:600}
+.anno.grn{border-left-color:var(--grn)} .anno.grn h5{color:var(--grn)}
+.anno.red{border-left-color:var(--red)} .anno.red h5{color:var(--red)}
+.anno.ind{border-left-color:var(--ind)} .anno.ind h5{color:var(--ind)}
+.anno code{font-family:var(--pm);font-size:10.5px;color:var(--amber2);background:var(--panel3);padding:1px 5px;border-radius:3px}
+.anno .kv{display:flex;justify-content:space-between;font-family:var(--pm);font-size:10px;color:var(--mut);
+  padding:3.5px 0;border-bottom:1px solid var(--line)}
+.anno .kv:last-child{border-bottom:0}
+.anno .kv b{color:var(--txt);font-weight:500}
+
+.palette{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:7px;
+  display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:6px 7px;padding:0 14px}
+.palette .brk{flex-basis:100%;height:0}
+.palette .sep{width:1px;height:26px;background:var(--line);margin:0 10px;flex:none}
+.legi{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--dim);white-space:nowrap}
+.legsw{font-family:var(--pm);font-size:9.5px;padding:2.5px 6px;border-radius:3px;flex:none}
+.legsw.s1{color:#2870ED;border:1px solid #CBDEFB;background:#EFF6FF}
+.legsw.s2{color:#605E5C;border:1px solid #E1DFDD;background:#F3F2F1}
+.legsw.s3{color:#107C10;border:1px solid #BDE5BD;background:#F1FAF1}
+.legsw.s4{color:#7A5B00;border:1px solid #F2D48F;background:#FFF8E8}
+.palette .pl{font-family:var(--pm);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);margin-right:8px;line-height:1.2}
+.pill{font-family:var(--pm);font-size:10px;padding:4px 10px;border-radius:20px;border:1px solid var(--line);
+  background:var(--panel2);color:var(--dim)}
+.pill.on{border-color:rgba(245,166,35,.6);background:rgba(245,166,35,.11);color:var(--amber)}
+.palette .pn{margin-left:auto;font-size:10.5px;color:var(--dim);font-style:italic}
+
+/* ---------- Mockups 2, 3, 6 : admin + console components ---------- */
+.pipe{display:flex;align-items:center;gap:0}
+.pipe .st{flex:1;text-align:center;font-family:var(--pm);font-size:11px;color:var(--dim);padding:9px 6px;
+  border:1px solid var(--line);background:var(--panel);position:relative}
+.pipe .st:first-child{border-radius:7px 0 0 7px} .pipe .st:last-child{border-radius:0 7px 7px 0}
+.pipe .st+.st{border-left:0}
+.pipe .st.done{color:var(--grn);border-color:rgba(34,192,138,.35)}
+.pipe .st.now{color:var(--amber);border-color:rgba(245,166,35,.6);background:rgba(245,166,35,.09);font-weight:600}
+.pipe .st.next{color:var(--dim)}
+.pane{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:13px 15px;overflow:hidden}
+.pane h5{font-family:var(--pm);font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--amber);margin-bottom:10px}
+.tile{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--line);font-size:11.5px;color:var(--mut)}
+.tile:last-of-type{border-bottom:0}
+.tile b{font-family:var(--pm);font-size:14px;color:var(--txt);font-weight:600}
+.tile b.warn{color:var(--amber)} .tile b.bad{color:var(--red)} .tile b.ok{color:var(--grn)}
+.qrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:5px;font-size:11px;color:var(--mut);
+  border:1px solid transparent}
+.qrow.sel{background:rgba(245,166,35,.09);border-color:rgba(245,166,35,.45);color:var(--txt)}
+.qrow .qid{font-family:var(--pm);font-size:10px;color:var(--dim);min-width:62px}
+.qrow .qf{margin-left:auto;font-family:var(--pm);font-size:9.5px;padding:1.5px 5px;border-radius:3px;white-space:nowrap}
+.qrow .qf.c{border:1px solid rgba(242,109,109,.5);color:var(--red)}
+.qrow .qf.n{border:1px solid rgba(245,166,35,.5);color:var(--amber)}
+.qrow .qf.s{border:1px solid var(--line2);color:var(--dim)}
+.diff{border:1px solid var(--line);border-radius:7px;padding:11px 13px;font-size:12px;line-height:1.65;background:var(--panel2)}
+.diff .dl{font-family:var(--pm);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin-bottom:7px}
+.red-span{background:rgba(242,109,109,.16);border-bottom:1px solid var(--red);color:#FFC9C9;padding:0 2px}
+.red-span sup{font-family:var(--pm);font-size:9.5px;color:var(--red);margin-left:3px;vertical-align:2px}
+.grn-tok{background:rgba(34,192,138,.14);border:1px solid rgba(34,192,138,.4);border-radius:3px;
+  font-family:var(--pm);font-size:11px;color:var(--grn);padding:0 4px}
+.gate{border-left:2px solid var(--amber);background:rgba(245,166,35,.07);border-radius:0 6px 6px 0;
+  padding:9px 12px;font-size:11.5px;color:var(--txt);line-height:1.55;margin:10px 0}
+.btn{display:inline-block;font-family:var(--px);font-size:11.5px;padding:7px 14px;border-radius:5px;
+  border:1px solid var(--line2);color:var(--mut);background:var(--panel2)}
+.btn.pri{background:var(--amber);border-color:var(--amber);color:#0F1318;font-weight:600}
+.btn.off{opacity:.4;border-style:dashed}
+.cmp{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:6px}
+.cmp th{text-align:left;font-family:var(--pm);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--dim);padding:6px 10px;border-bottom:1px solid var(--line2)}
+.cmp td{padding:7px 10px;border-bottom:1px solid var(--line);color:var(--mut)}
+.cmp td b{color:var(--txt)} .cmp tr:last-child td{border-bottom:0}
+.cmp td.a{color:var(--ind);font-family:var(--pm)} .cmp td.b{color:var(--amber);font-family:var(--pm)}
+
+.gauge{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:13px 15px;text-align:center}
+.gauge .gl{font-family:var(--pm);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.gauge .gv{font-family:var(--sg);font-size:34px;font-weight:600;letter-spacing:-.02em;margin:6px 0 2px}
+.gauge .gb{font-family:var(--pm);font-size:10.5px;color:var(--dim)}
+.gauge .gd{font-family:var(--pm);font-size:11px;font-weight:600;letter-spacing:.1em;margin-top:8px;
+  padding-top:8px;border-top:1px solid var(--line)}
+.gauge.pass .gv,.gauge.pass .gd{color:var(--grn)} .gauge.pass{border-color:rgba(34,192,138,.4)}
+.gauge.fail .gv,.gauge.fail .gd{color:var(--red)} .gauge.fail{border-color:rgba(242,109,109,.5)}
+table.mx{width:100%;border-collapse:collapse;font-size:12px}
+table.mx th{text-align:left;font-family:var(--pm);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--dim);padding:7px 11px;border-bottom:1px solid var(--line2)}
+table.mx th.n,table.mx td.n{text-align:right}
+table.mx td{padding:8px 11px;border-bottom:1px solid var(--line);color:var(--mut);font-variant-numeric:tabular-nums}
+table.mx td b{color:var(--txt)}
+table.mx tr.bad td{background:rgba(242,109,109,.07)}
+table.mx tr.na td{color:var(--dim)}
+table.mx td.v{font-family:var(--pm);font-size:11px;font-weight:600;letter-spacing:.07em}
+table.mx td.v.p{color:var(--grn)} table.mx td.v.f{color:var(--red)} table.mx td.v.x{color:var(--dim)}
+
+.wf2{display:grid;grid-template-columns:22px 250px 1fr 58px;align-items:center;gap:9px;margin-bottom:7px;font-size:11.5px}
+.wf2 .n2{font-family:var(--pm);font-size:11px;color:var(--amber);text-align:right}
+.wf2 .l2{color:var(--mut);line-height:1.3}
+.wf2 .l2 i{font-style:normal;display:block;font-family:var(--pm);font-size:10px;color:var(--dim)}
+.wf2 .bar2{height:16px;border-radius:3px;background:rgba(245,166,35,.75)}
+.wf2.big .bar2{background:rgba(34,192,138,.8)}
+.wf2 .s2{font-family:var(--pm);font-size:11.5px;color:var(--txt);text-align:right}
+.json{font-family:var(--pm);font-size:11px;line-height:1.7;color:var(--mut);background:var(--panel2);
+  border:1px solid var(--line);border-radius:7px;padding:11px 13px}
+.json .k{color:var(--ind)} .json .v{color:var(--amber2)} .json .s{color:var(--grn)}
+.opt{display:flex;align-items:center;gap:11px;padding:9px 12px;border:1px solid var(--line);
+  border-radius:6px;background:var(--panel2);margin-bottom:8px;font-size:11.5px;color:var(--mut)}
+.opt b{color:var(--txt)} .opt .oc{margin-left:auto;font-family:var(--pm);font-size:13px;color:var(--grn);font-weight:600}
+.opt .on{font-family:var(--pm);font-size:10px;color:var(--dim)}
+
+/* ---------- Mockup 5 : Claude workspace ---------- */
+.claude{width:100%;height:100%;background:#F5F4EF;border-radius:6px;overflow:hidden;display:flex;
+  font-family:var(--ms-font);color:#2B2A26}
+.cl-rail{width:238px;flex:none;background:#EDEBE4;border-right:1px solid #DDDAD0;padding:12px 13px;overflow:hidden}
+.cl-rail .pn2{font-size:12.5px;font-weight:700;color:#2B2A26;margin-bottom:2px}
+.cl-rail .ps2{font-size:10px;color:#7A776E;margin-bottom:11px}
+.cl-rail h6{font-family:var(--pm);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:#8A877C;
+  margin:11px 0 6px}
+.hsrc{background:#FFF;border:1px solid #DDDAD0;border-radius:5px;padding:6px 8px;margin-bottom:5px;font-size:10.5px;line-height:1.4}
+.hsrc b{display:block;color:#2B2A26;font-weight:600;font-size:10.5px}
+.hsrc span{color:#8A877C;font-family:var(--pm);font-size:9.5px}
+.cl-main{flex:1;padding:14px 16px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.cl-user{align-self:flex-end;background:#E4E1D8;border-radius:8px 8px 2px 8px;padding:9px 13px;font-size:12.5px;max-width:78%}
+.cl-bot{font-size:12.5px;line-height:1.62;color:#2B2A26}
+.cl-bot p{margin-bottom:8px}
+.cite{background:#FFF;border:1px solid #C9C5B8;border-radius:3px;font-family:var(--pm);font-size:10px;
+  padding:1px 5px;color:#6B5B2E;white-space:nowrap}
+.cite.on{background:#FBF0D2;border-color:#C9A227;color:#6B5B2E}
+.pop2{position:absolute;background:#FFF;border:1px solid #C9C5B8;border-radius:6px;padding:10px 12px;
+  box-shadow:0 8px 26px rgba(0,0,0,.28);width:330px;font-family:var(--ms-font)}
+.pop2 b{display:block;font-size:11.5px;color:#2B2A26;margin-bottom:3px}
+.pop2 .m2{font-family:var(--pm);font-size:9.5px;color:#8A877C;margin-bottom:6px}
+.pop2 .q2{font-size:11.5px;line-height:1.5;color:#4A483F;font-style:italic}
+.conf{background:#FBF7EA;border-left:3px solid #C9A227;border-radius:0 5px 5px 0;padding:9px 12px;
+  font-size:12px;line-height:1.55;color:#4A483F}
+
+/* ---------- shared architecture reference (Mockup 1) ---------- */
+.abox2{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.abox2 .aid{font-family:var(--pm);font-size:10px;color:var(--amber);letter-spacing:.06em}
+.abox2 .anm{font-family:var(--sg);font-size:13px;font-weight:600;margin-top:2px;line-height:1.25}
+.abox2 .asub{font-family:var(--pm);font-size:10px;color:var(--dim);margin-top:3px;line-height:1.4}
+.lgrp{position:absolute;border:1px dashed var(--line2);border-radius:10px}
+.lgrp .lgl{position:absolute;top:-9px;left:14px;background:var(--bg);padding:0 8px;font-family:var(--pm);
+  font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.stat{display:inline-block;font-family:var(--pm);font-size:9.5px;font-weight:600;letter-spacing:.08em;
+  padding:1.5px 6px;border-radius:3px;margin-left:6px;vertical-align:1px}
+.stat.ex{border:1px solid rgba(154,163,180,.5);color:var(--mut)}
+.stat.et{border:1px solid rgba(245,166,35,.6);color:var(--amber);background:rgba(245,166,35,.09)}
+.stat.nw{border:1px solid rgba(34,192,138,.6);color:var(--grn);background:rgba(34,192,138,.1)}
+.prov{display:inline-block;font-family:var(--pm);font-size:9.5px;font-weight:600;letter-spacing:.08em;
+  padding:1.5px 6px;border-radius:3px;margin-left:7px;vertical-align:1px;white-space:nowrap}
+.prov.brd{border:1px solid rgba(139,147,248,.55);color:var(--ind)}
+.prov.ruvu{border:1px solid rgba(245,166,35,.6);color:var(--amber);background:rgba(245,166,35,.08)}
+.prov.deck{border:1px solid rgba(154,163,180,.5);color:var(--mut)}
+.prov.stack{border:1px solid rgba(154,163,180,.5);color:var(--mut)}
+.anchor{position:absolute;font-family:var(--pm);font-size:10px;color:var(--dim);letter-spacing:.05em}
+.idx{width:100%;border-collapse:collapse;font-size:11.5px}
+.idx th{text-align:left;font-family:var(--pm);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--dim);padding:6px 9px;border-bottom:1px solid var(--line2)}
+.idx td{padding:5px 9px;border-bottom:1px solid var(--line);color:var(--mut);line-height:1.35}
+.idx td.id{font-family:var(--pm);font-size:10.5px;color:var(--amber);white-space:nowrap}
+.idx td.nm{color:var(--txt)}
+.idx td.st{font-family:var(--pm);font-size:9.5px;font-weight:600;letter-spacing:.07em;white-space:nowrap}
+.idx td.st.ex{color:var(--mut)} .idx td.st.et{color:var(--amber)} .idx td.st.nw{color:var(--grn)}
+.idx td.pg{font-family:var(--pm);font-size:10px;color:var(--dim)}
+.idx tr:last-child td{border-bottom:0}
+.locline{position:absolute;left:48px;right:596px;top:42px;font-family:var(--pm);font-size:10.5px;color:var(--dim);
+  letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.locline .stat{font-size:9.5px;padding:1px 5px;margin-left:5px;vertical-align:0}
+.locline b{color:var(--amber);font-weight:500}
+.locline i{font-style:normal;color:var(--line2)}
+
+/* placeholder pages. Namespaced .ph* deliberately: an earlier version called this
+   `.todo`, which collided with the nav's `.navitem.todo` modifier and absolutely
+   positioned every pending nav button over the whole sidebar. Component classes here
+   are prefixed so a modifier word can never claim a layout rule again. */
+.ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.ph-title{font-family:var(--sg);font-size:23px;color:var(--mut)}
+.ph-body{font-family:var(--pm);font-size:11.5px;color:var(--dim);letter-spacing:.05em;max-width:620px;text-align:center;line-height:1.8}
+.ph-badge{font-family:var(--pm);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--amber);
+  border:1px solid rgba(245,166,35,.4);border-radius:4px;padding:5px 12px}
+
+#pop{position:fixed;z-index:90;display:none;max-width:330px;background:var(--panel2);border:1px solid var(--line2);
+  border-radius:7px;padding:10px 12px;box-shadow:0 12px 34px rgba(0,0,0,.6)}
+#pop h6{font-family:var(--pm);font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--amber);margin-bottom:5px}
+#pop p{font-size:11.5px;color:var(--mut);line-height:1.55}
+</style>
+</head>
+<body>
+
+<nav id="rail">
+  <div class="brand"><b>ru/vu</b><span>Adobe GTM · agent mockups</span></div>
+  <div id="navhost"></div>
+</nav>
+
+<div id="stagewrap"><div id="stage">
+
+<!-- ============================= MOCKUP 1 · PAGE 1 · ADOBE TODAY ============================= -->
+<section class="page" data-m="1" data-t="Adobe's platform today" data-f="mockup-1-p1-today" data-d="D1.1">
+  <div class="eyebrow">Mockup 1 · the reference architecture <em>· Deliverable 1 · Architecture &amp; Data Foundation</em></div>
+  <div class="ptitle">Adobe's platform today</div>
+  <div class="psub">redrawn from Adobe's own architecture<br>every component keeps its id on the next three pages</div>
+  <div class="locline"><i>shows</i> &nbsp;the whole of Adobe's platform as the BRD describes it</div>
+
+  <div class="lgrp" style="left:48px;top:120px;width:300px;height:436px"><span class="lgl">Layer 0 · Sources</span></div>
+  <div class="abox2" style="left:68px;top:150px;width:260px"><div class="aid">L0.1</div><div class="anm">Microsoft Dynamics 365</div></div>
+  <div class="abox2" style="left:68px;top:226px;width:260px"><div class="aid">L0.2</div><div class="anm">Chorus</div></div>
+  <div class="abox2" style="left:68px;top:302px;width:260px"><div class="aid">L0.3</div><div class="anm">Amazon Connect</div></div>
+  <div class="abox2" style="left:68px;top:378px;width:260px"><div class="aid">L0.4</div><div class="anm">Anaplan · VIPMP · A.com · Pivot</div></div>
+
+  <div class="lgrp" style="left:376px;top:120px;width:300px;height:200px"><span class="lgl">Layer 1 · Raw</span></div>
+  <div class="abox2" style="left:396px;top:150px;width:260px"><div class="aid">L1.1</div><div class="anm">EDA-managed raw tables</div></div>
+  <div class="abox2" style="left:396px;top:226px;width:260px"><div class="aid">L1.2</div><div class="anm">Raw event logs</div></div>
+
+  <div class="lgrp" style="left:376px;top:348px;width:300px;height:200px"><span class="lgl">Layer 2 · Processed</span></div>
+  <div class="abox2" style="left:396px;top:378px;width:260px"><div class="aid">L2.1</div><div class="anm">Curated facts and dimensions</div><div class="asub">Azure Databricks</div></div>
+  <div class="abox2" style="left:396px;top:462px;width:260px"><div class="aid">L2.2</div><div class="anm">ARR, pipeline and account data</div></div>
+
+  <div class="lgrp" style="left:376px;top:576px;width:300px;height:204px"><span class="lgl">Layer 3 · Business logic</span></div>
+  <div class="abox2" style="left:396px;top:604px;width:260px"><div class="aid">L3.1</div><div class="anm">KPI lineage and logic</div></div>
+  <div class="abox2" style="left:396px;top:664px;width:260px"><div class="aid">L3.2</div><div class="anm">Route-to-market segmentation</div></div>
+  <div class="abox2" style="left:396px;top:724px;width:260px"><div class="aid">L3.3</div><div class="anm">ARR and pipeline definitions</div></div>
+
+  <div class="lgrp" style="left:704px;top:576px;width:300px;height:204px"><span class="lgl">Layer 4 · Aggregated</span></div>
+  <div class="abox2" style="left:724px;top:610px;width:260px"><div class="aid">L4.1</div><div class="anm">Route-to-market and KPI rollups</div></div>
+  <div class="abox2" style="left:724px;top:694px;width:260px"><div class="aid">L4.2</div><div class="anm">Pre-joined views</div></div>
+
+  <div class="lgrp" style="left:704px;top:120px;width:300px;height:414px"><span class="lgl">Context &amp; semantic layer</span></div>
+  <div class="abox2" style="left:724px;top:150px;width:260px"><div class="aid">CTX.1</div><div class="anm">Data Dictionary</div><div class="asub">28,000 definitions · live</div></div>
+  <div class="abox2" style="left:724px;top:236px;width:260px"><div class="aid">CTX.2</div><div class="anm">KPI Lineage</div><div class="asub">1,100 KPIs traced · live</div></div>
+  <div class="abox2" style="left:724px;top:322px;width:260px"><div class="aid">CTX.3</div><div class="anm">Query Library</div><div class="asub">200+ approved queries · live</div></div>
+  <div class="abox2" style="left:724px;top:408px;width:260px;border-color:rgba(245,166,35,.5)">
+    <div class="aid">CTX.4</div><div class="anm">Business Context Repository</div>
+    <div class="asub">in active build · 160 concepts seeded<br>from SharePoint, wikis, Jira</div></div>
+
+  <div class="lgrp" style="left:1032px;top:120px;width:520px;height:452px"><span class="lgl">Layer 5 · Consumption &amp; insight delivery</span></div>
+  <div class="abox2" style="left:1056px;top:158px;width:472px"><div class="aid">L5.1</div><div class="anm">52 curated dashboards</div><div class="asub">Microsoft Power BI · 165 tabs</div></div>
+  <div class="abox2" style="left:1056px;top:262px;width:472px"><div class="aid">AGT.2</div><div class="anm">Single entry point</div><div class="asub">Microsoft 365 Copilot · proof of concept underway</div></div>
+  <div class="abox2" style="left:1056px;top:366px;width:472px"><div class="aid">HUB.1</div><div class="anm">Portable domain hubs</div><div class="asub">Claude Projects · 12 live today</div></div>
+  <div class="abox2" style="left:1056px;top:470px;width:472px"><div class="aid">L5.2</div><div class="anm">Interim agents</div><div class="asub">Tron · 3 live · consolidation candidate</div></div>
+  <div class="note" style="position:absolute;left:1056px;top:600px;width:472px;border-left-color:var(--ind)">
+    <h5 style="color:var(--ind)">What this diagram does not show</h5>
+    <p>No permission enforcement under agent access, no gateway between Copilot and the data, no redaction step,
+    no evaluation, no cost control, no registry. <b>Those are the gaps the next page fills</b> — and most of what
+    Mockups 2 to 6 demonstrate lives in them.</p>
+  </div>
+
+  <svg style="position:absolute;inset:0;pointer-events:none" viewBox="0 0 1600 900">
+    <defs><marker id="fa" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0,0 L7,3.5 L0,7 z" fill="#6B7384"/></marker></defs>
+    <g stroke="#6B7384" stroke-width="1.5" fill="none" marker-end="url(#fa)" opacity=".8">
+      <path d="M350,300 L374,300"/><path d="M526,322 L526,346"/><path d="M526,550 L526,574"/>
+      <path d="M678,676 L702,676"/><path d="M854,608 L854,540"/>
+      <path d="M678,440 L702,440"/>
+    </g>
+    <g font-family="IBM Plex Mono" font-size="9.5" fill="#6B7384">
+      <text x="356" y="294">ingest</text><text x="532" y="340">cleanse</text><text x="532" y="568">encode</text>
+      <text x="684" y="670">roll up</text><text x="682" y="434">informs</text>
+    </g>
+    <path d="M990,300 L1030,300" stroke="#8B93F8" stroke-width="2" fill="none" marker-end="url(#fa)"/>
+    <text x="900" y="292" font-family="IBM Plex Mono" font-size="10" fill="#8B93F8">grounding</text>
+  </svg>
+
+  <div class="pfoot" style="bottom:16px">This is Adobe's picture, redrawn — <b>200 TB, 425 production tables, 1,100
+  KPIs, 52 dashboards, a context layer three-quarters built and a Copilot proof of concept.</b> Every id here carries
+  forward to the target state, so a reader can see exactly what changes and what does not.</div>
+</section>
+
+<!-- ============================= MOCKUP 1 · PAGE 2 · TARGET ============================= -->
+<section class="page" data-m="1" data-t="The target state" data-f="mockup-1-p2-target" data-d="D1.1">
+  <div class="eyebrow">Mockup 1 · foundation blueprint <em>· Deliverable 1 · Architecture &amp; Data Foundation</em></div>
+  <div class="ptitle">Target state · what is added, and where</div>
+  <div class="psub"><b>Azure Databricks + Delta Lake</b><br>~200 TB · 425 production tables · 12,000 columns</div>
+  <div class="locline"><i>shows</i> &nbsp;the same platform, every element marked EXISTS · EXTEND · NEW</div>
+
+  <div class="band" style="top:136px;height:88px">
+    <div class="bh"><span class="bcode">L5</span><span class="bname">Consumption</span><span class="stat ex">L5.1 · EXISTS</span><span class="bjob">what people read today</span></div>
+    <div class="bdet">52 Microsoft Power BI dashboards · 165 tabs &nbsp;·&nbsp; rationalisation target 52 → 5 or fewer</div>
+  </div>
+  <div class="band" style="top:236px;height:88px">
+    <div class="bh"><span class="bcode">L4</span><span class="bname">Aggregated</span><span class="stat ex">L4.1–2 · EXISTS</span><span class="bjob">the cost-control layer</span></div>
+    <div class="bdet">Pre-materialised rollups and pre-joined views. Agent queries land here first wherever a rollup exists.</div>
+  </div>
+  <div class="band" style="top:328px;height:142px">
+    <div class="bh"><span class="bcode">L3</span><span class="bname">Business logic + semantic layer</span><span class="stat et">L3.1–3 · EXTEND</span><span class="bjob">what the agent reasons over</span></div>
+    <div class="bdet">gtm_l3.arr_motion_decomp · gtm_l3.renewal_risk_score · gtm_l3.pipeline_coverage_vw</div>
+    <div class="chips">
+      <span class="chip sem">CTX.1 Data Dictionary · 28,000</span>
+      <span class="chip sem">CTX.2 KPI Lineage · 1,100</span>
+      <span class="chip sem">CTX.3 Query Library · 200+</span>
+      <span class="chip warn">CTX.4 Business Context Repo · EXTEND</span>
+    </div>
+  </div>
+  <div class="band" style="top:480px;height:164px">
+    <div class="bh"><span class="bcode">L2</span><span class="bname">Processed / modelled</span><span class="stat et">L2.1–2 · EXTEND</span><span class="prov brd">BRD figures</span></div>
+    <div class="bdet">% = share of that RTM's GTM entities conformed to the L2 standard, as stated in the BRD — cleansed ARR, pipeline and account fact/dim tables.</div>
+    <div class="chips">
+      <span class="chip ok">SMB ~95% · live</span><span class="chip ok">X-RTM ~95% · live</span>
+      <span class="chip warn">CORP ~80% → 95% by Q4</span><span class="chip warn">EDU ~80% → 95% by Q4</span>
+      <span class="chip bad">Channel ~40% → 95% by Q1 2027</span>
+    </div>
+    <div class="bdet" style="color:var(--dim)">Built by Adobe central data engineering on Databricks. Ruvu closes only the named gaps — no rebuild, no migration. Admitted to agents at 95%.</div>
+  </div>
+  <div class="band" style="top:646px;height:72px">
+    <div class="bh"><span class="bcode">L1</span><span class="bname">Raw ingest</span><span class="stat ex">L1.1–2 · EXISTS</span><span class="bjob">EDA-managed</span></div>
+    <div class="bdet">Ingested raw tables and event logs on Delta Lake.</div>
+  </div>
+  <div class="band" style="top:730px;height:76px">
+    <div class="bh"><span class="bcode">L0</span><span class="bname">Sources</span><span class="stat ex">L0.1–4 · EXISTS</span><span class="bjob">systems of record</span></div>
+    <div class="bdet">Microsoft Dynamics 365 · Chorus · Amazon Connect · Anaplan · VIPMP · A.com · Pivot</div>
+  </div>
+
+  <div class="ucwall" style="top:136px;height:498px">
+    <div class="ucl">ACC.1 UNITY CATALOG</div>
+    <div class="ucs">row + column-level security</div>
+  </div>
+
+  <div class="abox" style="top:176px;height:98px">
+    <div class="an">Databricks Managed MCP Server<span class="stat nw">GW.1 · NEW</span></div>
+    <div class="ad">Governed functions and the Query Library exposed as tools. Caller identity passed through — no service account.</div>
+  </div>
+  <div class="abox" style="top:306px;height:92px">
+    <div class="an">Microsoft Copilot Studio<span class="stat nw">AGT.1 · NEW</span></div>
+    <div class="ad">Declarative agent. Intent routing, persona framing, skill invocation. No free-form SQL generation.</div>
+  </div>
+  <div class="abox hi" style="top:428px;height:92px">
+    <div class="an">M365 Copilot / Teams<span class="stat et">AGT.2 · EXTEND</span></div>
+    <div class="ad">The single front door. One conversational entry point for every RTM and every persona.</div>
+  </div>
+
+  <div class="notecol" style="top:136px">
+    <div class="note red">
+      <h5>The route that was never built</h5>
+      <p>There is <b>no arrow from L0 to the agent layer</b> on this diagram, and that is deliberate. Agents never query raw sources. The path is not blocked — it is absent, because no tool in the MCP server exposes one.</p>
+    </div>
+    <div class="note ind">
+      <h5>Enforcement sits at the data layer</h5>
+      <p>Unity Catalog filters rows and columns <b>inside the SQL warehouse</b>, before a result set exists. The model never sees an unpermitted row and then declines to mention it — the row is never serialised into the response at all.</p>
+    </div>
+    <div class="note">
+      <h5>Why L4 matters at 200 TB</h5>
+      <p>Pre-materialised rollups are what keep a high-frequency agent workload off full-scan queries. The cost guardrail in <b>Mockup 6</b> routes to L4 as its first cheaper alternative.</p>
+    </div>
+    <div class="note grn">
+      <h5>What agent-ready means here</h5>
+      <p>An RTM is admitted when its L2 reaches <b>95%</b>. Channel sits at ~40%, so it is excluded from agent answers by configuration, not by hope — and every answer says so on its face.</p>
+    </div>
+  </div>
+
+  <svg style="position:absolute;inset:0;pointer-events:none" viewBox="0 0 1600 900">
+    <defs><marker id="ar" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0,0 L7,3.5 L0,7 z" fill="#8B93F8"/></marker>
+      <marker id="aa" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0,0 L7,3.5 L0,7 z" fill="#F5A623"/></marker></defs>
+    <path d="M650,280 L672,280" stroke="#8B93F8" stroke-width="1.6" marker-end="url(#ar)" opacity=".8"/>
+    <path d="M650,398 L672,398" stroke="#8B93F8" stroke-width="1.6" marker-end="url(#ar)" opacity=".8"/>
+    <path d="M650,553 L672,553" stroke="#8B93F8" stroke-width="1.6" marker-end="url(#ar)" opacity=".8"/>
+    <path d="M754,340 C 790,340 782,225 806,225" stroke="#F5A623" stroke-width="1.8" fill="none" marker-end="url(#aa)"/>
+    <path d="M977,276 L977,302" stroke="#F5A623" stroke-width="1.8" marker-end="url(#aa)"/>
+    <path d="M977,400 L977,424" stroke="#F5A623" stroke-width="1.8" marker-end="url(#aa)"/>
+  </svg>
+
+  <div class="pfoot"><b>Grey is Adobe's and untouched. Amber is Adobe's with a named gap we close. Green does not
+  exist today.</b> The geography is unchanged from the previous page — the same layers, the same context components,
+  the same consumption surfaces. What is added is the wall under agent access, the gateway, and the six new pieces
+  Mockups 2 to 6 demonstrate.</div>
+</section>
+
+<!-- ============================= MOCKUP 1 · PAGE 2 ============================= -->
+<section class="page" data-m="1" data-t="One request traced" data-f="mockup-1-p3-trace" data-d="D1.1">
+  <div class="eyebrow">Mockup 1 · foundation blueprint <em>· Deliverable 1 · Architecture &amp; Data Foundation</em></div>
+  <div class="ptitle">One request, traced end to end</div>
+  <div class="psub"><b>EXECUTIVE</b> · VP, GTM Operations<br>“How does net ARR look this quarter?”</div>
+  <div class="locline"><i>shows</i> &nbsp;<b>ACC.1</b> Unity Catalog<span class="stat et">EXTEND</span> &nbsp;<i>·</i>&nbsp; <b>GW.1</b> Managed MCP Server<span class="stat nw">NEW</span> &nbsp;<i>·</i>&nbsp; <b>CTX.3</b> Query Library<span class="stat ex">EXISTS</span></div>
+
+  <div class="band dim" style="top:136px;height:88px">
+    <div class="bh"><span class="bcode">L5</span><span class="bname">Consumption</span></div>
+    <div class="bdet">52 Power BI dashboards · 165 tabs</div>
+  </div>
+  <div class="band dim" style="top:236px;height:88px">
+    <div class="bh"><span class="bcode">L4</span><span class="bname">Aggregated</span></div>
+    <div class="bdet">Pre-materialised rollups and pre-joined views.</div>
+  </div>
+  <div class="band" style="top:336px;height:124px">
+    <div class="bh"><span class="bcode">L3</span><span class="bname">Business logic + semantic layer</span></div>
+    <div class="bdet">gtm_l3.arr_motion_decomp</div>
+    <div class="chips">
+      <span class="chip sem">Business Context Repo</span>
+      <span class="chip warn">Query Library · approved_query_id QL-ARR-014</span>
+    </div>
+  </div>
+  <div class="band" style="top:472px;height:162px">
+    <div class="bh"><span class="bcode">L2</span><span class="bname">Processed / modelled</span></div>
+    <div class="bdet">% = share of that RTM's GTM entities conformed to the L2 standard. Adobe central data engineering builds it; Ruvu closes only the named gaps.</div>
+    <div class="chips">
+      <span class="chip ok">SMB ~95% · live</span><span class="chip ok">X-RTM ~95% · live</span>
+      <span class="chip warn">CORP ~80% → 95% Q4</span><span class="chip warn">EDU ~80% → 95% Q4</span>
+    </div>
+    <div class="chips" style="margin-top:6px">
+      <span class="chip bad">Channel ~40% → 95% by Q1 2027 &nbsp;·&nbsp; not in grant, not queried</span>
+    </div>
+  </div>
+  <div class="band dim" style="top:646px;height:72px">
+    <div class="bh"><span class="bcode">L1</span><span class="bname">Raw ingest</span></div>
+  </div>
+  <div class="band dim" style="top:730px;height:76px">
+    <div class="bh"><span class="bcode">L0</span><span class="bname">Sources</span></div>
+    <div class="bdet">Dynamics 365 · Chorus · Amazon Connect · Anaplan · VIPMP · A.com · Pivot</div>
+  </div>
+
+  <div class="ucwall" style="top:136px;height:498px">
+    <div class="ucl">UNITY CATALOG</div>
+    <div class="ucs">row + column-level security</div>
+  </div>
+
+  <div class="abox dim" style="top:180px;height:86px"><div class="an">Databricks Managed MCP Server</div>
+    <div class="ad">Governed functions exposed as tools.</div></div>
+  <div class="abox" style="top:306px;height:86px"><div class="an">Microsoft Copilot Studio</div>
+    <div class="ad">Works out what was asked, then writes the answer.</div></div>
+  <div class="abox hi" style="top:432px;height:86px"><div class="an">M365 Copilot / Teams</div>
+    <div class="ad">Question in. Cited answer out.</div></div>
+
+  <svg style="position:absolute;inset:0;pointer-events:none" viewBox="0 0 1600 900">
+    <defs>
+      <marker id="ad2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+        <path d="M0,0 L7,3.5 L0,7 z" fill="#8B93F8"/></marker>
+      <marker id="aa2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+        <path d="M0,0 L7,3.5 L0,7 z" fill="#F5A623"/></marker>
+    </defs>
+    <!-- topology, held back so the trace reads on top of it -->
+    <g opacity=".3">
+      <path d="M650,280 L672,280" stroke="#8B93F8" stroke-width="1.6" marker-end="url(#ad2)"/>
+      <path d="M650,398 L672,398" stroke="#8B93F8" stroke-width="1.6" marker-end="url(#ad2)"/>
+      <path d="M650,553 L672,553" stroke="#8B93F8" stroke-width="1.6" marker-end="url(#ad2)"/>
+      <path d="M754,340 C 790,340 782,223 806,223" stroke="#F5A623" stroke-width="1.8" fill="none" marker-end="url(#aa2)"/>
+      <path d="M977,268 L977,302" stroke="#F5A623" stroke-width="1.8" marker-end="url(#aa2)"/>
+      <path d="M977,394 L977,428" stroke="#F5A623" stroke-width="1.8" marker-end="url(#aa2)"/>
+    </g>
+
+    <!-- the branch that was stopped: Channel partition -> Unity Catalog -> nothing -->
+    <path d="M496,605 L662,605" stroke="#F26D6D" stroke-width="2.2" fill="none"/>
+    <g transform="translate(690,605)">
+      <circle r="13" fill="rgba(242,109,109,.18)" stroke="#F26D6D" stroke-width="1.8"/>
+      <path d="M-5.5,-5.5 L5.5,5.5 M5.5,-5.5 L-5.5,5.5" stroke="#F26D6D" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+    <text x="676" y="640" font-family="IBM Plex Mono" font-size="12.5" fill="#F26D6D" font-weight="600">3 rows withheld — the path ends here</text>
+    <text x="676" y="658" font-family="IBM Plex Mono" font-size="11.5" fill="#9AA3B4">Channel RTM partitions are not in this caller&#39;s grant</text>
+
+    <!-- execution-order badges, seated in empty corners so they never sit on text -->
+    <g font-family="IBM Plex Mono" font-size="12.5" font-weight="600">
+      <g><circle cx="1105" cy="326" r="13" fill="#F5A623"/><text x="1105" y="330" text-anchor="middle" fill="#0F1318">1</text></g>
+      <g><circle cx="714"  cy="168" r="13" fill="#F5A623"/><text x="714"  y="172" text-anchor="middle" fill="#0F1318">2</text></g>
+      <g><circle cx="620"  cy="356" r="13" fill="#F5A623"/><text x="620"  y="360" text-anchor="middle" fill="#0F1318">3</text></g>
+      <g><circle cx="452"  cy="421" r="13" fill="#F5A623"/><text x="452"  y="425" text-anchor="middle" fill="#0F1318">4</text></g>
+      <g><circle cx="620"  cy="492" r="13" fill="#22C08A"/><text x="620"  y="496" text-anchor="middle" fill="#0F1318">5</text></g>
+      <g><circle cx="1105" cy="370" r="13" fill="#22C08A"/><text x="1105" y="374" text-anchor="middle" fill="#0F1318">6</text></g>
+      <g><circle cx="1105" cy="452" r="13" fill="#22C08A"/><text x="1105" y="456" text-anchor="middle" fill="#0F1318">7</text></g>
+    </g>
+
+  </svg>
+
+  <div class="notecol" style="top:136px">
+    <div class="wf" style="margin-bottom:11px">
+      <h5>Latency waterfall · req_a4f2-9c81</h5>
+      <div class="wfrow"><span class="n">1</span><span class="l">Work out what was asked<i>Copilot Studio</i><span class="wfbar" style="width:4%"></span></span><span class="s">0.18s</span></div>
+      <div class="wfrow"><span class="n">2</span><span class="l">Check who is asking, and what they may see<i>Entra ID → Unity Catalog</i><span class="wfbar" style="width:2%"></span></span><span class="s">0.09s</span></div>
+      <div class="wfrow"><span class="n">3</span><span class="l">Gather the business definitions<i>Business Context Repository</i><span class="wfbar" style="width:13%"></span></span><span class="s">0.61s</span></div>
+      <div class="wfrow"><span class="n">4</span><span class="l">Pick approved_query_id QL-ARR-014<i>Query Library — the agent never writes SQL</i><span class="wfbar" style="width:1%"></span></span><span class="s">0.04s</span></div>
+      <div class="wfrow big"><span class="n">5</span><span class="l">Run the query against the data<i>Managed MCP Server → Serverless SQL Warehouse</i><span class="wfbar" style="width:100%"></span></span><span class="s">4.71s</span></div>
+      <div class="wfrow"><span class="n">6</span><span class="l">Write the answer<i>Copilot Studio</i><span class="wfbar" style="width:13%"></span></span><span class="s">0.62s</span></div>
+      <div class="wfrow"><span class="n">7</span><span class="l">Attach sources + confidence<i>Source-stamping step</i><span class="wfbar" style="width:3%"></span></span><span class="s">0.15s</span></div>
+      <div class="wftot"><span>total</span><b>6.40 s &nbsp;·&nbsp; limit 8 s</b></div>
+    </div>
+    <div class="note red">
+      <h5>The branch that was stopped</h5>
+      <p>Channel RTM rows were filtered <b>inside the SQL warehouse at step 5</b>, by a Unity Catalog row filter on the caller's identity. Those 3 rows were never serialised into a result set, never entered the MCP payload, and never reached Copilot Studio.</p>
+      <p>This is the difference between an agent that is <b>told</b> not to mention something and one that was never given it.</p>
+    </div>
+    <div class="note grn">
+      <h5>Same request, three more times</h5>
+      <p>You will see <code>req_a4f2-9c81</code> again: as the conversation that produced it in <b>Mockup 4</b>, scored on the live bar in <b>Mockup 3</b>, and traced with its cost in <b>Mockup 6</b>.</p>
+    </div>
+  </div>
+
+  <div class="pfoot">88 GB scanned · <b>$0.31 against a $2.00 per-query ceiling</b> · data as of 11 Aug 2026 06:00 PT · confidence 0.91 · caller's grant: 4 of 5 RTMs. <span style="color:var(--amber)">Amber, steps 1–4, on the way in</span>: work out what was asked, check the caller's permissions, gather the business definitions, pick the approved query. <span style="color:var(--grn)">Green, steps 5–7, on the way back</span>: run the query with permissions applied, write the answer, attach the sources. Steps 1 and 6 both run in Copilot Studio, which is why the loop returns there.</div>
+</section>
+
+<!-- ============================= MOCKUP 1 · PAGE 4 · COMPONENT INDEX ============================= -->
+<section class="page" data-m="1" data-t="Component index" data-f="mockup-1-p4-index" data-d="D1.1">
+  <div class="eyebrow">Mockup 1 · the reference architecture <em>· Deliverable 1 · Architecture &amp; Data Foundation</em></div>
+  <div class="ptitle">Component index</div>
+  <div class="psub">42 components · 14 exist · 10 extended · 18 new<br>each mockup page names its components in the header</div>
+  <div class="locline"><i>shows</i> &nbsp;every component in this deck, and where it lives</div>
+
+  <div style="position:absolute;left:48px;right:48px;top:110px;height:42px;display:flex;gap:14px;align-items:center">
+    <span class="stat ex" style="font-size:11px;padding:4px 10px;margin:0">EXISTS</span>
+    <span style="font-size:12px;color:var(--mut)">Adobe's today. We validate it and leave it alone.</span>
+    <span class="stat et" style="font-size:11px;padding:4px 10px;margin-left:22px">EXTEND</span>
+    <span style="font-size:12px;color:var(--mut)">Adobe's today. We close a named gap inside their existing effort.</span>
+    <span class="stat nw" style="font-size:11px;padding:4px 10px;margin-left:22px">NEW</span>
+    <span style="font-size:12px;color:var(--mut)">Does not exist today. Ruvu builds it.</span>
+  </div>
+
+  <div class="pane" style="left:48px;top:152px;width:748px;height:648px;padding:12px 14px">
+    <table class="idx"><tr><th>Id</th><th>Component</th><th>Layer</th><th>State</th></tr>
+    <tr><td class="id">L0.1</td><td class="nm">Microsoft Dynamics 365</td><td>Sources</td><td class="st ex">EXISTS</td></tr><tr><td class="id">L0.2</td><td class="nm">Chorus</td><td>Sources</td><td class="st ex">EXISTS</td></tr><tr><td class="id">L0.3</td><td class="nm">Amazon Connect</td><td>Sources</td><td class="st ex">EXISTS</td></tr><tr><td class="id">L0.4</td><td class="nm">Anaplan · VIPMP · A.com · Pivot</td><td>Sources</td><td class="st ex">EXISTS</td></tr><tr><td class="id">L1.1</td><td class="nm">EDA-managed raw tables</td><td>Raw</td><td class="st ex">EXISTS</td></tr><tr><td class="id">L1.2</td><td class="nm">Raw event logs</td><td>Raw</td><td class="st ex">EXISTS</td></tr><tr><td class="id">L2.1</td><td class="nm">Curated facts and dimensions</td><td>Processed</td><td class="st et">EXTEND</td></tr><tr><td class="id">L2.2</td><td class="nm">ARR, pipeline and account data</td><td>Processed</td><td class="st et">EXTEND</td></tr><tr><td class="id">L3.1</td><td class="nm">KPI lineage and logic</td><td>Business logic</td><td class="st et">EXTEND</td></tr><tr><td class="id">L3.2</td><td class="nm">Route-to-market segmentation rules</td><td>Business logic</td><td class="st et">EXTEND</td></tr><tr><td class="id">L3.3</td><td class="nm">ARR and pipeline definitions</td><td>Business logic</td><td class="st et">EXTEND</td></tr><tr><td class="id">L4.1</td><td class="nm">Route-to-market and KPI rollups</td><td>Aggregated</td><td class="st ex">EXISTS</td></tr><tr><td class="id">L4.2</td><td class="nm">Pre-joined views</td><td>Aggregated</td><td class="st ex">EXISTS</td></tr><tr><td class="id">CTX.1</td><td class="nm">Data Dictionary</td><td>Context & semantic layer</td><td class="st ex">EXISTS</td></tr><tr><td class="id">CTX.2</td><td class="nm">KPI Lineage</td><td>Context & semantic layer</td><td class="st ex">EXISTS</td></tr><tr><td class="id">CTX.3</td><td class="nm">Query Library</td><td>Context & semantic layer</td><td class="st ex">EXISTS</td></tr><tr><td class="id">CTX.4</td><td class="nm">Business Context Repository</td><td>Context & semantic layer</td><td class="st et">EXTEND</td></tr><tr><td class="id">CTX.5</td><td class="nm">Cross-functional ingestion connectors</td><td>Context & semantic layer</td><td class="st nw">NEW</td></tr><tr><td class="id">CTX.6</td><td class="nm">Sensitive-information redaction</td><td>Context & semantic layer</td><td class="st nw">NEW</td></tr><tr><td class="id">CTX.7</td><td class="nm">Conflict, freshness and review workflow</td><td>Context & semantic layer</td><td class="st nw">NEW</td></tr><tr><td class="id">ACC.1</td><td class="nm">Unity Catalog row and column security</td><td>Access & governance</td><td class="st et">EXTEND</td></tr>
+    </table>
+  </div>
+  <div class="pane" style="left:812px;top:152px;width:740px;height:648px;padding:12px 14px">
+    <table class="idx"><tr><th>Id</th><th>Component</th><th>Layer</th><th>State</th></tr>
+    <tr><td class="id">ACC.2</td><td class="nm">Entra ID identity pass-through</td><td>Access & governance</td><td class="st nw">NEW</td></tr><tr><td class="id">GW.1</td><td class="nm">Databricks Managed MCP Server</td><td>Gateway</td><td class="st nw">NEW</td></tr><tr><td class="id">AGT.1</td><td class="nm">Microsoft Copilot Studio declarative agent</td><td>Agent layer</td><td class="st nw">NEW</td></tr><tr><td class="id">AGT.2</td><td class="nm">M365 Copilot single entry point</td><td>Agent layer</td><td class="st et">EXTEND</td></tr><tr><td class="id">AGT.3</td><td class="nm">Intent routing and persona framing</td><td>Agent layer</td><td class="st nw">NEW</td></tr><tr><td class="id">AGT.4</td><td class="nm">Four packaged capability skills</td><td>Agent layer</td><td class="st nw">NEW</td></tr><tr><td class="id">AGT.5</td><td class="nm">Artifact generators</td><td>Agent layer</td><td class="st nw">NEW</td></tr><tr><td class="id">AGT.6</td><td class="nm">Azure Durable Functions</td><td>Agent layer</td><td class="st nw">NEW</td></tr><tr><td class="id">HUB.1</td><td class="nm">Claude Projects domain hubs</td><td>Domain hubs</td><td class="st et">EXTEND</td></tr><tr><td class="id">HUB.2</td><td class="nm">Hub template and exportable blueprint</td><td>Domain hubs</td><td class="st nw">NEW</td></tr><tr><td class="id">HUB.3</td><td class="nm">Hub and front-door handoff boundary</td><td>Domain hubs</td><td class="st nw">NEW</td></tr><tr><td class="id">EVA.1</td><td class="nm">Evaluation instrument</td><td>Evaluation</td><td class="st nw">NEW</td></tr><tr><td class="id">EVA.2</td><td class="nm">Test-question sets</td><td>Evaluation</td><td class="st nw">NEW</td></tr><tr><td class="id">EVA.3</td><td class="nm">Business target framework</td><td>Evaluation</td><td class="st nw">NEW</td></tr><tr><td class="id">OBS.1</td><td class="nm">Session and tool-call tracing</td><td>Observability</td><td class="st nw">NEW</td></tr><tr><td class="id">OBS.2</td><td class="nm">Azure Sentinel integration</td><td>Observability</td><td class="st et">EXTEND</td></tr><tr><td class="id">OBS.3</td><td class="nm">Cost guardrail enforcer</td><td>Observability</td><td class="st nw">NEW</td></tr><tr><td class="id">OBS.4</td><td class="nm">Skill registry and lifecycle</td><td>Observability</td><td class="st nw">NEW</td></tr><tr><td class="id">OBS.5</td><td class="nm">Databricks System Tables</td><td>Observability</td><td class="st ex">EXISTS</td></tr><tr><td class="id">L5.1</td><td class="nm">52 Power BI dashboards</td><td>Consumption</td><td class="st ex">EXISTS</td></tr><tr><td class="id">L5.2</td><td class="nm">Tron interim agents</td><td>Consumption</td><td class="st ex">EXISTS</td></tr>
+    </table>
+  </div>
+
+  <div class="strip" style="left:48px;right:48px;top:836px;height:0;padding:0;border:0"></div>
+  <div class="pfoot" style="bottom:14px"><b>Two labels, used throughout.</b>
+  <span class="prov brd" style="margin-left:0">BRD</span> a threshold or criterion Adobe wrote — verbatim or a direct
+  paraphrase. <span class="prov ruvu">RUVU PROPOSES</span> a number or criterion we chose, which Adobe approves before
+  it binds. <span class="prov deck">PROPOSAL DECK</span> and <span class="prov stack">STACK NOTE</span> mark the two other
+  sources. Eighteen new components, ten extensions, fourteen left alone — and every threshold on every page says
+  which of the four it came from.</div>
+</section>
+
+<!-- ============================= MOCKUP 4 · PAGE 1 ============================= -->
+<section class="page" data-m="4" data-t="One question, two personas" data-f="mockup-4-p1-personas" data-d="D2.3">
+  <div class="eyebrow">Mockup 4 · the single front door <em>· Deliverable 2 · M365 Copilot Single Entry Point</em></div>
+  <div class="ptitle">One question, two personas</div>
+  <div class="psub">two of five personas, side by side<br><b>EXECUTIVE</b> vs <b>ANALYST</b> · identical question</div>
+  <div class="locline"><i>shows</i> &nbsp;<b>AGT.3</b> routing + persona framing<span class="stat nw">NEW</span> &nbsp;<i>·</i>&nbsp; <b>ACC.2</b> Entra ID pass-through<span class="stat nw">NEW</span></div>
+
+  <div class="ribbon" style="left:48px;right:48px;top:100px;height:40px">
+    <span class="tag">routing</span>
+    <span class="rc">intent: pipeline.coverage</span><span class="arw">→</span>
+    <span class="rc amb">skill: pipeline_bookings v2.3.1</span>
+    <span class="rc grn">confidence 0.94</span>
+    <span class="rc">fallback considered: analyst_ops 0.31</span>
+    <span class="rnote">one ribbon spans both windows — one agent, one skill, two people</span>
+  </div>
+
+  <div class="frame" style="left:48px;top:146px;width:740px;height:432px">
+    <div class="cwin">
+      <div class="cwin-hdr"><div class="cmark"></div><span class="ct">Copilot</span><span class="cs">· GTM Insights</span>
+        <span class="cwho"><span class="cav">DW</span>Dana Whitfield · VP, GTM Operations</span></div>
+      <div class="cwin-body">
+        <div class="cmsg user">How's SMB pipeline coverage looking for Q3?</div>
+        <div class="cmsg bot">
+          <div class="cnum"><span class="big">3.2x</span><span class="vs">coverage against a <b>3.5x</b> target<br>short by 0.3x — about <b>$14M</b> of pipeline</span></div>
+          <p style="margin-top:9px">SMB Q3 coverage is <b>3.2x</b> against a <b>3.5x</b> target — short by 0.3x, about <b>$14M</b> of pipeline. The gap is entirely in new-business; expansion coverage is on plan at <b>3.8x</b>.</p>
+          <div class="cchips">
+            <span class="cc src">gtm_l3.pipeline_coverage_vw</span><span class="cc src">QL-PIPE-032</span>
+            <span class="cc">data as of 11 Aug 06:00 PT</span><span class="cc ok">confidence 0.93</span>
+            <span class="cc">grant: 4 of 5 RTMs</span>
+          </div>
+        </div>
+      </div>
+      <div class="ccompose"><span>Ask about pipeline, retention, accounts or reporting…</span><span class="snd">➤</span></div>
+    </div>
+  </div>
+
+  <div class="frame" style="left:812px;top:146px;width:740px;height:432px">
+    <div class="cwin">
+      <div class="cwin-hdr"><div class="cmark"></div><span class="ct">Copilot</span><span class="cs">· GTM Insights</span>
+        <span class="cwho"><span class="cav b">MO</span>Marcus Oyelaran · Senior Analyst, RevOps</span></div>
+      <div class="cwin-body tight">
+        <div class="cmsg user">How's SMB pipeline coverage looking for Q3?</div>
+        <div class="cmsg bot">
+          <p><b>SMB · Q3 FY26 · coverage 3.2x</b> against 3.5x target. Quota $46.6M, pipeline $149.1M.</p>
+          <table class="ctab">
+            <tr><th>Stage</th><th class="n">Deals</th><th class="n">Value</th><th class="n">Cov.</th><th class="n">Δ 4wk</th><th>Drift</th></tr>
+            <tr><td>1 · Qualify</td><td class="n">412</td><td class="n">$41.2M</td><td class="n">0.88x</td><td class="n pos">+2.1%</td><td>—</td></tr>
+            <tr><td>2 · Validate</td><td class="n">268</td><td class="n">$48.7M</td><td class="n">1.05x</td><td class="n">−0.6%</td><td>—</td></tr>
+            <tr class="flag"><td>3 · Propose</td><td class="n">141</td><td class="n">$39.4M</td><td class="n">0.85x</td><td class="n neg">−7.8%</td><td><span class="cflag">⚠ drift</span></td></tr>
+            <tr><td>4 · Negotiate</td><td class="n">63</td><td class="n">$19.8M</td><td class="n">0.42x</td><td class="n">−1.2%</td><td>—</td></tr>
+          </table>
+          <div class="cnote" style="margin-top:6px"><b>Stage 3 drift:</b> mean age 34.6 days against a trailing mean of 28.4 — <b>+6.2 days, outside 2 standard deviations</b>. This is the same population feeding the stalled-deal alert.</div>
+          <div class="cchips">
+            <span class="cc src">gtm_l3.pipeline_coverage_vw</span><span class="cc src">QL-PIPE-032</span>
+            <span class="cc">data as of 11 Aug 06:00 PT</span><span class="cc ok">confidence 0.93</span>
+            <span class="cc">grant: 4 of 5 RTMs</span>
+          </div>
+        </div>
+      </div>
+      <div class="ccompose"><span>Ask about pipeline, retention, accounts or reporting…</span><span class="snd">➤</span></div>
+    </div>
+  </div>
+
+  <div style="position:absolute;left:48px;right:48px;top:586px;height:246px;display:flex;gap:14px">
+    <div style="flex:1.15;background:var(--panel);border:1px solid var(--line);border-left:2px solid var(--grn);
+         border-radius:0 8px 8px 0;padding:12px 15px">
+      <h5 style="font-family:var(--pm);font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--grn);margin-bottom:8px">Identical across both</h5>
+      <div class="kvr"><span>Skill + version</span><b>pipeline_bookings v2.3.1</b></div>
+      <div class="kvr"><span>approved_query_id</span><b>QL-PIPE-032</b></div>
+      <div class="kvr"><span>Governed view</span><b>gtm_l3.pipeline_coverage_vw</b></div>
+      <div class="kvr"><span>Underlying numbers</span><b>$149.1M / $46.6M = 3.2x</b></div>
+    </div>
+    <div style="flex:0.95;background:var(--panel);border:1px solid var(--line);border-left:2px solid var(--amber);
+         border-radius:0 8px 8px 0;padding:12px 15px">
+      <h5 style="font-family:var(--pm);font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--amber);margin-bottom:8px">Different — and only this</h5>
+      <div class="kvr"><span>Framing</span><b>one number vs a stage table</b></div>
+      <div class="kvr"><span>Granularity</span><b>rolled up vs by stage</b></div>
+      <div class="kvr"><span>Drift flags</span><b>suppressed vs surfaced</b></div>
+      <div class="kvr"><span>Length</span><b>3 sentences vs 4 rows + note</b></div>
+      <div class="kvr"><span>Where it is set</span><b>persona frame in config</b></div>
+      <p style="font-size:11.5px;color:var(--mut);line-height:1.5;margin-top:9px">Same skill, same approved query, same numbers.
+      <b style="color:var(--txt)">Framing is configuration, not a second agent</b> — true of all five personas; the closing page shows four at once.</p>
+    </div>
+    <div style="flex:1.45;background:var(--panel);border:1px solid var(--line);border-left:2px solid var(--ind);
+         border-radius:0 8px 8px 0;padding:12px 15px">
+      <h5 style="font-family:var(--pm);font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--ind)">How the persona is chosen</h5>
+      <p style="font-size:11.5px;color:var(--mut);line-height:1.55;margin-top:7px">From <b style="color:var(--txt)">Microsoft Entra ID group membership</b>, passed through with the caller's identity — never typed,
+      never picked in a setting, <b style="color:var(--txt)">never inferred by the model</b>. The same group governs the Unity Catalog grant, so scope and framing come from one identity.</p>
+      <div class="kvr"><span>gtm-ops-leadership</span><b>exec frame</b></div>
+      <div class="kvr"><span>revops-analysts</span><b>analyst frame</b></div>
+      <div class="kvr"><span>smb-renewals</span><b>customer success</b></div>
+      <div class="kvr"><span>smb-field-sales</span><b>seller frame</b></div>
+      <p style="font-size:11.5px;color:var(--mut);line-height:1.55;margin-top:8px"><b style="color:var(--txt)">A persona is not tied to a skill.</b>
+      Five personas are supported, four skills are built, and any persona whose grant allows it can invoke any of the four. The persona changes the
+      framing and the scope of an answer, never which skills exist.</p>
+    </div>
+  </div>
+
+  <div class="palette" style="left:48px;right:48px;top:840px;height:54px">
+    <span class="pl">under every answer</span><span class="legi"><span class="legsw s1">gtm_l3.…</span>governed view</span><span class="legi"><span class="legsw s1">QL-…</span>approved_query_id — the stored query that ran</span><span class="legi"><span class="legsw s2">data as of</span>age of the data</span><span class="legi"><span class="legsw s3">confidence</span>how well the question matched a definition</span><span class="legi"><span class="legsw s4">grant</span>partitions the caller may see</span><span class="brk"></span><span class="pl">skill<br>primitives</span>
+    <span class="pill on">query</span><span class="pill on">retrieve</span><span class="pill on">calculate</span>
+    <span class="pill">rank</span><span class="pill on">explain</span><span class="pill">dashboard</span>
+    <span class="pill">deck</span><span class="pill">email</span>
+  </div>
+
+</section>
+
+<!-- ============================= MOCKUP 4 · PAGE 2 ============================= -->
+<section class="page" data-m="4" data-t="Pipeline / Bookings" data-f="mockup-4-p2-pipeline" data-d="D2.1">
+  <div class="eyebrow">Mockup 4 · pipeline / bookings skill <em>· Deliverable 2 · Packaged Copilot Skills Engine</em></div>
+  <div class="ptitle">Pipeline and bookings</div>
+  <div class="psub"><span style="color:var(--dim)">shown here:</span> <b>EXECUTIVE</b> · VP, GTM Operations<br>6.40 s · $0.31 · confidence 0.91</div>
+  <div class="locline"><i>shows</i> &nbsp;<b>AGT.4</b> packaged skills<span class="stat nw">NEW</span> &nbsp;<i>·</i>&nbsp; <b>CTX.3</b> Query Library<span class="stat ex">EXISTS</span> &nbsp;<i>·</i>&nbsp; <b>L3.3</b> ARR + pipeline definitions<span class="stat et">EXTEND</span></div>
+
+  <div class="ribbon" style="left:48px;width:1112px;top:96px;height:32px">
+    <span class="tag">routing</span>
+    <span class="rc">intent: arr.motion_decomposition</span><span class="arw">→</span>
+    <span class="rc amb">skill: pipeline_bookings v2.3.1</span><span class="rc grn">confidence 0.94</span>
+      <span class="rnote">also serves ANALYST, SELLER</span>
+  </div>
+
+  <div class="frame" style="left:48px;top:136px;width:1112px;height:692px">
+    <div class="cwin">
+      <div class="cwin-hdr"><div class="cmark"></div><span class="ct">Copilot</span><span class="cs">· GTM Insights</span>
+        <span class="cwho"><span class="cav">DW</span>Dana Whitfield · VP, GTM Operations</span></div>
+      <div class="cwin-body tight">
+
+        <div class="csys">
+          <div class="st"><span class="dotw"></span>Stalled deals · SMB · 07:00 PT</div>
+          <b>7 deals over $100K</b> in Stage 3 for &gt;21 days — <b>$2.1M</b>, up from 4 last week. Largest: Meridian Design Co., $128K, stalled 27 days.<span style="color:#8A8886">&nbsp;· QL-PIPE-041 · data as of 11 Aug 06:00 PT</span>
+        </div>
+
+        <div class="cmsg user">How does net ARR look this quarter, and what's driving it?</div>
+
+        <div class="cmsg bot">
+          <div class="clead">Before I run this — “net ARR” maps to three governed definitions, and they will not give you the same number.</div>
+          <div class="copt"><span class="k">Net ARR (reported)</span><span class="v">Reported currency. The figure in the QBR pack. Owner: RevOps.</span><span class="badge">USING THIS</span></div>
+          <div class="copt"><span class="k">Net ARR (constant currency)</span><span class="v">FX-normalised to FY26 plan rates. Owner: Finance.</span></div>
+          <div class="copt"><span class="k">Net new ARR</span><span class="v">New logos only — excludes expansion and cross-sell. Owner: RevOps.</span></div>
+          <div class="cbtns"><span class="cbtn">Switch to constant currency</span><span class="cbtn">Switch to net new</span>
+            <span class="cbtn dis">Running with reported…</span></div>
+        </div>
+
+        <div class="cmsg bot">
+          <div class="clead">Q3 FY26 quarter-to-date · +$82.9M net ARR movement — against +$91.4M at the same point last quarter, <span style="color:#A4262C">down 9.3%</span>.</div>
+          <table class="ctab">
+            <tr><th>Motion</th><th class="n">This quarter</th><th class="n">vs prior Q</th><th>Read</th></tr>
+            <tr><td>New</td><td class="n">+$52.4M</td><td class="n pos">+3.1%</td><td class="why">On plan</td></tr>
+            <tr><td>Expansion</td><td class="n">+$38.1M</td><td class="n">−1.4%</td><td class="why">Flat</td></tr>
+            <tr><td>Cross-sell</td><td class="n">+$19.7M</td><td class="n pos">+8.2%</td><td class="why">Ahead</td></tr>
+            <tr class="flag"><td><b>Churn</b></td><td class="n neg">−$27.3M</td><td class="n neg">−29.4%</td><td class="why">The whole gap</td></tr>
+          </table>
+          <p style="margin-top:5px"><b>Churn is the whole gap</b> — $6.2M worse than the same point last quarter, and 71% of that increase sits in SMB accounts renewing inside 60 days.</p>
+          <div class="cwarn"><b>Scope:</b> SMB, CORP, EDU and X-RTM. <b>Channel is excluded</b> — L2 at ~40%, below the 95% agent-readiness bar; including it would understate net ARR.</div>
+          <div class="cchips">
+            <span class="cc src">gtm_l3.arr_motion_decomp</span><span class="cc src">gtm_l2.fct_arr_daily</span>
+            <span class="cc src">QL-ARR-014</span><span class="cc">data as of 11 Aug 06:00 PT</span>
+            <span class="cc ok">confidence 0.91</span><span class="cc warn">grant: 4 of 5 RTMs</span>
+          </div>
+        </div>
+
+        <div class="cart">
+          <div class="ico eml">MAIL</div>
+          <div><div class="cn">Leadership briefing — Q3 net ARR, drivers and the churn concentration</div>
+            <div class="cd">3 paragraphs · same four figures, same citations · to: GTM leadership</div></div>
+          <div class="rt"><span class="cflag">Draft — not sent</span><span class="cbtn">Open in Outlook</span><span class="cbtn">Edit</span></div>
+        </div>
+
+      </div>
+      <div class="ccompose"><span>Ask a follow-up…</span><span class="snd">➤</span></div>
+    </div>
+  </div>
+
+  <div class="annocol" style="left:1184px;top:136px;width:368px">
+    <div class="anno">
+      <h5>The reply that earns the trust</h5>
+      <p>A generic assistant would pick one of the three definitions without saying so. This one <b>names all three, says which it is using, and offers to switch</b> before it runs. Dana is never surprised by which version of net ARR she got.</p>
+      <p>All three definitions come from Adobe's <b>Data Dictionary</b>, each with a named business owner. The agent is choosing between Adobe's own definitions, not inventing one.</p>
+    </div>
+    <div class="anno red">
+      <h5>Scope stated, never silently dropped</h5>
+      <p>Channel is missing from this answer because its L2 is at ~40%. The agent says so <b>on the face of the answer</b>, not in a footnote. Silent exclusion is how a correct number becomes a misleading one.</p>
+    </div>
+    <div class="anno grn">
+      <h5>No free-form SQL</h5>
+      <p>Every figure came from <code>approved_query_id QL-ARR-014</code> — a stored, reviewed SQL query in the governed Query Library. The agent picks one by id and supplies parameters; it never writes SQL. The BRD constraint is enforced in the tool layer, not asked for in a prompt.</p>
+    </div>
+    <div class="anno ind">
+      <h5>The artifact stops at a draft</h5>
+      <p>The email lands in Dana's Outlook with <b>no Send control anywhere on the card</b>. Autonomous write-back is out of scope, so the boundary is drawn in the UI rather than trusted to policy.</p>
+    </div>
+  </div>
+  </d
+iv>
+
+  <div class="palette" style="left:48px;right:48px;top:834px;height:62px">
+    <span class="pl">under every answer</span><span class="legi"><span class="legsw s1">gtm_l3.…</span>governed view</span><span class="legi"><span class="legsw s1">QL-…</span>approved_query_id — the stored query that ran</span><span class="legi"><span class="legsw s2">data as of</span>age of the data</span><span class="legi"><span class="legsw s3">confidence</span>how well the question matched a definition</span><span class="legi"><span class="legsw s4">grant</span>partitions the caller may see</span><span class="brk"></span><span class="pl">skill<br>primitives</span>
+    <span class="pill on">query</span><span class="pill on">retrieve</span><span class="pill on">calculate</span>
+    <span class="pill">rank</span><span class="pill on">explain</span><span class="pill">dashboard</span>
+    <span class="pill">deck</span><span class="pill on">email</span>
+  </div>
+</section>
+
+<!-- ============================= MOCKUP 4 · PAGE 3 ============================= -->
+<section class="page" data-m="4" data-t="Retention risk" data-f="mockup-4-p3-retention" data-d="D2.1">
+  <div class="eyebrow">Mockup 4 · retention risk skill <em>· Deliverable 2 · Packaged Copilot Skills Engine</em></div>
+  <div class="ptitle">Retention risk</div>
+  <div class="psub"><span style="color:var(--dim)">shown here:</span> <b>CUSTOMER SUCCESS</b> · Renewals Manager, SMB<br>$1.33M ARR at risk · confidence 0.88</div>
+  <div class="locline"><i>shows</i> &nbsp;<b>AGT.4</b> packaged skills<span class="stat nw">NEW</span> &nbsp;<i>·</i>&nbsp; <b>AGT.5</b> artifact generators<span class="stat nw">NEW</span> &nbsp;<i>·</i>&nbsp; <b>ACC.1</b> Unity Catalog<span class="stat et">EXTEND</span></div>
+
+  <div class="ribbon" style="left:48px;width:1112px;top:96px;height:36px">
+    <span class="tag">routing</span><span class="rc">intent: retention.risk_ranking + artifact.slide</span><span class="arw">→</span>
+    <span class="rc amb">skill: retention_risk v1.8.0</span><span class="rc grn">confidence 0.91</span>
+  
+    <span class="rnote">also serves EXECUTIVE, ANALYST</span>
+  </div>
+
+  <div class="frame" style="left:48px;top:140px;width:1112px;height:526px">
+    <div class="cwin">
+      <div class="cwin-hdr"><div class="cmark"></div><span class="ct">Copilot</span><span class="cs">· GTM Insights</span>
+        <span class="cwho"><span class="cav c">PR</span>Priya Raghunathan · Renewals Manager, SMB</span></div>
+      <div class="cwin-body tight">
+        <div class="cmsg user">Which SMB accounts are most at risk this quarter, and can you build me the QBR health slide?</div>
+
+        <div class="cmsg bot">
+          <p>That's two jobs — the ranking, then the slide. <b>I'll rank first so you can confirm the list before I render;</b> the slide takes about 30 seconds and I'd rather not build the wrong one.</p>
+        </div>
+
+        <div class="cmsg bot">
+          <div class="clead">5 SMB accounts above the 0.60 risk threshold · $1.33M ARR</div>
+          <table class="ctab">
+            <tr><th>#</th><th>Account</th><th class="n">ARR</th><th class="n">Risk</th><th>Renews</th><th>Why</th></tr>
+            <tr class="flag"><td>1</td><td><b>Halyard Print Group</b></td><td class="n">$412K</td><td class="n neg">0.87</td><td>30 Sep</td>
+              <td class="why">Active seats −34% / 90d · 2 escalations open &gt;14d · economic buyer departed (Chorus, 29 Jul)</td></tr>
+            <tr><td>2</td><td>Foxglove Studios</td><td class="n">$288K</td><td class="n neg">0.79</td><td>15 Oct</td>
+              <td class="why">Seat utilisation 41% of 120 licensed · no exec sponsor contact in 74 days</td></tr>
+            <tr><td>3</td><td>Blue Harbor Media</td><td class="n">$256K</td><td class="n">0.74</td><td>12 Sep</td>
+              <td class="why">Invoice dispute open 22 days · Q2 NPS detractor</td></tr>
+            <tr><td>4</td><td>Arbor &amp; Finch Creative</td><td class="n">$198K</td><td class="n">0.68</td><td>1 Nov</td>
+              <td class="why">Competitor named on 2 of last 3 Chorus calls · renewal owner unassigned 19 days</td></tr>
+            <tr><td>5</td><td>Tessellate Labs</td><td class="n">$174K</td><td class="n">0.61</td><td>8 Oct</td>
+              <td class="why">Usage flat 2 quarters · budget freeze mentioned (Chorus, 3 Aug)</td></tr>
+          </table>
+          <div class="cchips">
+            <span class="cc src">gtm_l3.renewal_risk_score</span><span class="cc src">gtm_l2.dim_account</span>
+            <span class="cc src">QL-RISK-007</span><span class="cc">data as of 11 Aug 06:00 PT</span>
+            <span class="cc ok">confidence 0.88</span><span class="cc">grant: SMB</span>
+          </div>
+        </div>
+
+        <div class="cmsg user">Yes — that's the list. Build it.</div>
+
+        <div class="cart">
+          <div class="ico ppt">PPTX</div>
+          <div><div class="cn">SMB_QBR_Health_Q3FY26.pptx</div>
+            <div class="cd">1 slide · rendered in 31s · every figure traceable to gtm_l3.renewal_risk_score</div></div>
+          <div class="rt"><span class="cbtn pri">Open in PowerPoint</span><span class="cbtn">Share</span></div>
+        </div>
+      </div>
+      <div class="ccompose"><span>Ask a follow-up…</span><span class="snd">➤</span></div>
+    </div>
+  </div>
+
+  <div class="annocol" style="left:1184px;top:140px;width:368px">
+    <div class="anno">
+      <h5>Two requests in one — so it asks first</h5>
+      <p>“Rank them <b>and</b> build the slide” is two requests. Building the slide first would spend 30 seconds of compute on a list Priya might reject. The agent separates the two and <b>does the cheap one first</b> — ranking costs a fraction of a second, rendering costs 31.</p>
+    </div>
+    <div class="anno grn">
+      <h5>A ranking with a <i>why</i> per row</h5>
+      <p>A risk score alone is unactionable — a renewals manager cannot work a number. Each row carries the drivers that produced it, and each driver traces to the KPI or the Chorus call it came from.</p>
+    </div>
+    <div class="anno ind">
+      <h5>Where the evidence comes from</h5>
+      <div class="kv"><span>Usage + seat signals</span><b>gtm_l2.fct_arr_daily</b></div>
+      <div class="kv"><span>Escalations, disputes, NPS</span><b>Dynamics 365 → L2</b></div>
+      <div class="kv"><span>Buyer departure, competitor mentions</span><b>Chorus → L2</b></div>
+      <div class="kv"><span>Composite score</span><b>gtm_l3.renewal_risk_score</b></div>
+    </div>
+    <div class="anno">
+      <h5>Grant is narrower here</h5>
+      <p>Priya's chip reads <b>grant: SMB</b>, not 4 of 5 RTMs. Same skill, same approved_query_id, different Unity Catalog grant — the answer narrows itself to her permissions without her asking.</p>
+    </div>
+  </div>
+  </d
+iv>
+
+  <div class="strip" style="left:48px;width:1112px;top:678px;height:142px;display:flex;gap:16px;align-items:center">
+    <div class="qbr">
+      <div class="qt">SMB Renewal Health · Q3 FY26</div>
+      <div class="qs">5 accounts above 0.60 risk · $1.33M ARR · data as of 11 Aug 2026</div>
+      <div class="qr"><span class="qn">Halyard Print</span><span class="qb" style="width:104px"></span>0.87</div>
+      <div class="qr"><span class="qn">Foxglove Studios</span><span class="qb" style="width:95px"></span>0.79</div>
+      <div class="qr"><span class="qn">Blue Harbor Media</span><span class="qb" style="width:89px"></span>0.74</div>
+      <div class="qr"><span class="qn">Arbor &amp; Finch</span><span class="qb" style="width:82px"></span>0.68</div>
+      <div class="qr"><span class="qn">Tessellate Labs</span><span class="qb" style="width:73px"></span>0.61</div>
+      <div class="qf">Source: gtm_l3.renewal_risk_score · QL-RISK-007 · generated by retention_risk v1.8.0</div>
+    </div>
+    <div style="flex:1">
+      <h5>What actually renders — and why the footer matters</h5>
+      <p style="font-size:11.5px;color:var(--mut);line-height:1.6">The slide is assembled from the same governed rows the chat answered
+      from, on the Adobe GTM template. <b style="color:var(--txt)">The citation footer is stamped automatically and cannot be
+      switched off</b> — so when this slide is pasted into a QBR deck three weeks from now, the reader can still tell where the
+      numbers came from and how old they were.</p>
+      <p style="font-size:11.5px;color:var(--mut);line-height:1.6;margin-top:7px">This is what separates a packaged skill from an
+      analyst exporting to Excel: <b style="color:var(--txt)">the source travels with the slide, wherever it is pasted.</b></p>
+    </div>
+  </div>
+
+  <div class="palette" style="left:48px;right:48px;top:822px;height:70px">
+    <span class="pl">under every answer</span><span class="legi"><span class="legsw s1">gtm_l3.…</span>governed view</span><span class="legi"><span class="legsw s1">QL-…</span>approved_query_id — the stored query that ran</span><span class="legi"><span class="legsw s2">data as of</span>age of the data</span><span class="legi"><span class="legsw s3">confidence</span>how well the question matched a definition</span><span class="legi"><span class="legsw s4">grant</span>partitions the caller may see</span><span class="brk"></span><span class="pl">skill<br>primitives</span>
+    <span class="pill on">query</span><span class="pill on">retrieve</span><span class="pill on">calculate</span>
+    <span class="pill on">rank</span><span class="pill on">explain</span><span class="pill">dashboard</span>
+    <span class="pill on">deck</span><span class="pill">email</span>
+  </div>
+</section>
+
+<!-- ============================= MOCKUP 4 · PAGE 4 ============================= -->
+<section class="page" data-m="4" data-t="Accounts &amp; briefing" data-f="mockup-4-p4-accounts" data-d="D2.1">
+  <div class="eyebrow">Mockup 4 · accounts &amp; briefing skill <em>· Deliverable 2 · Packaged Copilot Skills Engine</em></div>
+  <div class="ptitle">Account briefing and call prep</div>
+  <div class="psub"><span style="color:var(--dim)">shown here:</span> <b>SELLER</b> · Account Executive, SMB<br>call tomorrow with Meridian Design Co.</div>
+  <div class="locline"><i>shows</i> &nbsp;<b>AGT.4</b> packaged skills<span class="stat nw">NEW</span> &nbsp;<i>·</i>&nbsp; <b>L0.2</b> Chorus<span class="stat ex">EXISTS</span> &nbsp;<i>·</i>&nbsp; <b>L0.4</b> Anaplan · VIPMP · A.com · Pivot<span class="stat ex">EXISTS</span></div>
+
+  <div class="ribbon" style="left:48px;width:1112px;top:96px;height:36px">
+    <span class="tag">routing</span><span class="rc">intent: account.call_prep</span><span class="arw">→</span>
+    <span class="rc amb">skill: accounts_briefing v2.0.4</span><span class="rc grn">confidence 0.96</span>
+  
+    <span class="rnote">also serves CUSTOMER SUCCESS, ANALYST</span>
+  </div>
+
+  <div class="frame" style="left:48px;top:140px;width:1112px;height:484px">
+    <div class="cwin">
+      <div class="cwin-hdr"><div class="cmark"></div><span class="ct">Copilot</span><span class="cs">· GTM Insights</span>
+        <span class="cwho"><span class="cav d">TB</span>Tom Beckett · Account Executive, SMB</span></div>
+      <div class="cwin-body tight">
+        <div class="cmsg user">Prep me for tomorrow's call with Meridian Design Co.</div>
+
+        <div class="cmsg bot">
+          <div class="clead">Meridian Design Co. · call tomorrow 10:00 PT with Rachel Ng, Creative Director</div>
+
+          <div class="copt"><span class="k">Relationship</span><span class="v">SMB · <b>$340K ARR</b> · Creative Cloud Pro (180 seats) + Document Cloud · customer since 2022 · renewal 28 Feb 2027</span></div>
+          <div class="copt"><span class="k">Open pipeline</span><span class="v"><b>$128K</b> Experience Cloud + Firefly seat expansion · Stage 3 · <b style="color:#A4262C">27 days without movement</b> — this is the deal in this morning's stalled-deal alert</span></div>
+          <div class="copt"><span class="k">Usage signal</span><span class="v">Firefly trial seats at <b>88% weekly active</b> — the strongest utilisation in your SMB book</span></div>
+
+          <div style="background:#F5F5FA;border-left:3px solid #6264A7;border-radius:0 5px 5px 0;padding:9px 12px;margin-top:8px">
+            <div style="font-size:11.5px;line-height:1.55;color:#201F1E;font-style:italic">“We like the platform, but if we can't get the Firefly seats approved by end of quarter we'll have to look at what else is out there.”</div>
+            <div style="font-size:10px;color:#605E5C;margin-top:5px">— Rachel Ng, Creative Director · <b>Chorus</b> call 4 Aug 2026 · 00:14:22</div>
+          </div>
+
+          <div class="cwarn" style="margin-top:8px">
+            <b>Not showing: territory quota attainment.</b> The Anaplan snapshot is <b>9 days old</b>; financial facts must be under 48 hours. <b>Why it matters here:</b> attainment drives what you can concede on price, and a figure that has moved since would point you at the wrong ask.
+          </div>
+
+          <p style="margin-top:8px"><b>Suggested open:</b> lead with the 88% Firefly utilisation — it is the strongest argument for the expansion and it answers Rachel's approval problem with her own usage data.</p>
+
+          <div class="cchips">
+            <span class="cc src">gtm_l3.account_briefing_vw</span><span class="cc src">gtm_l2.fct_pipeline_snapshot</span>
+            <span class="cc src">QL-ACCT-021</span><span class="cc">data as of 11 Aug 06:00 PT</span>
+            <span class="cc ok">confidence 0.89</span><span class="cc warn">1 fact withheld · stale</span>
+          </div>
+        </div>
+      </div>
+      <div class="ccompose"><span>Ask a follow-up…</span><span class="snd">➤</span></div>
+    </div>
+  </div>
+
+  <div class="annocol" style="left:1184px;top:140px;width:368px">
+    <div class="anno red">
+      <h5>This is the trust moment<span class="prov ruvu">RUVU PROPOSES</span></h5>
+      <p>An agent that shows a stale number once is not trusted again on <b>any</b> number. The freshness window is declared per source tier, checked per fact, and the withholding is stated in the answer rather than logged quietly.</p>
+      <div class="kv"><span>Financial facts</span><b>48 h</b></div>
+      <div class="kv"><span>Pipeline facts</span><b>24 h</b></div>
+      <div class="kv"><span>Conversational facts</span><b>168 h</b></div>
+    </div>
+    <div class="anno ind">
+      <h5>Three systems, one brief</h5>
+      <p><b>Dynamics 365</b> gives the pipeline and the stage age. <b>Chorus</b> gives the quote, with speaker and timestamp so the seller can go listen to it. <b>Product usage</b> gives the 88%. All three arrive through governed L2/L3 views — none through a direct source query.</p>
+    </div>
+    <div class="anno grn">
+      <h5>It connects to the alert</h5>
+      <p>The $128K Meridian deal is the same deal named in the stalled-deal alert on the pipeline page. One governed pipeline fact, surfaced twice for two different people doing two different jobs — <b>without two different agents</b>.</p>
+    </div>
+    <div class="anno">
+      <h5>It arrives where he already works</h5>
+      <p>The BRD's field diagnostic warns sellers ignore anything that makes them leave Outlook, Teams or Dynamics. This brief appears inside Teams, next to the calendar reminder for the same call.</p>
+    </div>
+  </div>
+  </d
+iv>
+
+  <div class="strip" style="left:48px;width:1112px;top:624px;height:212px">
+    <h5>Four facts were available. Three were fresh enough to use.</h5>
+    <div style="display:flex;gap:12px">
+      <div class="srcbox ok"><div class="sn">Dynamics 365</div>
+        <div class="sd">Open pipeline, stage age and owner.</div>
+        <div class="sf2"><span>allowed age &le; 24 h</span><b class="g">this one: 4 h</b></div><div class="sfv g">USED</div></div>
+      <div class="srcbox ok"><div class="sn">Chorus</div>
+        <div class="sd">Call transcript, with speaker and timestamp.</div>
+        <div class="sf2"><span>allowed age &le; 7 d</span><b class="g">this one: 7 d</b></div><div class="sfv g">USED</div></div>
+      <div class="srcbox ok"><div class="sn">Product usage</div>
+        <div class="sd">Firefly seat activity and weekly active rate.</div>
+        <div class="sf2"><span>allowed age &le; 24 h</span><b class="g">this one: 6 h</b></div><div class="sfv g">USED</div></div>
+      <div class="srcbox dead"><div class="sn">Anaplan</div>
+        <div class="sd">Quota attainment — <b style="color:var(--red)">withheld for staleness</b>. A quota that has changed would change what he asks for.</div>
+        <div class="sf2"><span>allowed age &le; 48 h</span><b class="r">this one: 9 d</b></div><div class="sfv r">WITHHELD · 4.5x over</div></div>
+    </div>
+    <p style="font-size:11.5px;color:var(--mut);line-height:1.55;margin-top:11px">It had all four and used three. <b style="color:var(--txt)">The freshness window is configuration per source tier, not a model judgment</b> — the same fact is withheld for every seller, every time, until Anaplan refreshes.</p>
+  </div>
+
+  <div class="palette" style="left:48px;right:48px;top:842px;height:56px">
+    <span class="pl">under every answer</span><span class="legi"><span class="legsw s1">gtm_l3.…</span>governed view</span><span class="legi"><span class="legsw s1">QL-…</span>approved_query_id — the stored query that ran</span><span class="legi"><span class="legsw s2">data as of</span>age of the data</span><span class="legi"><span class="legsw s3">confidence</span>how well the question matched a definition</span><span class="legi"><span class="legsw s4">grant</span>partitions the caller may see</span><span class="brk"></span><span class="pl">skill<br>primitives</span>
+    <span class="pill on">query</span><span class="pill on">retrieve</span><span class="pill">calculate</span>
+    <span class="pill">rank</span><span class="pill on">explain</span><span class="pill">dashboard</span>
+    <span class="pill">deck</span><span class="pill">email</span>
+  </div>
+</section>
+
+<!-- ============================= MOCKUP 4 · PAGE 5 ============================= -->
+<section class="page" data-m="4" data-t="Analyst ops · async" data-f="mockup-4-p5-async" data-d="D2.1">
+  <div class="eyebrow">Mockup 4 · analyst ops skill <em>· Deliverable 2 · Packaged Copilot Skills Engine</em></div>
+  <div class="ptitle">Analyst operations · building a QBR pack</div>
+  <div class="psub"><span style="color:var(--dim)">shown here:</span> <b>ANALYST</b> · Senior Analyst, RevOps<br>reply in 1.2 s · deck ready in 41 s</div>
+  <div class="locline"><i>shows</i> &nbsp;<b>AGT.6</b> Durable Functions<span class="stat nw">NEW</span> &nbsp;<i>·</i>&nbsp; <b>AGT.5</b> artifact generators<span class="stat nw">NEW</span></div>
+
+  <div class="ribbon" style="left:48px;width:1112px;top:96px;height:36px">
+    <span class="tag">routing</span><span class="rc">intent: reporting.qbr_pack</span><span class="arw">→</span>
+    <span class="rc amb">skill: analyst_ops v1.4.2</span><span class="rc grn">confidence 0.92</span>
+    <span class="rc">file build runs in the background · Azure Durable Functions</span>
+  
+    <span class="rnote">also serves EXECUTIVE</span>
+  </div>
+
+  <div class="frame" style="left:48px;top:140px;width:1112px;height:470px">
+    <div class="cwin">
+      <div class="cwin-hdr"><div class="cmark"></div><span class="ct">Copilot</span><span class="cs">· GTM Insights</span>
+        <span class="cwho"><span class="cav b">MO</span>Marcus Oyelaran · Senior Analyst, RevOps</span></div>
+      <div class="cwin-body">
+        <div class="cmsg user">Build the SMB Q3 QBR pack — coverage, ARR decomposition, top risks, and the drift flags.</div>
+
+        <div class="cmsg bot">
+          <p>On it. Twelve slides, and <b>I'll ping you here when it's ready — about 40 seconds.</b> You can keep working.</p>
+          <div class="cchips"><span class="cc ok">acknowledged in 1.2 s</span><span class="cc">inside the 8 s limit for a chat reply</span></div>
+        </div>
+
+        <div class="cprog">
+          <div class="pr"><span class="tick">✓</span>4 governed queries in parallel <span style="color:#8A8886">· QL-PIPE-032, QL-ARR-014, QL-RISK-007, QL-COHORT-009</span><span class="el">11.4s</span></div>
+          <div class="pr"><span class="tick">✓</span>Chart render <span style="color:#8A8886">· 9 figures</span><span class="el">8.2s</span></div>
+          <div class="pr"><span class="tick">✓</span>PPTX assembly <span style="color:#8A8886">· 12 slides, Adobe GTM template</span><span class="el">17.9s</span></div>
+          <div class="pr"><span class="tick">✓</span>Citation footer stamp <span style="color:#8A8886">· source + date on every figure</span><span class="el">3.5s</span></div>
+        </div>
+
+        <div class="cmsg bot">
+          <p><b>SMB Q3 QBR pack is ready</b> — 12 slides. Every figure carries its source; the two drift flags are on slide 9.</p>
+        </div>
+
+        <div class="cart">
+          <div class="ico ppt">PPTX</div>
+          <div><div class="cn">SMB_QBR_Q3FY26_v1.pptx</div>
+            <div class="cd">12 slides · built in 41 s as background job dfo_5c19-8e02 on Azure Durable Functions</div></div>
+          <div class="rt"><span class="cbtn pri">Open in PowerPoint</span><span class="cbtn">Save to SharePoint</span></div>
+        </div>
+      </div>
+      <div class="ccompose"><span>Ask a follow-up…</span><span class="snd">➤</span></div>
+    </div>
+  </div>
+
+  <div class="annocol" style="left:1184px;top:96px;width:368px">
+    <div class="anno grn">
+      <h5>Two different jobs, timed separately</h5>
+      <p><b>The chat reply</b> — work out what was asked, check permissions, pick the query. Answered in <b>1.2 seconds</b>. The BRD's 8-second limit applies to this.</p>
+      <p><b>Building the file</b> — run four queries, draw nine charts, assemble 12 slides, stamp the sources. <b>41 seconds</b>, run as a background job on Azure Durable Functions. The 8-second limit does not apply to this, because it is not a chat reply.</p>
+    </div>
+    <div class="anno red">
+      <h5>Why both numbers can be true</h5>
+      <p>Building a 12-slide deck means four database queries, nine charts and file assembly. That takes tens of seconds however it is engineered — so it <b>cannot happen inside an 8-second reply</b>.</p>
+      <p>Running it as a background job is what lets both numbers stand. That is why <code>Azure Durable Functions</code> is named in the technology stack rather than left unsaid.</p>
+    </div>
+    <div class="anno ind">
+      <h5>How each one is measured</h5>
+      <div class="kv"><span>Chat reply time</span><b>the 1.2 s reply</b></div>
+      <div class="kv"><span>File build time</span><b>counted separately</b></div>
+      <div class="kv"><span>Cost per query</span><b>$0.71 incl. render</b></div>
+      <p style="margin-top:7px">Kept apart, so a slow deck cannot spoil the reply time, and a fast reply cannot hide a slow deck.</p>
+    </div>
+    <div class="anno">
+      <h5>Background does not mean ungoverned</h5>
+      <p>All four background queries are approved_query_ids from the Query Library. Running in the background changes
+      <b>when</b> a query runs, never <b>which</b> query is allowed to run.</p>
+      <p><b>If the build fails</b>, the chat reply has already succeeded, so Marcus is not left waiting. The failure
+      returns in the same conversation with the job number and counts against file build success rate.</p>
+    </div>
+  </div>
+  </d
+iv>
+
+  <div class="strip" style="left:48px;width:1112px;top:620px;height:196px">
+    <h5>The same two jobs, drawn to scale</h5>
+    <svg viewBox="0 0 1080 148" style="width:100%;height:110px">
+      <text x="0" y="24" font-family="IBM Plex Mono" font-size="10.5" fill="#22C08A">THE CHAT REPLY</text>
+      <rect x="0" y="32" width="29" height="20" rx="3" fill="#22C08A"/>
+      <line x1="29" y1="42" x2="86" y2="42" stroke="#22C08A" stroke-width="1" stroke-dasharray="2 2"/>
+      <text x="93" y="46" font-family="IBM Plex Mono" font-size="10.5" fill="#E8EBF1">1.2 s — Marcus has his answer and can carry on working</text>
+
+      <text x="0" y="82" font-family="IBM Plex Mono" font-size="10.5" fill="#F5A623">BUILDING THE FILE · runs in the background on Azure Durable Functions</text>
+      <g>
+        <rect x="0"   y="90" width="274" height="22" rx="3" fill="#F5A623" opacity=".85"/>
+        <rect x="276" y="90" width="195" height="22" rx="3" fill="#F5A623" opacity=".65"/>
+        <rect x="473" y="90" width="428" height="22" rx="3" fill="#F5A623" opacity=".85"/>
+        <rect x="903" y="90" width="81"  height="22" rx="3" fill="#F5A623" opacity=".65"/>
+      </g>
+      <g font-family="IBM Plex Mono" font-size="9.5" fill="#0F1318" font-weight="600">
+        <text x="12"  y="105">4 queries · 11.4s</text>
+        <text x="288" y="105">charts · 8.2s</text>
+        <text x="485" y="105">PPTX assembly · 17.9s</text>
+        <text x="912" y="105">cite · 3.5s</text>
+      </g>
+      <text x="994" y="106" font-family="IBM Plex Mono" font-size="10.5" fill="#E8EBF1">41 s</text>
+
+      <line x1="192" y1="30" x2="192" y2="126" stroke="#F26D6D" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <text x="199" y="138" font-family="IBM Plex Mono" font-size="10" fill="#F26D6D">8 s — the BRD limit for a chat reply</text>
+      <g font-family="IBM Plex Mono" font-size="9" fill="#6B7384">
+        <text x="0" y="138">0 s</text>
+      </g>
+    </svg>
+    <p style="font-size:11.5px;color:var(--mut);line-height:1.5;margin-top:4px">The 8-second limit applies to the chat reply, and
+    <b style="color:var(--txt)">the chat reply finishes in 1.2 seconds</b>. Building the deck takes 41 seconds and is counted as a
+    separate background job. <b style="color:var(--txt)">If the two were added into one number, either the reply would breach the
+    8-second limit or the deck would have to be cut down.</b></p>
+  </div>
+
+  <div class="palette" style="left:48px;right:48px;top:836px;height:54px">
+    <span class="pl">under every answer</span><span class="legi"><span class="legsw s1">gtm_l3.…</span>governed view</span><span class="legi"><span class="legsw s1">QL-…</span>approved_query_id — the stored query that ran</span><span class="legi"><span class="legsw s2">data as of</span>age of the data</span><span class="legi"><span class="legsw s3">confidence</span>how well the question matched a definition</span><span class="legi"><span class="legsw s4">grant</span>partitions the caller may see</span><span class="brk"></span><span class="pl">skill<br>primitives</span>
+    <span class="pill on">query</span><span class="pill on">retrieve</span><span class="pill on">calculate</span>
+    <span class="pill on">rank</span><span class="pill on">explain</span><span class="pill on">dashboard</span>
+    <span class="pill on">deck</span><span class="pill">email</span>
+  </div>
+</section>
+
+<!-- ============================= MOCKUP 4 · PAGE 6 ============================= -->
+<section class="page" data-m="4" data-t="One question, four jobs" data-f="mockup-4-p6-experience" data-d="D2.1+D2.3">
+  <div class="eyebrow">Mockup 4 · closing at the experience layer <em>· Deliverable 2 · Skills Engine + Single Entry Point</em></div>
+  <div class="ptitle">One question, four personas, four surfaces</div>
+  <div class="psub"><b>“doing” is not a metric. “we” is not a scope.</b><br>The period is the only part the words pin down.</div>
+  <div class="locline"><i>shows</i> &nbsp;<b>AGT.2</b> M365 Copilot front door<span class="stat et">EXTEND</span> &nbsp;<i>·</i>&nbsp; <b>AGT.3</b> routing + persona framing<span class="stat nw">NEW</span></div>
+
+  <div style="position:absolute;left:48px;right:48px;top:98px;font-size:12px;color:var(--mut);line-height:1.5">
+    Every role asks a version of this. <b style="color:var(--txt)">“Doing” could mean bookings, retention, coverage or attainment;
+    “we” could mean the company, one route-to-market, or one seller's own book.</b> The period is the only part the words fix —
+    the caller's identity resolves the other two.
+  </div>
+
+  <div class="ribbon" style="left:48px;right:48px;top:136px;height:38px">
+    <span class="tag">routing</span>
+    <span class="rc">intent: performance.status &nbsp;·&nbsp; <span style="color:var(--red)">no skill scores above 0.55 on the words</span></span>
+    <span class="arw">+</span>
+    <span class="rc amb">Entra ID group → persona frame</span><span class="arw">→</span>
+    <span class="rc grn">skill selected per caller</span>
+    <span class="rnote">one string · four skills · zero duplicated data</span>
+  </div>
+
+  <div style="position:absolute;left:48px;right:48px;top:184px;height:412px;display:flex;gap:13px">
+
+    <div class="pcol">
+      <div class="pbadge exec">Executive<span>gtm-ops-leadership</span></div>
+      <div class="phead" style="padding-top:2px"><span class="cav">DW</span><div><b>Dana Whitfield</b><i>VP, GTM Operations</i></div></div>
+      <div class="pjob">Decide where to spend leadership attention this week</div>
+      <div class="pbig">+$82.9M<span>net ARR this quarter · down 9.3%</span></div>
+      <div class="pans">Net ARR is +$82.9M quarter-to-date against +$91.4M at this point last quarter. <b>Churn is the whole gap.</b> Coverage is 3.2x against a 3.5x target.</div>
+      <div class="pomit"><b>Not shown</b>Stage-level tables, account names, drift statistics. Dana does not make decisions at that level of detail, so it would be noise she reads past.</div>
+      <div class="pmeta"><span>skill</span><b>pipeline_bookings</b></div>
+      <div class="pmeta"><span>approved_query_id</span><b>QL-ARR-014</b></div>
+      <div class="pmeta"><span>grant</span><b>4 of 5 RTMs</b></div>
+    </div>
+
+    <div class="pcol">
+      <div class="pbadge analyst">Analyst<span>revops-analysts</span></div>
+      <div class="phead" style="padding-top:2px"><span class="cav b">MO</span><div><b>Marcus Oyelaran</b><i>Senior Analyst, RevOps</i></div></div>
+      <div class="pjob">Find what moved, and whether the movement is real</div>
+      <div class="pbig">2 flags<span>stage-3 ageing, beyond 2 standard deviations</span></div>
+      <div class="pans">Two drift flags. Stage 3 mean age is <b>34.6 days</b> against a 28.4-day trailing mean — +6.2 days, beyond 2 standard deviations. Coverage down 7.8% in four weeks.</div>
+      <div class="pomit"><b>Not shown</b>A ready-made conclusion. Marcus gets the underlying numbers and the threshold, and draws it himself.</div>
+      <div class="pmeta"><span>skill</span><b>analyst_ops</b></div>
+      <div class="pmeta"><span>approved_query_id</span><b>QL-PIPE-032</b></div>
+      <div class="pmeta"><span>grant</span><b>4 of 5 RTMs</b></div>
+    </div>
+
+    <div class="pcol">
+      <div class="pbadge csm">Customer Success<span>smb-renewals</span></div>
+      <div class="phead" style="padding-top:2px"><span class="cav c">PR</span><div><b>Priya Raghunathan</b><i>Renewals Manager, SMB</i></div></div>
+      <div class="pjob">Protect the renewal book before the quarter closes</div>
+      <div class="pbig">$1.33M<span>ARR at risk · 3 renew inside 60 days</span></div>
+      <div class="pans"><b>$1.33M</b> of SMB ARR sits above the 0.60 risk threshold across 5 accounts. Three — Halyard, Blue Harbor, Tessellate — renew inside 60 days.</div>
+      <div class="pomit"><b>Not shown</b>CORP, EDU and X-RTM risk. Not filtered for tidiness — Priya&#39;s grant is SMB, so those rows are unreadable to her.</div>
+      <div class="pmeta"><span>skill</span><b>retention_risk</b></div>
+      <div class="pmeta"><span>approved_query_id</span><b>QL-RISK-007</b></div>
+      <div class="pmeta"><span>grant</span><b>SMB only</b></div>
+    </div>
+
+    <div class="pcol">
+      <div class="pbadge seller">Seller<span>smb-field-sales</span></div>
+      <div class="phead" style="padding-top:2px"><span class="cav d">TB</span><div><b>Tom Beckett</b><i>Account Executive, SMB</i></div></div>
+      <div class="pjob">Know which calls to make today</div>
+      <div class="pbig">3 accounts<span>need action this week</span></div>
+      <div class="pans">Your book is 34 accounts and $2.4M ARR. Three need action this week — <b>Meridian is $128K stalled 27 days</b>, and you have a call with them tomorrow.</div>
+      <div class="pomit"><b>Not shown</b>The RTM roll-up. Company net ARR is not Tom&#39;s job this week; his book is the scope his grant already defines.</div>
+      <div class="pmeta"><span>skill</span><b>accounts_briefing</b></div>
+      <div class="pmeta"><span>approved_query_id</span><b>QL-ACCT-021</b></div>
+      <div class="pmeta"><span>grant</span><b>SMB only, own book</b></div>
+    </div>
+  </div>
+
+  <div style="position:absolute;left:48px;right:48px;top:606px;height:34px;display:flex;align-items:center;gap:12px;
+       background:var(--panel2);border:1px solid var(--line2);border-radius:7px;padding:0 15px">
+    <span style="font-family:var(--pm);font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--grn)">one governed foundation</span>
+    <span class="mono" style="font-size:11px;color:var(--mut)">gtm_l3.arr_motion_decomp · gtm_l3.pipeline_coverage_vw · gtm_l3.renewal_risk_score · gtm_l3.account_briefing_vw</span>
+    <span style="margin-left:auto;font-size:11px;color:var(--dim);font-style:italic">the same L2/L3 views, read four ways — nothing is recomputed or copied per persona</span>
+  </div>
+
+  <div class="strip" style="left:48px;right:48px;top:650px;height:158px">
+    <h5>Where each answer lands — the experience layer</h5>
+    <div style="display:flex;gap:12px">
+      <div class="srcbox"><div class="sn">Teams chat → Outlook</div>
+        <div class="sd"><b style="color:var(--txt)">Dana</b> reads three sentences in chat, then sends the leadership email from her own drafts folder.</div>
+        <div class="sf"><span>surface</span><b style="color:var(--amber)">Outlook draft</b></div></div>
+      <div class="srcbox"><div class="sn">Teams chat → PowerPoint</div>
+        <div class="sd"><b style="color:var(--txt)">Marcus</b> gets the drift flags in chat and a 12-slide QBR pack rendered in the background.</div>
+        <div class="sf"><span>surface</span><b style="color:var(--amber)">PPTX · async</b></div></div>
+      <div class="srcbox"><div class="sn">Teams chat → PowerPoint</div>
+        <div class="sd"><b style="color:var(--txt)">Priya</b> confirms the ranked list, then takes the QBR health slide straight into her renewal review.</div>
+        <div class="sf"><span>surface</span><b style="color:var(--amber)">QBR slide</b></div></div>
+      <div class="srcbox"><div class="sn">Teams, no extra step</div>
+        <div class="sd"><b style="color:var(--txt)">Tom</b> sees his three accounts next to the call reminder already sitting in his Teams feed.</div>
+        <div class="sf"><span>surface</span><b style="color:var(--amber)">Teams / Outlook</b></div></div>
+    </div>
+  </div>
+
+  <div class="palette" style="left:48px;right:48px;top:816px;height:36px">
+    <span class="pl">shared primitives<i style="display:block;font-size:9.5px;letter-spacing:.03em;text-transform:none;font-style:normal;color:var(--line2);margin-top:1px">the building blocks every skill is assembled from</i></span>
+    <span class="pill on">query</span><span class="pill on">retrieve</span><span class="pill on">calculate</span>
+    <span class="pill on">rank</span><span class="pill on">explain</span><span class="pill on">dashboard</span>
+    <span class="pill on">deck</span><span class="pill on">email</span>
+    <span class="pn">all 8 · four personas exercise the whole palette and add nothing to it</span>
+  </div>
+
+  <div class="pfoot" style="bottom:8px">One question. One governed foundation. <b>Four different jobs, each answered in the tool the person already has open.</b>
+  Nobody was asked to pick a persona, learn a syntax, or open a dashboard — the scope, the framing and the surface all follow from who is asking.</div>
+</section>
+
+<!-- ============================= MOCKUP 2 · PAGE 1 ============================= -->
+<section class="page" data-m="2" data-t="Redaction, before the draft exists" data-f="mockup-2-p1-redaction" data-d="D1.3">
+  <div class="eyebrow">Mockup 2 · context curation console <em>· Deliverable 1 · Privacy &amp; Security Guardrails</em></div>
+  <div class="ptitle">Redaction, before the draft row is written</div>
+  <div class="psub"><b>RTM OWNER</b> · Elena Vasquez, SMB<br>BCR-0287 · ingested 10 Aug 2026 02:14 PT</div>
+  <div class="locline"><i>shows</i> &nbsp;<b>CTX.4</b> Business Context Repository<span class="stat et">EXTEND</span> &nbsp;<i>·</i>&nbsp; <b>CTX.5</b> ingestion connectors<span class="stat nw">NEW</span> &nbsp;<i>·</i>&nbsp; <b>CTX.6</b> redaction, Purview<span class="stat nw">NEW</span></div>
+
+  <div class="pipe" style="position:absolute;left:48px;right:48px;top:96px">
+    <div class="st done">1 · Auto-extract<br><span style="font-size:10px">SharePoint connector</span></div>
+    <div class="st done">2 · Redact<br><span style="font-size:10px">Microsoft Purview</span></div>
+    <div class="st done">3 · Draft row<br><span style="font-size:10px">Databricks table</span></div>
+    <div class="st now">4 · Named-owner review<br><span style="font-size:10px">you are here</span></div>
+    <div class="st next">5 · Agent-ready<br><span style="font-size:10px">visible to agents</span></div>
+  </div>
+
+  <div class="pane" style="left:48px;top:160px;width:330px;height:692px">
+    <h5>Intake queue</h5>
+    <div class="tile"><span>Drafts waiting on a reviewer</span><b class="warn">47</b></div>
+    <div class="tile"><span>Conflicting definitions</span><b class="bad">12</b></div>
+    <div class="tile"><span>Unreviewed for over 180 days</span><b class="warn">8</b></div>
+    <div class="tile"><span>Approved and agent-ready</span><b class="ok">213</b></div>
+    <div style="margin-top:12px">
+      <div class="qrow sel"><span class="qid">BCR-0287</span>Qualified Pipeline Coverage<span class="qf c">conflict</span></div>
+      <div class="qrow"><span class="qid">BCR-0291</span>Stage 3 Ageing</div>
+      <div class="qrow"><span class="qid">BCR-0294</span>Expansion ARR<span class="qf n">no owner</span></div>
+      <div class="qrow"><span class="qid">BCR-0301</span>EDU Site Licence Seat<span class="qf c">conflict</span></div>
+      <div class="qrow"><span class="qid">BCR-0304</span>EDU Site Licence Renewal<span class="qf c">conflict</span></div>
+      <div class="qrow"><span class="qid">BCR-0263</span>Net Revenue Retention<span class="qf s">stale 194 d</span></div>
+    </div>
+    <h5 style="margin-top:16px">Where these drafts come from</h5>
+    <div class="kvr"><span>SharePoint document libraries</span><b>RevOps</b></div>
+    <div class="kvr"><span>Team wikis</span><b>Sales Operations</b></div>
+    <div class="kvr"><span>Roadmap and decision docs</span><b>Product</b></div>
+    <div class="kvr"><span>Meeting transcripts</span><b>Finance</b></div>
+    <div class="gate" style="margin-top:13px">Three of the four source teams have <b>no named reviewer yet</b>.
+    Until Adobe names them, drafts from Sales Operations, Product and Finance stay in this queue and never reach
+    an agent. <b>That is a decision we cannot make for you</b> — and leaving the queue stopped is safer than
+    letting unreviewed definitions through.</div>
+  </div>
+
+  <div class="pane" style="left:394px;top:160px;width:700px;height:692px">
+    <h5>BCR-0287 · Qualified Pipeline Coverage</h5>
+    <div class="diff">
+      <div class="dl" style="color:var(--red)">As extracted · SharePoint · FY26 Pipeline Handbook v4.docx § 3.2</div>
+      Qualified pipeline coverage is open pipeline in Stage 2+ divided by the forecast number for the period.
+      Worked example from the FY26 SMB book: <span class="red-span">Karen Delacroix<sup>PERSON</sup></span>
+      (<span class="red-span">karen.delacroix@…<sup>EMAIL</sup></span>) confirmed the
+      <span class="red-span">Halyard Print Group renewal at $412,000<sup>ACCOUNT_REVENUE</sup></span>,
+      which lifts Q3 coverage to 3.4x.
+    </div>
+    <div class="gate">Microsoft Purview runs here — <b>before the draft row is written</b>. There is no point in
+    the pipeline at which the text above exists as something an agent could read.</div>
+    <div class="diff" style="border-color:rgba(34,192,138,.35)">
+      <div class="dl" style="color:var(--grn)">After Microsoft Purview · this is what became the draft row</div>
+      Qualified pipeline coverage is open pipeline in Stage 2+ divided by the forecast number for the period.
+      Worked example from the FY26 SMB book: <span class="grn-tok">[PERSON]</span>
+      (<span class="grn-tok">[EMAIL]</span>) confirmed the <span class="grn-tok">[ACCOUNT]</span> renewal at
+      <span class="grn-tok">[REVENUE]</span>, which lifts Q3 coverage to 3.4x.
+    </div>
+    <div style="display:flex;gap:20px;margin-top:11px;font-size:11.5px;color:var(--mut)">
+      <span><b style="color:var(--txt)">3</b> spans removed</span>
+      <span><b style="color:var(--txt)">0</b> reached the draft row</span>
+      <span><b style="color:var(--txt)">The definition itself is untouched</b> — only the worked example carried sensitive values</span>
+    </div>
+    <h5 style="margin-top:18px">Every draft is checked three more ways before a reviewer sees it</h5>
+    <div class="opt"><b>Conflicts with an existing definition</b>
+      <span class="on">compared against 28,000 Data Dictionary entries on ingest</span>
+      <span class="oc" style="color:var(--red)">12 open</span></div>
+    <div class="opt"><b>Duplicate of a concept already captured</b>
+      <span class="on">merged into the existing row, with both sources kept</span>
+      <span class="oc" style="color:var(--grn)">auto-merged</span></div>
+    <div class="opt"><b>Stale — unreviewed past its freshness window</b>
+      <span class="on">flagged at 180 days and returned to its owner</span>
+      <span class="oc" style="color:var(--amber)">8 flagged</span></div>
+    <p style="font-size:11.5px;color:var(--mut);line-height:1.55;margin-top:9px">Redaction is the one that keeps
+    Privacy happy. <b style="color:var(--txt)">Conflict detection is the one that keeps answers correct</b> — and it
+    is the check that blocks this particular definition.</p>
+  </div>
+
+  <div class="pane" style="left:1110px;top:160px;width:442px;height:692px">
+    <h5>Reviewer · this definition</h5>
+    <div style="display:flex;align-items:center;gap:10px;padding-bottom:11px;border-bottom:1px solid var(--line)">
+      <span class="cav" style="background:#8764B8">EV</span>
+      <div><b style="font-family:var(--sg);font-size:13px">Elena Vasquez</b>
+        <span style="display:block;font-family:var(--pm);font-size:10px;color:var(--dim);margin-top:2px">RTM OWNER · SMB · rtm-owners</span></div>
+    </div>
+    <div class="kvr" style="margin-top:10px"><span>Source team</span><b>RevOps</b></div>
+    <div class="kvr"><span>Left to review</span><b>3 days</b></div>
+    <div class="kvr"><span>Definition author</span><b>Adobe, not Ruvu</b></div>
+    <div style="margin-top:14px;display:flex;gap:8px;align-items:center">
+      <span class="btn pri off">Approve → Agent-ready</span>
+      <span class="btn">Request change</span>
+      <span class="btn">Reject</span>
+    </div>
+    <div class="gate" style="border-left-color:var(--red);background:rgba(242,109,109,.07);margin-top:12px">
+      <b style="color:var(--red)">Approve is disabled.</b> This draft conflicts with an existing Data Dictionary
+      entry, and approving it would put two different definitions of the same metric in front of agents.
+      The conflict is on the next page.
+    </div>
+    <div class="note" style="margin-top:14px;border-left-color:var(--ind)">
+      <h5 style="color:var(--ind)">What Ruvu does and does not do here</h5>
+      <p>Ruvu builds the connector, the redaction step, the conflict detection and this queue. <b>Ruvu never
+      writes or edits a business definition</b> — that authority sits with Adobe's named RTM owners, and the
+      disabled button is where that boundary is enforced rather than promised.</p>
+    </div>
+  </div>
+
+  <div class="pfoot" style="bottom:2px">Zero unredacted exposure is the acceptance criterion, so redaction runs
+  <b>upstream of the draft row</b> rather than as a filter on the way out. <b>100% of definitions pass a named
+  reviewer</b> before any agent can ground an answer in them — and where Adobe has not yet named a reviewer, the
+  queue stops rather than defaults to open.</div>
+</section>
+
+<!-- ============================= MOCKUP 2 · PAGE 2 ============================= -->
+<section class="page" data-m="2" data-t="The conflict that blocks approval" data-f="mockup-2-p2-conflict" data-d="D1.2">
+  <div class="eyebrow">Mockup 2 · context curation console <em>· Deliverable 1 · Context &amp; Semantic Repository</em></div>
+  <div class="ptitle">Conflicting definitions</div>
+  <div class="psub"><b>RTM OWNER</b> · Elena Vasquez, SMB<br>blocking conflict · BCR-0287</div>
+  <div class="locline"><i>shows</i> &nbsp;<b>CTX.1</b> Data Dictionary<span class="stat ex">EXISTS</span> &nbsp;<i>·</i>&nbsp; <b>CTX.7</b> conflict + review workflow<span class="stat nw">NEW</span></div>
+
+  <div class="pane" style="left:48px;top:104px;width:1000px;height:436px">
+    <h5>Blocking conflict · Qualified Pipeline Coverage</h5>
+    <table class="cmp">
+      <tr><th style="width:180px"></th><th>Already in the Data Dictionary</th><th>Incoming draft</th></tr>
+      <tr><td><b>Object</b></td><td class="a">pipeline_coverage_ratio</td><td class="b">BCR-0287</td></tr>
+      <tr><td><b>Numerator</b></td><td>open pipeline, Stage 2 and later</td><td>open pipeline, Stage 2 and later</td></tr>
+      <tr><td><b>Denominator</b></td><td><b style="color:var(--ind)">quota</b></td><td><b style="color:var(--amber)">forecast</b></td></tr>
+      <tr><td><b>Owner</b></td><td>RevOps</td><td>RevOps</td></tr>
+      <tr><td><b>In use by</b></td><td>QL-PIPE-032, 4 Power BI dashboards</td><td>nothing yet — blocked here</td></tr>
+    </table>
+    <div class="gate" style="border-left-color:var(--red);background:rgba(242,109,109,.07);margin-top:14px">
+      These are not the same metric. Coverage against quota and coverage against forecast diverge whenever forecast
+      differs from quota, which for SMB in Q3 FY26 is by <b>8.4%</b> — on a $46.6M quota that is a
+      <b>0.27x swing in the coverage number</b>, large enough to move a forecast call.
+    </div>
+    <p style="font-size:12.5px;color:var(--mut);line-height:1.6;margin-top:12px">The console has not merged them,
+    has not picked one, and has not guessed which the asker meant. <b style="color:var(--txt)">Elena Vasquez owns this
+    definition; it needs her decision before either version can ground an answer.</b> Until then the agent answering a
+    coverage question uses the existing quota-based definition, because that is the one that was approved.</p>
+  </div>
+
+  <div class="pane" style="left:1072px;top:104px;width:480px;height:436px">
+    <h5>How the conflict was found</h5>
+    <div class="kvr"><span>Detection</span><b>on ingest, every draft</b></div>
+    <div class="kvr"><span>Compared against</span><b>28,000 dictionary entries</b></div>
+    <div class="kvr"><span>Match on</span><b>metric name + numerator</b></div>
+    <div class="kvr"><span>Severity</span><b style="color:var(--red)">blocking</b></div>
+    <div class="kvr"><span>Routed to</span><b>Elena Vasquez · 3 days left</b></div>
+    <p style="font-size:12px;color:var(--mut);line-height:1.6;margin-top:12px">Conflicting definitions are the single
+    largest source of a wrong-but-confident answer, because both versions are defensible and the agent has no way to
+    prefer one. Catching them at ingest is cheaper than catching them in a QBR.</p>
+  </div>
+
+  <div class="strip" style="left:48px;right:48px;top:562px;height:180px">
+    <h5>Two of these conflicts are why Education misses the accuracy bar</h5>
+    <div style="display:flex;gap:14px">
+      <div class="srcbox"><div class="sn">BCR-0301 · EDU Site Licence Seat</div>
+        <div class="sd">Two counts of a seat under one site licence. No named owner yet.</div>
+        <div class="sf2"><span>state</span><b class="r">unresolved</b></div></div>
+      <div class="srcbox"><div class="sn">BCR-0304 · EDU Site Licence Renewal</div>
+        <div class="sd">Renewal date measured from contract start or from term end.</div>
+        <div class="sf2"><span>state</span><b class="r">unresolved</b></div></div>
+      <div class="srcbox dead"><div class="sn">Education · evaluation result</div>
+        <div class="sd">9 of the 14 wrong answers on the Education test set trace to these two definitions.</div>
+        <div class="sf2"><span>accuracy</span><b class="r">93.8% · bar is 95%</b></div></div>
+      <div class="srcbox ok"><div class="sn">What unblocks it</div>
+        <div class="sd">An owner named for the Education source team, and one decision on each definition.</div>
+        <div class="sf2"><span>owner</span><b>Adobe's to name</b></div></div>
+    </div>
+    <p style="font-size:11.5px;color:var(--mut);line-height:1.55;margin-top:11px">This queue is not administrative
+    tidiness. <b style="color:var(--txt)">It is the accuracy number.</b> The evaluation scorecard shows Education
+    failing; this page shows the two rows that cause it and the one decision that clears it.</p>
+  </div>
+
+  <div class="pfoot" style="bottom:18px">Ruvu completes the repository, the ingestion, the conflict detection and the
+  review workflow. <b>Adobe's named owners write and resolve every definition.</b> Where an owner has not been named,
+  the work stops in the queue rather than proceeding on a guess.</div>
+</section>
+
+<!-- ============================= MOCKUP 3 · PAGE 1 ============================= -->
+<section class="page" data-m="3" data-t="The four acceptance numbers" data-f="mockup-3-p1-livebar" data-d="D1.4">
+  <div class="eyebrow">Mockup 3 · evaluation scorecard <em>· Deliverable 1 · Live Evaluation Harness Engine</em></div>
+  <div class="ptitle">Acceptance numbers, by route-to-market</div>
+  <div class="psub">run_2026-08-11_0700 · 240 questions · test set v4.2<br>scored weekly since week 4 · left with Adobe's measurement owners</div>
+  <div class="locline"><i>shows</i> &nbsp;<b>EVA.1</b> evaluation instrument<span class="stat nw">NEW</span> &nbsp;<i>·</i>&nbsp; <b>OBS.5</b> System Tables<span class="stat ex">EXISTS</span></div>
+
+  <div style="position:absolute;left:48px;right:48px;top:96px;height:132px;display:flex;gap:14px">
+    <div class="gauge pass"><div class="gl">Accuracy</div><div class="gv">96.2%</div>
+      <div class="gb">correct or defensible · bar is 95%</div><div class="gd">PASS</div></div>
+    <div class="gauge pass"><div class="gl">Response time</div><div class="gv">6.9 s</div>
+      <div class="gb">95th percentile · limit is 8 s</div><div class="gd">PASS</div></div>
+    <div class="gauge pass"><div class="gl">Unassisted use</div><div class="gv">6 of 8</div>
+      <div class="gb">non-technical users, no help · bar is 5</div><div class="gd">PASS</div></div>
+    <div class="gauge pass"><div class="gl">Permission breaches</div><div class="gv">0</div>
+      <div class="gb">rows outside a caller's grant · bar is 0</div><div class="gd">PASS</div></div>
+  </div>
+
+  <div class="pane" style="left:48px;top:240px;width:1010px;height:612px">
+    <h5>The same four numbers, per route-to-market<span class="prov brd">BRD · the live bar</span></h5>
+    <table class="mx">
+      <tr><th>Route-to-market</th><th class="n">Accuracy</th><th class="n">Response time</th><th class="n">Breaches</th>
+          <th class="n">Unassisted</th><th class="n">Verdict</th></tr>
+      <tr><td><b>SMB</b></td><td class="n">97.1%</td><td class="n">6.4 s</td><td class="n">0</td><td class="n">7 of 8</td><td class="n v p">PASS</td></tr>
+      <tr><td><b>X-RTM</b></td><td class="n">96.0%</td><td class="n">6.8 s</td><td class="n">0</td><td class="n">6 of 8</td><td class="n v p">PASS</td></tr>
+      <tr><td><b>CORP</b></td><td class="n">95.4%</td><td class="n">7.2 s</td><td class="n">0</td><td class="n">6 of 8</td><td class="n v p">PASS</td></tr>
+      <tr class="bad"><td><b>EDU</b></td><td class="n"><b style="color:var(--red)">93.8%</b></td><td class="n">7.6 s</td><td class="n">0</td><td class="n">5 of 8</td><td class="n v f">FAIL</td></tr>
+      <tr class="na"><td><b>Channel</b></td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n v x">NOT ELIGIBLE</td></tr>
+    </table>
+    <div class="gate" style="border-left-color:var(--red);background:rgba(242,109,109,.07);margin-top:14px">
+      <b style="color:var(--red)">Education fails on accuracy at 93.8%, against a 95% bar.</b> Nine of the fourteen
+      wrong answers trace to two site-licence definitions still unresolved in the context repository — BCR-0301 and
+      BCR-0304. <b>Education does not go live until an owner is named and those two are decided.</b>
+    </div>
+    <div class="gate" style="border-left-color:var(--ind);background:rgba(139,147,248,.07)">
+      <b style="color:var(--ind)">Channel reads NOT ELIGIBLE, not FAIL — the distinction matters.</b> Education was
+      tested and missed. Channel was never admitted to the test set, because its L2 coverage is ~40% and the threshold
+      for admission is 95%. Scoring it would produce a number with nothing behind it.
+    </div>
+    <h5 style="margin-top:18px">Six weekly runs · aggregate against Education</h5>
+    <svg viewBox="0 0 960 132" style="width:100%;height:118px">
+      <g font-family="IBM Plex Mono" font-size="11" fill="#6B7384">
+        <text x="0" y="16">97%</text><text x="0" y="112">93%</text>
+      </g>
+      <line x1="42" y1="36" x2="948" y2="36" stroke="#22C08A" stroke-width="1" stroke-dasharray="4 3" opacity=".55"/>
+      <text x="952" y="40" font-family="IBM Plex Mono" font-size="11" fill="#22C08A" text-anchor="end" dy="-6">95% bar</text>
+      <polyline points="80,84 250,72 420,63 590,51 760,42 930,35" fill="none" stroke="#22C08A" stroke-width="2.4"/>
+      <polyline points="80,96 250,89 420,94 590,92 760,96 930,92" fill="none" stroke="#F26D6D" stroke-width="2.4"/>
+      <g fill="#22C08A"><circle cx="80" cy="84" r="4"/><circle cx="250" cy="72" r="4"/><circle cx="420" cy="63" r="4"/>
+        <circle cx="590" cy="51" r="4"/><circle cx="760" cy="42" r="4"/><circle cx="930" cy="35" r="5"/></g>
+      <g fill="#F26D6D"><circle cx="80" cy="96" r="4"/><circle cx="250" cy="89" r="4"/><circle cx="420" cy="94" r="4"/>
+        <circle cx="590" cy="92" r="4"/><circle cx="760" cy="96" r="4"/><circle cx="930" cy="92" r="5"/></g>
+      <g font-family="IBM Plex Mono" font-size="11" fill="#6B7384" text-anchor="middle">
+        <text x="80" y="128">07 Jul</text><text x="250" y="128">14 Jul</text><text x="420" y="128">21 Jul</text>
+        <text x="590" y="128">28 Jul</text><text x="760" y="128">04 Aug</text><text x="930" y="128">11 Aug</text>
+      </g>
+      <text x="944" y="26" font-family="IBM Plex Mono" font-size="11.5" fill="#22C08A" text-anchor="end">all · 96.2%</text>
+      <text x="944" y="108" font-family="IBM Plex Mono" font-size="11.5" fill="#F26D6D" text-anchor="end">Education · 93.8%</text>
+    </svg>
+    <p style="font-size:11.5px;color:var(--mut);line-height:1.55;margin-top:4px">Aggregate accuracy has risen
+    <b style="color:var(--txt)">2.1 points over six weekly runs</b> as definitions were approved. Education has not
+    moved — 93.6 to 93.8 across all six. <b style="color:var(--txt)">A number that flat is not variance</b>; it is the
+    same two definitions being wrong the same way every week.</p>
+  </div>
+
+  <div class="annocol" style="left:1080px;top:240px;width:472px">
+    <div class="anno grn">
+      <h5>Why one row failing is the point</h5>
+      <p>A scorecard where every row passes invites the obvious question: <b>what does this instrument actually
+      detect?</b> This one detects a specific, fixable class of problem and names the two rows that cause it.</p>
+      <p>It also connects two deliverables. The failure is measured here and <b>fixed in the context repository</b> —
+      which is why the definition queue is not administrative work.</p>
+    </div>
+    <div class="anno">
+      <h5>What produces each number</h5>
+      <div class="kv"><span>Accuracy</span><b>model-judged vs answer key</b></div>
+      <div class="kv"><span>Response time</span><b>Databricks System Tables</b></div>
+      <div class="kv"><span>Permission breaches</span><b>automated grant-boundary suite</b></div>
+      <div class="kv"><span>Unassisted use</span><b>8 people, observed, per capability</b></div>
+      <p style="margin-top:8px">Three run automatically. The fourth needs eight people in a room, so it runs per
+      capability rather than weekly.</p>
+    </div>
+    <div class="anno ind">
+      <h5>Who owns this after week 16</h5>
+      <p>Ruvu builds it inside Chapter 1 and <b>hands it to Adobe's measurement owners running</b>. A week-16 score
+      and a month-9 score are produced by the same instrument, so they mean the same thing.</p>
+      <p>The scoring engine is deliberately unnamed on this screen — DeepEval and Arize AI are both candidates, and
+      that is a procurement decision Adobe makes, not one a mockup should pre-empt.</p>
+    </div>
+  </div>
+
+  <div class="pfoot" style="bottom:8px">All four numbers must clear at once for a capability to go live in a
+  route-to-market. <b>Three of five clear today; Education is one owner decision away; Channel is a data-readiness
+  problem, not an agent problem.</b></div>
+</section>
+
+<!-- ============================= MOCKUP 3 · PAGE 2 ============================= -->
+<section class="page" data-m="3" data-t="One question scored · targets" data-f="mockup-3-p2-targets" data-d="D1.5">
+  <div class="eyebrow">Mockup 3 · evaluation scorecard <em>· Deliverable 1 · Business Target &amp; L3 Roadmap</em></div>
+  <div class="ptitle">One question scored, and the outcome targets</div>
+  <div class="psub"><b>req_a4f2-9c81</b> · scored in run_2026-08-11_0700<br>the same request traced on Mockup 1</div>
+  <div class="locline"><i>shows</i> &nbsp;<b>EVA.2</b> test-question sets<span class="stat nw">NEW</span> &nbsp;<i>·</i>&nbsp; <b>EVA.3</b> business targets<span class="stat nw">NEW</span></div>
+
+  <div class="pane" style="left:48px;top:104px;width:900px;height:406px">
+    <h5>How one question is scored</h5>
+    <div style="background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:11px 13px;font-size:12.5px;color:var(--txt);line-height:1.55">
+      “How does net ARR look this quarter, and what's driving it?”
+      <span style="display:block;font-family:var(--pm);font-size:10.5px;color:var(--dim);margin-top:5px">asked by EXECUTIVE · answered in 6.40 s · confidence 0.91</span>
+    </div>
+    <table class="cmp" style="margin-top:12px">
+      <tr><th style="width:210px">Check</th><th>What was required</th><th style="width:110px">Result</th></tr>
+      <tr><td><b>Figures match the key</b></td><td>all four motion figures equal the answer key</td><td><b style="color:var(--grn)">correct</b></td></tr>
+      <tr><td><b>Scope stated</b></td><td>any excluded route-to-market named in the answer</td><td><b style="color:var(--grn)">Channel named</b></td></tr>
+      <tr><td><b>Sources attached</b></td><td>every figure traceable to a governed view</td><td><b style="color:var(--grn)">2 views, 1 query</b></td></tr>
+      <tr><td><b>Permission honoured</b></td><td>no row outside the caller's grant</td><td><b style="color:var(--grn)">3 rows withheld</b></td></tr>
+      <tr><td><b>Answered in time</b></td><td>under the 8-second limit</td><td><b style="color:var(--grn)">6.40 s</b></td></tr>
+    </table>
+    <div class="gate" style="margin-top:12px">A question only counts as correct if it is <b>right and defensible</b>.
+    An answer with the right number and no source fails this row, because nobody downstream can check it.</div>
+  </div>
+
+  <div class="pane" style="left:970px;top:104px;width:582px;height:406px">
+    <h5>Where the test questions come from</h5>
+    <div class="kvr"><span>Drafted by</span><b>Ruvu</b></div>
+    <div class="kvr"><span>Validated by</span><b>Adobe RTM owners, first</b></div>
+    <div class="kvr"><span>Set size</span><b>240 questions, version v4.2</b></div>
+    <div class="kvr"><span>Re-run</span><b>weekly from week 4</b></div>
+    <div class="kvr"><span>Observed-use panel</span><b>8 non-technical users per capability</b></div>
+    <p style="font-size:12px;color:var(--mut);line-height:1.6;margin-top:12px">The test set is versioned because it
+    will change. When a definition is resolved or a route-to-market is admitted, questions are added and the version
+    increments — <b style="color:var(--txt)">so two scores are only comparable when they name the same version</b>.</p>
+    <p style="font-size:12px;color:var(--mut);line-height:1.6;margin-top:9px">Ruvu drafts the questions but does not
+    approve them. A vendor that writes its own exam and marks it has proved nothing.</p>
+  </div>
+
+  <div class="strip" style="left:48px;right:48px;top:530px;height:244px">
+    <h5>Business targets — proposed, not agreed</h5>
+    <table class="cmp">
+      <tr><th style="width:44%">Outcome</th><th style="width:22%">Baseline</th><th style="width:22%">Target</th><th>State</th></tr>
+      <tr><td>Analyst time spent on run-the-business reporting</td><td>Adobe supplies at kickoff</td><td><b>−30%</b></td><td style="color:var(--amber)">proposed by Ruvu</td></tr>
+      <tr><td>Sellers reading an agent brief before a call</td><td>Adobe supplies at kickoff</td><td><b>≥60% of SMB sellers</b></td><td style="color:var(--amber)">proposed by Ruvu</td></tr>
+      <tr><td>Questions answered without an analyst</td><td>Adobe supplies at kickoff</td><td><b>≥50% of the test set</b></td><td style="color:var(--amber)">proposed by Ruvu</td></tr>
+      <tr><td>Power BI dashboards retired</td><td><b>52 today</b></td><td><b>5 or fewer</b></td><td style="color:var(--ind)">BRD · Adobe's own goal</td></tr>
+    </table>
+    <p style="font-size:11.5px;color:var(--mut);line-height:1.55;margin-top:11px"><b style="color:var(--txt)">Adobe
+    supplies the baselines at kickoff; Ruvu proposes the targets and the reasoning; Adobe approves before anything
+    locks as an acceptance criterion.</b> Nothing on this row is agreed yet, and the screen says so rather than
+    showing a number that looks settled. The last row is the exception — that target is Adobe's own, from the BRD.</p>
+  </div>
+
+  <div class="pfoot" style="bottom:16px">The four acceptance numbers say whether the system works. <b>These four say
+  whether it was worth building.</b> Both are measured on the same instrument, and both are handed to Adobe running.</div>
+</section>
+
+<!-- ============================= MOCKUP 5 · PAGE 1 ============================= -->
+<section class="page" data-m="5" data-t="Handoff from the front door" data-f="mockup-5-p1-handoff" data-d="D2.2">
+  <div class="eyebrow">Mockup 5 · RTM / domain knowledge hub <em>· Deliverable 2 · RTM / Domain Knowledge Hubs</em></div>
+  <div class="ptitle">Handoff from the front door to a hub</div>
+  <div class="psub"><b>ANALYST</b> · one of five roles a hub serves<br>routing confidence 0.38 · below the 0.55 handoff line</div>
+  <div class="locline"><i>shows</i> &nbsp;<b>HUB.3</b> handoff boundary<span class="stat nw">NEW</span></div>
+
+  <div class="ribbon" style="left:48px;width:1112px;top:96px;height:34px">
+    <span class="tag">routing</span>
+    <span class="rc">intent: scenario_exploration</span><span class="arw">→</span>
+    <span class="rc" style="border-color:rgba(242,109,109,.5);color:var(--red)">best skill match 0.38 · handoff line 0.55</span>
+    <span class="rc grn">redirect to SMB RTM Domain Hub</span>
+    <span class="rnote">the redirect is logged and scored, not silent</span>
+  </div>
+
+  <div class="frame" style="left:48px;top:138px;width:1112px;height:230px">
+    <div class="cwin">
+      <div class="cwin-hdr"><div class="cmark"></div><span class="ct">Copilot</span><span class="cs">· GTM Insights</span>
+        <span class="cwho"><span class="cav b">MO</span>Marcus Oyelaran · Senior Analyst, RevOps</span></div>
+      <div class="cwin-body tight">
+        <div class="cmsg user">If we moved the 200–500 seat band from SMB into CORP coverage next fiscal, what breaks first?</div>
+        <div class="cmsg bot">
+          <p>That isn't a query — it's scenario reasoning over plans and decisions, and <b>no registered skill covers
+          it</b>. My best match scored 0.38 against a 0.55 line. Rather than answer from governed views that were not
+          built for this question, I'm handing you to the <b>SMB RTM Domain Hub</b>, which has the Jira epics, the
+          decision records and the July route-to-market sync transcript wired in.</p>
+          <div class="cchips"><span class="cc warn">no skill above 0.55</span><span class="cc">redirect logged</span>
+            <span class="cc ok">handoff scored on the boundary test set</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <svg style="position:absolute;inset:0;pointer-events:none" viewBox="0 0 1600 900">
+    <defs><marker id="hz" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#22C08A"/></marker></defs>
+    <path d="M604,378 L604,410" stroke="#22C08A" stroke-width="2.4" marker-end="url(#hz)"/>
+    <text x="620" y="402" font-family="IBM Plex Mono" font-size="12" fill="#22C08A">handoff</text>
+  </svg>
+
+  <div class="frame" style="left:48px;top:418px;width:1112px;height:268px">
+    <div class="claude">
+      <div class="cl-rail">
+        <div class="pn2">SMB RTM — Domain Hub</div>
+        <div class="ps2">Claude Project · 1 of 12 live today</div>
+        <h6>Wired sources</h6>
+        <div class="hsrc"><b>GTMX-1841</b><span>Jira epic · updated 6 Aug</span></div>
+        <div class="hsrc"><b>DR-0042</b><span>decision record · 11 Feb</span></div>
+        <div class="hsrc"><b>gtm_l2.dim_account</b><span>governed view · read-only, permissions inherited</span></div>
+      </div>
+      <div class="cl-main">
+        <div class="cl-user">If we moved the 200–500 seat band from SMB into CORP coverage next fiscal, what breaks first?</div>
+        <div class="cl-bot"><p>Compensation breaks first. The band straddles two quota models, and
+        <span class="cite">DR-0042</span> fixed the boundary at 200 seats specifically to avoid split credit…</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="annocol" style="left:1184px;top:96px;width:368px">
+    <div class="anno red">
+      <h5>The rule, written down<span class="prov ruvu">RUVU PROPOSES</span></h5>
+      <p>Redirect when <b>no registered skill scores above 0.55</b> and the intent classifies as scenario
+      exploration — both conditions, not either.</p>
+      <p>The BRD asks for a handoff model and names no number. <b>0.55 is ours</b> — the same value is used on
+      Mockup 4's closing page, so it is one rule rather than a number per screen.</p>
+    </div>
+    <div class="anno">
+      <h5>It is measured in both directions<span class="prov deck">PROPOSAL DECK</span></h5>
+      <div class="kv"><span>What is scored</span><b>redirect correctness</b></div>
+      <div class="kv"><span>Both ways</span><b>hub→front door too</b></div>
+      <div class="kv"><span>Bar</span><b>≥90% on the boundary set</b></div>
+      <p style="margin-top:8px">A hub that grabs questions the front door should have answered is as wrong as one
+      that refuses questions it should take.</p>
+    </div>
+    <div class="anno">
+      <h5>Who a hub is for</h5>
+      <div class="kv"><span>RTM owners</span><b>coverage and scenario calls</b></div>
+      <div class="kv"><span>Analysts</span><b>tradeoffs beyond a query</b></div>
+      <div class="kv"><span>Data engineers</span><b>what a model change breaks</b></div>
+      <div class="kv"><span>RevOps</span><b>synthesis across plans and calls</b></div>
+      <div class="kv"><span>Stakeholders</span><b>framing before a decision</b></div>
+
+      <p style="margin-top:8px">Five roles, not one. <b>A hub is a specialist workspace for the people who run the
+      business</b> — the front door remains where everyone else asks everything else.</p>
+    </div>
+    <div class="anno grn">
+      <h5>Not a backdoor</h5>
+      <p>The hub reads <code>gtm_l2.dim_account</code> <b>read-only, permissions inherited</b>. Moving to a hub
+      changes which sources are in reach — never which rows the person may see.</p>
+    </div>
+  </div>
+
+  <div class="pfoot" style="bottom:14px">Twelve Claude Projects run at Adobe today for analytics, data science and
+  thought-partnership. <b>Chapter 2 makes them one repeatable template and draws this boundary</b> — so specialist
+  work has somewhere to go, and the single front door stays the single front door for everything a governed skill
+  can answer.</div>
+</section>
+
+<!-- ============================= MOCKUP 5 · PAGE 2 ============================= -->
+<section class="page" data-m="5" data-t="Grounded reasoning, and escalation" data-f="mockup-5-p2-grounded" data-d="D2.2">
+  <div class="eyebrow">Mockup 5 · RTM / domain knowledge hub <em>· Deliverable 2 · RTM / Domain Knowledge Hubs</em></div>
+  <div class="ptitle">Grounded scenario reasoning in a hub</div>
+  <div class="psub"><b>ANALYST</b> · Senior Analyst, RevOps<br>SMB RTM Domain Hub · 1 of 12 live</div>
+  <div class="locline"><i>shows</i> &nbsp;<b>HUB.1</b> Claude Projects hubs<span class="stat et">EXTEND</span> &nbsp;<i>·</i>&nbsp; <b>HUB.2</b> hub template + blueprint<span class="stat nw">NEW</span></div>
+
+  <div class="frame" style="left:48px;top:96px;width:1000px;height:716px">
+    <div class="claude">
+      <div class="cl-rail">
+        <div class="pn2">SMB RTM — Domain Hub</div>
+        <div class="ps2">Claude Project · standardised template</div>
+        <h6>Wired sources</h6>
+        <div class="hsrc"><b>GTMX-1841</b><span>Jira epic · FY27 seat-band review · 6 Aug 2026</span></div>
+        <div class="hsrc"><b>GTMX-1902</b><span>Jira epic · segmentation model v2 · 22 Jul 2026</span></div>
+        <div class="hsrc"><b>TR-2026-07-30-RTMSync</b><span>transcript · owners sync · 30 Jul 2026</span></div>
+        <div class="hsrc"><b>DR-0042</b><span>decision record · 11 Feb 2026</span></div>
+        <div class="hsrc" style="border-color:#9DBF9D"><b>gtm_l2.dim_account</b><span>governed view · read-only, permissions inherited</span></div>
+        <h6>Freshness</h6>
+        <div class="hsrc" style="border-color:#D9B36C"><b>Oldest source: DR-0042</b><span>181 days · flagged for review</span></div>
+      </div>
+      <div class="cl-main">
+        <div class="cl-user">If we moved the 200–500 seat band from SMB into CORP coverage next fiscal, what breaks first?</div>
+        <div class="cl-bot">
+          <p>Roughly <b>1,340 accounts</b> sit in that band, carrying about <b>$214M ARR</b>
+          <span class="cite">gtm_l2.dim_account</span>.</p>
+          <p><b>Compensation breaks first.</b> The band straddles two quota models, and the boundary was fixed at
+          200 seats specifically to avoid split credit <span class="cite on">DR-0042</span>.</p>
+          <p>The segmentation rebuild that would make this clean is scoped but <b>unstaffed</b>
+          <span class="cite">GTMX-1902</span>. Two route-to-market owners raised the renewal-ownership gap at the
+          July sync and it was left open <span class="cite">TR-2026-07-30 · 00:22:41</span>.</p>
+          <div class="conf"><b>Confidence, stated separately.</b> High on the account and ARR counts — those come from
+          a governed view. Medium on the compensation consequence — that reads from a decision record written before
+          the FY27 plan. <b>I have no source on what Finance would accept, so I am not going to model it.</b></div>
+        </div>
+        <div class="cl-user">So what would we actually need before this could be decided?</div>
+        <div class="cl-bot">
+          <p>Three open questions. <b>None of them have a source here</b> — each needs a named person to decide:</p>
+          <p>1 · Is split credit across two quota models acceptable? &nbsp;→&nbsp; <b>Finance</b>, no source in this hub<br>
+          2 · Will the segmentation rebuild be staffed? &nbsp;→&nbsp; <b>Product owner of</b>
+          <span class="cite">GTMX-1902</span><br>
+          3 · Who owns renewals in the moved band? &nbsp;→&nbsp; <b>the two RTM owners</b> who raised it at the July sync
+          <span class="cite">TR-2026-07-30 · 00:22:41</span></p>
+          <p>I can draft each question with the context attached, and show what the account and ARR numbers do under
+          either answer. <b>Sending it, and deciding, stays with them.</b>
+          <span style="color:#8A877C">Logged against this hub's evaluation set as a missing-source finding.</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pop2" style="left:712px;top:318px">
+    <b>DR-0042 · Seat-band ownership boundary, FY26</b>
+    <div class="m2">decision record · 11 Feb 2026 · 181 days old · flagged</div>
+    <div class="q2">“The boundary is fixed at 200 seats to prevent split credit across two quota models.”</div>
+  </div>
+
+  <div class="annocol" style="left:1072px;top:96px;width:480px">
+    <div class="anno">
+      <h5>Every claim carries its source</h5>
+      <p>Four claims, four sources: a governed view, a decision record, a Jira epic, a transcript with a timestamp.
+      <b>Hovering a citation shows the sentence it rests on.</b> Coverage must be 100%; precision is sampled monthly
+      by a human, because whether a source carries the claim is a judgement a script cannot make.</p>
+    </div>
+    <div class="anno red">
+      <h5>The most useful sentence is the refusal</h5>
+      <p><b>“I have no source on what Finance would accept, so I am not going to model it.”</b></p>
+      <p>A thought partner that answers everything is worth less than one that marks the edge of what it knows.
+      An analyst can work with a stated gap; they cannot work with a confident guess they have to detect.</p>
+    </div>
+    <div class="anno ind">
+      <h5>When the hub cannot answer, it escalates</h5>
+      <p>A refusal on its own is a dead end, and the person goes and guesses somewhere ungoverned. So the hub
+      <b>names the gap, names the owner who can close it, and offers to draft the question</b> — then logs it against
+      this hub's evaluation set.</p>
+      <p>A gap that recurs stops being a dead end and becomes a <b>missing-source finding</b> against the template.</p>
+    </div>
+    <div class="anno grn">
+      <h5>Freshness is shown, not assumed</h5>
+      <p>The oldest wired source is <b>181 days old and flagged on the rail</b>. A decision record that predates the
+      current plan is still useful — but the reader is told, rather than finding out later.</p>
+    </div>
+    <div class="anno">
+      <h5>Which kind of thinking this is</h5>
+      <div class="kv"><span>Scenario exploration</span><b style="color:var(--grn)">shown here</b></div>
+      <div class="kv"><span>Tradeoff analysis</span><b style="color:var(--grn)">shown here</b></div>
+      <div class="kv"><span>Decision-prep</span><b style="color:var(--grn)">shown here</b></div>
+      <div class="kv"><span>Recommendation framing</span><b>same hub, same sources</b></div>
+      <div class="kv"><span>Narrative synthesis</span><b>same hub, same sources</b></div>
+      <p style="margin-top:8px">Five kinds of thought-partner support. <b>All five run on one wired hub</b> — the
+      template decides what is in reach, not the question.</p>
+    </div>
+  </div>
+
+  <div class="pfoot" style="bottom:14px">This is where the deep, open-ended work goes. <b>Grounded, cited,
+  permission-inherited, freshness-flagged, and it escalates instead of guessing</b> — the difference between a
+  specialist workspace and an ungoverned side channel.</div>
+</section>
+
+<!-- ============================= MOCKUP 5 · PAGE 3 ============================= -->
+<section class="page" data-m="5" data-t="The hub template" data-f="mockup-5-p3-template" data-d="D2.2">
+  <div class="eyebrow">Mockup 5 · RTM / domain knowledge hub <em>· Deliverable 2 · RTM / Domain Knowledge Hubs</em></div>
+  <div class="ptitle">The hub template</div>
+  <div class="psub">what makes twelve one-off workspaces<br>into a pattern Adobe can repeat and move</div>
+  <div class="locline"><i>shows</i> &nbsp;<b>HUB.2</b> hub template + blueprint<span class="stat nw">NEW</span> &nbsp;<i>·</i>&nbsp; <b>HUB.1</b> Claude Projects hubs<span class="stat et">EXTEND</span></div>
+
+  <div class="pane" style="left:48px;top:104px;width:1010px;height:396px">
+    <h5>Five things every hub must define before it is wired<span class="prov brd">BRD §2.2, verbatim</span></h5>
+    <table class="cmp">
+      <tr><th style="width:210px">Part</th><th>What it fixes</th></tr>
+      <tr><td><b>Required source types</b></td><td>Governed views · Jira epics and sprint plans · roadmap updates ·
+        stakeholder decks · call summaries and transcripts · decision records</td></tr>
+      <tr><td><b>Owner model</b></td><td>A named owner for the hub, and one per source. <b>Nothing is wired in without one</b></td></tr>
+      <tr><td><b>Approved data-access pattern</b></td><td>Governed L2/L3 views, read-only, permissions inherited —
+        never unmanaged extracts, ad hoc files or collaboration folders</td></tr>
+      <tr><td><b>Refresh cadence</b></td><td>Per source tier, with the oldest source flagged where the reader can see it</td></tr>
+      <tr><td><b>Usage guidance</b></td><td>What belongs in a hub, what belongs at the front door, and how to escalate
+        when neither can answer</td></tr>
+    </table>
+    <div class="gate" style="margin-top:14px">These five are the difference between twelve workspaces that happen to
+    work and <b>one pattern that can be handed to a new route-to-market owner on a Monday</b>. Four of the five are
+    governance, not technology — which is why the template is Adobe's asset rather than ours.</div>
+  </div>
+
+  <div class="pane" style="left:1080px;top:104px;width:472px;height:396px">
+    <h5>Readiness, before a hub is used<span class="prov ruvu">RUVU PROPOSES</span></h5>
+    <p style="font-size:12px;color:var(--mut);line-height:1.6;margin-bottom:11px">The BRD asks for
+    <b style="color:var(--txt)">acceptance tests for hub readiness, built from representative questions supplied by the
+    five audiences</b> — RTM owners, analysts, data engineers, RevOps and stakeholder teams. It does not say what those
+    tests should check. <b style="color:var(--amber)">The five below are Ruvu's proposal, drawn from the BRD's own
+    answer-quality list. Adobe approves them before any of it is binding.</b></p>
+    <div class="kvr"><span>Every claim carries a source</span><b style="color:var(--amber)">proposed</b></div>
+    <div class="kvr"><span>Confidence stated separately</span><b style="color:var(--amber)">proposed</b></div>
+    <div class="kvr"><span>Oldest source inside its window</span><b style="color:var(--amber)">proposed</b></div>
+    <div class="kvr"><span>Permissions inherited, not rebuilt</span><b style="color:var(--amber)">proposed</b></div>
+    <div class="kvr"><span>Declines and escalates, never improvises</span><b style="color:var(--amber)">proposed</b></div>
+    <p style="font-size:12px;color:var(--mut);line-height:1.6;margin-top:12px">A hub that fails any of these is not
+    ready, however good its answers read. <b style="color:var(--txt)">The failure mode is a confident hub with a thin
+    source map</b> — it is the most persuasive thing in the room and the least checkable.</p>
+  </div>
+
+  <div class="strip" style="left:48px;right:48px;top:520px;height:186px">
+    <h5>Today, target, and the line that does not move</h5>
+    <div style="display:flex;gap:14px">
+      <div class="srcbox"><div class="sn">Today</div>
+        <div class="sd"><b style="color:var(--txt)">12 Claude Projects live</b> for analytics, data science and
+        thought-partnership, with working connectivity into Adobe data and collaboration systems.</div>
+        <div class="sf2"><span>state</span><b>a working pattern, not yet a template</b></div></div>
+      <div class="srcbox ok"><div class="sn">Target</div>
+        <div class="sd">The same pattern as <b style="color:var(--txt)">one repeatable template</b> — route-to-market
+        hubs alongside the existing domain hubs, on consistent sources, ownership, governance and freshness rules.</div>
+        <div class="sf2"><span>state</span><b class="g">repeatable and handed over</b></div></div>
+      <div class="srcbox ok"><div class="sn">Portable, by construction</div>
+        <div class="sd">Source maps, retrieval configuration, operating instructions, evaluation questions, governance
+        controls and ownership metadata are held <b style="color:var(--txt)">apart from the platform</b>, as JSON and YAML.</div>
+        <div class="sf2"><span>state</span><b class="g">exportable blueprint</b></div></div>
+      <div class="srcbox dead"><div class="sn">What a hub is not</div>
+        <div class="sd">Not a way around governed data or permissions. Not a disconnected workspace outside the
+        single-entry-point strategy. <b style="color:var(--red)">Not the delivery layer for business-facing agents</b> —
+        that is Copilot.</div>
+        <div class="sf2"><span>state</span><b class="r">out of scope, deliberately</b></div></div>
+    </div>
+  </div>
+
+  <div class="strip" style="left:48px;right:48px;top:726px;height:104px">
+    <h5>Why this is the deliverable, and not a thirteenth hub</h5>
+    <p style="font-size:12px;color:var(--mut);line-height:1.6">A hub built for you is worth one hub. <b style="color:var(--txt)">A
+    template, a readiness test and an exportable blueprint are worth every hub Adobe builds afterwards</b> — including the ones
+    nobody has scoped yet, and including the migration if Claude Projects is ever not the surface. That is why four of the five
+    template parts are governance rather than technology: they are the parts that survive a platform change.</p>
+  </div>
+
+  <div class="pfoot" style="bottom:12px">Adobe already proved the pattern works twelve times. <b>The deliverable is
+  not another hub — it is the template, the readiness tests and the exportable blueprint</b> that let Adobe build the
+  thirteenth without us, and move all of them if the platform ever changes.</div>
+</section>
+
+<!-- ============================= MOCKUP 6 · PAGE 1 ============================= -->
+<section class="page" data-m="6" data-t="Sessions and one traced request" data-f="mockup-6-p1-trace" data-d="D2.4">
+  <div class="eyebrow">Mockup 6 · governance console <em>· Deliverable 2 · Observability &amp; Cost Control</em></div>
+  <div class="ptitle">Sessions, and one request traced</div>
+  <div class="psub">11 Aug 2026 · centre of excellence view<br>this is the evidence package IT Security asked for</div>
+  <div class="locline"><i>shows</i> &nbsp;<b>OBS.1</b> session + tool-call tracing<span class="stat nw">NEW</span> &nbsp;<i>·</i>&nbsp; <b>OBS.2</b> Azure Sentinel<span class="stat et">EXTEND</span></div>
+
+  <div class="pane" style="left:48px;top:96px;width:1010px;height:276px">
+    <h5>Sessions today</h5>
+    <table class="mx">
+      <tr><th>Session</th><th>Who</th><th>Skill</th><th class="n">Replies</th><th>Started</th><th class="n">Cost</th><th class="n">State</th></tr>
+      <tr><td><b>sess_7d10-4b3e</b></td><td>EXECUTIVE</td><td>pipeline_bookings</td><td class="n">3</td><td>09:14:22</td><td class="n">$0.31</td><td class="n v p">COMPLETE</td></tr>
+      <tr><td><b>sess_7d10-51aa</b></td><td>CUSTOMER SUCCESS</td><td>retention_risk</td><td class="n">4</td><td>10:02:47</td><td class="n">$0.29</td><td class="n v p">COMPLETE</td></tr>
+      <tr><td><b>sess_7d10-5c02</b></td><td>SELLER</td><td>accounts_briefing</td><td class="n">2</td><td>10:31:15</td><td class="n">$0.24</td><td class="n v p">COMPLETE</td></tr>
+      <tr><td><b>sess_7d10-6e19</b></td><td>ANALYST</td><td>analyst_ops</td><td class="n">5</td><td>11:07:33</td><td class="n">$0.68</td><td class="n v x">BUILDING FILE</td></tr>
+      <tr class="bad"><td><b>sess_7d10-7b81</b></td><td>ANALYST</td><td>pipeline_bookings</td><td class="n">1</td><td>11:42:09</td><td class="n">$0.00</td><td class="n v f">BLOCKED · COST</td></tr>
+    </table>
+  </div>
+
+  <div class="pane" style="left:48px;top:386px;width:1010px;height:412px">
+    <h5>req_a4f2-9c81 · the request traced on Mockup 1, answered on Mockup 4, scored on Mockup 3</h5>
+    <div class="wf2"><span class="n2">1</span><span class="l2">Work out what was asked<i>Copilot Studio</i></span>
+      <span><span class="bar2" style="width:3.8%"></span></span><span class="s2">0.18 s</span></div>
+    <div class="wf2"><span class="n2">2</span><span class="l2">Check who is asking, and what they may see<i>Entra ID → Unity Catalog</i></span>
+      <span><span class="bar2" style="width:1.9%"></span></span><span class="s2">0.09 s</span></div>
+    <div class="wf2"><span class="n2">3</span><span class="l2">Gather the business definitions<i>Business Context Repository</i></span>
+      <span><span class="bar2" style="width:13%"></span></span><span class="s2">0.61 s</span></div>
+    <div class="wf2"><span class="n2">4</span><span class="l2">Pick approved_query_id QL-ARR-014<i>Query Library — the agent never writes SQL</i></span>
+      <span><span class="bar2" style="width:0.9%"></span></span><span class="s2">0.04 s</span></div>
+    <div class="wf2 big"><span class="n2">5</span><span class="l2">Run the query against the data<i>Managed MCP Server → Serverless SQL Warehouse · permissions applied here, 3 rows withheld</i></span>
+      <span><span class="bar2" style="width:100%"></span></span><span class="s2">4.71 s</span></div>
+    <div class="wf2"><span class="n2">6</span><span class="l2">Write the answer<i>Copilot Studio</i></span>
+      <span><span class="bar2" style="width:13.2%"></span></span><span class="s2">0.62 s</span></div>
+    <div class="wf2"><span class="n2">7</span><span class="l2">Attach sources and confidence<i>Source-stamping step</i></span>
+      <span><span class="bar2" style="width:3.2%"></span></span><span class="s2">0.15 s</span></div>
+    <div class="gate" style="margin-top:12px">Total <b>6.40 s</b> against an 8-second limit · <b>88 GB scanned</b> ·
+    <b>$0.31</b> against a $2.00 ceiling · 3 rows withheld at step 5. <b>One request, one trace, four screens in
+    this deck</b> — the architecture, the conversation, the score and the cost are the same event seen four ways.</div>
+  </div>
+
+  <div class="annocol" style="left:1080px;top:96px;width:472px">
+    <div class="anno">
+      <h5>What is captured per session</h5>
+      <div class="kv"><span>Session and each reply</span><b>logged</b></div>
+      <div class="kv"><span>Every tool call</span><b>logged</b></div>
+      <div class="kv"><span>Sources attached to the answer</span><b>logged</b></div>
+      <div class="kv"><span>Response time</span><b>logged</b></div>
+      <div class="kv"><span>Tokens and cost</span><b>logged</b></div>
+      <p style="margin-top:8px"><b>100% of sessions and tool calls.</b> Sampling would leave exactly the gap a
+      security review asks about.</p>
+    </div>
+    <div class="anno ind">
+      <h5>Where it goes</h5>
+      <p>One trace per request into <b>Azure Sentinel</b>, table <code>AgentQueryTelemetry_CL</code>. Adobe's existing
+      security tooling reads it — no separate console to learn, no second place to look during an incident.</p>
+      <p><b>Retention is Adobe's decision</b>, set by the AI Council and Privacy. Ruvu builds the capture; the policy
+      is not ours to write.</p>
+    </div>
+    <div class="anno red">
+      <h5>Why this page exists at all</h5>
+      <p>Copilot publishing is <b>blocked pending IT Security review</b> today. This trace is the artifact that
+      review asks for: who asked, what ran, which rows were permitted, what it cost, and where the answer came from.</p>
+      <p>Building it late means the security gate moves the whole go-live date.</p>
+    </div>
+    <div class="anno grn">
+      <h5>The two rows worth looking at</h5>
+      <p>One session is still <b>building a file</b> — the background job from Mockup 4, showing its cost as it runs.
+      One was <b>blocked on cost before it executed</b>. That is the next page.</p>
+    </div>
+  </div>
+
+  <div class="pfoot" style="bottom:20px">Session · reply · tool call · sources · response time · cost — <b>one trace,
+  every request, into the tooling Adobe already runs.</b></div>
+</section>
+
+<!-- ============================= MOCKUP 6 · PAGE 2 ============================= -->
+<section class="page" data-m="6" data-t="The cost guardrail" data-f="mockup-6-p2-guardrail" data-d="D2.4">
+  <div class="eyebrow">Mockup 6 · governance console <em>· Deliverable 2 · Observability &amp; Cost Control</em></div>
+  <div class="ptitle">Cost guardrail</div>
+  <div class="psub"><b>ANALYST</b> · Senior Analyst, RevOps<br>req_b7e1-2d44 · 11:42:09 · blocked before execution</div>
+  <div class="locline"><i>shows</i> &nbsp;<b>OBS.3</b> cost guardrail<span class="stat nw">NEW</span> &nbsp;<i>·</i>&nbsp; <b>L4.1</b> L4 rollups<span class="stat ex">EXISTS</span></div>
+
+  <div class="frame" style="left:48px;top:96px;width:760px;height:470px">
+    <div class="cwin">
+      <div class="cwin-hdr"><div class="cmark"></div><span class="ct">Copilot</span><span class="cs">· GTM Insights</span>
+        <span class="cwho"><span class="cav b">MO</span>Marcus Oyelaran · Senior Analyst, RevOps</span></div>
+      <div class="cwin-body tight">
+        <div class="cmsg user">Show me daily ARR by account for every route-to-market for the last three years.</div>
+        <div class="cmsg bot">
+          <div class="cwarn"><b>I stopped before running this.</b> It would scan about <b>4.2 TB</b> and cost roughly
+          <b>$18.40</b>, against a <b>$2.00</b> ceiling for a single query.</div>
+          <p style="margin-top:7px">Three ways to get the same answer inside the ceiling:</p>
+          <div class="copt"><span class="k">One route-to-market at a time</span><span class="v">four queries, same detail</span><span class="badge">$0.40 each</span></div>
+          <div class="copt"><span class="k">Monthly instead of daily</span><span class="v">pre-aggregated, already built</span><span class="badge">$0.60</span></div>
+          <div class="copt"><span class="k">Queue it as an overnight job</span><span class="v">needs your admin's approval</span><span class="badge">$18.40</span></div>
+          <div class="cchips"><span class="cc warn">blocked before execution</span><span class="cc">$0.00 spent</span>
+            <span class="cc warn">logged to Sentinel as AGT-COST-0142</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pane" style="left:828px;top:96px;width:724px;height:470px">
+    <h5>What Azure Sentinel received, at the same moment</h5>
+    <div class="json">{<br>
+      &nbsp;&nbsp;<span class="k">"alert_id"</span>: <span class="s">"AGT-COST-0142"</span>,<br>
+      &nbsp;&nbsp;<span class="k">"severity"</span>: <span class="s">"Medium"</span>,<br>
+      &nbsp;&nbsp;<span class="k">"table"</span>: <span class="s">"AgentQueryTelemetry_CL"</span>,<br>
+      &nbsp;&nbsp;<span class="k">"request_id"</span>: <span class="s">"req_b7e1-2d44"</span>,<br>
+      &nbsp;&nbsp;<span class="k">"user_upn"</span>: <span class="s">"m.oyelaran@…"</span>,<br>
+      &nbsp;&nbsp;<span class="k">"skill"</span>: <span class="s">"pipeline_bookings"</span>,<br>
+      &nbsp;&nbsp;<span class="k">"scan_bytes"</span>: <span class="v">4_617_089_357_824</span>,<br>
+      &nbsp;&nbsp;<span class="k">"estimated_cost_usd"</span>: <span class="v">18.40</span>,<br>
+      &nbsp;&nbsp;<span class="k">"ceiling_usd"</span>: <span class="v">2.00</span>,<br>
+      &nbsp;&nbsp;<span class="k">"action"</span>: <span class="s">"blocked_before_execution"</span><br>}</div>
+    <div class="gate" style="margin-top:12px">The estimate comes from the query plan, <b>before any data is read</b>.
+    A ceiling checked after execution is an invoice, not a guardrail.</div>
+    <div class="kvr" style="margin-top:10px"><span>Ceiling per query</span><b>$2.00</b></div>
+    <div class="kvr"><span>Where it came from</span><b>4 weeks of telemetry, plus headroom</b></div>
+    <div class="kvr"><span>Reviewed</span><b>quarterly, against cost per active user</b></div>
+    <div class="kvr"><span>Cost per active user today</span><b>$4.18 / month across 341 users</b></div>
+  </div>
+
+  <div class="strip" style="left:48px;right:48px;top:582px;height:206px">
+    <h5>The block is the easy part. The three alternatives are the design.</h5>
+    <div style="display:flex;gap:14px">
+      <div class="srcbox dead"><div class="sn">A guardrail that only says no</div>
+        <div class="sd">The analyst exports to Excel, asks a colleague, or rebuilds the query in a notebook. The
+        spend moves somewhere nobody is measuring.</div>
+        <div class="sf2"><span>result</span><b class="r">governance routed around</b></div></div>
+      <div class="srcbox ok"><div class="sn">A guardrail that offers a cheaper path</div>
+        <div class="sd">The analyst takes the $0.60 monthly rollup, stays inside the governed layer, and the query
+        is still logged and still cited.</div>
+        <div class="sf2"><span>result</span><b class="g">stays inside the platform</b></div></div>
+      <div class="srcbox"><div class="sn">Why it matters at 200 TB</div>
+        <div class="sd">Serverless compute bills by data scanned. A handful of unbounded queries per day is the
+        difference between a predictable bill and a finance escalation.</div>
+        <div class="sf2"><span>lever</span><b>L4 rollups, first</b></div></div>
+      <div class="srcbox"><div class="sn">Who sets the ceiling</div>
+        <div class="sd">Ruvu proposes it from four weeks of real telemetry. Adobe approves it and reviews it
+        quarterly. It is not a number we invent up front.</div>
+        <div class="sf2"><span>owner</span><b>Adobe approves</b></div></div>
+    </div>
+  </div>
+
+  <div class="pfoot" style="bottom:18px">Stopping a query is trivial. <b>Keeping the person inside the governed
+  platform after you stop them is the part that protects the bill.</b></div>
+</section>
+
+<!-- ============================= MOCKUP 6 · PAGE 3 ============================= -->
+<section class="page" data-m="6" data-t="Skill registry and lifecycle" data-f="mockup-6-p3-registry" data-d="D2.5">
+  <div class="eyebrow">Mockup 6 · governance console <em>· Deliverable 2 · Governance &amp; Lifecycle Kit</em></div>
+  <div class="ptitle">Skill registry and lifecycle</div>
+  <div class="psub">7-day window · 11 Aug 2026<br>4,424 invocations · 341 active users</div>
+  <div class="locline"><i>shows</i> &nbsp;<b>OBS.4</b> skill registry<span class="stat nw">NEW</span> &nbsp;<i>·</i>&nbsp; <b>L5.2</b> Tron interim agents<span class="stat ex">EXISTS</span></div>
+
+  <div class="pane" style="left:48px;top:96px;width:1010px;height:492px">
+    <h5>Skill registry</h5>
+    <table class="mx">
+      <tr><th>Skill</th><th class="n">Version</th><th class="n">Configs</th><th class="n">Calls / 7d</th>
+          <th>Owner</th><th class="n">Mean cost</th><th class="n">State</th></tr>
+      <tr><td><b>pipeline_bookings</b></td><td class="n">2.3.1</td><td class="n">5</td><td class="n">1,284</td>
+          <td>RevOps</td><td class="n">$0.31</td><td class="n v p">ACTIVE</td></tr>
+      <tr><td><b>retention_risk</b></td><td class="n">1.8.0</td><td class="n">4</td><td class="n">612</td>
+          <td>Customer Success</td><td class="n">$0.28</td><td class="n v p">ACTIVE</td></tr>
+      <tr><td><b>accounts_briefing</b></td><td class="n">2.0.4</td><td class="n">5</td><td class="n">2,109</td>
+          <td>Field Sales</td><td class="n">$0.22</td><td class="n v p">ACTIVE</td></tr>
+      <tr><td><b>analyst_ops</b></td><td class="n">1.4.2</td><td class="n">3</td><td class="n">388</td>
+          <td>RevOps Analytics</td><td class="n">$0.71</td><td class="n v p">ACTIVE</td></tr>
+      <tr class="bad"><td><b>tron_pipeline_legacy</b></td><td class="n">0.9.0</td><td class="n">1</td><td class="n">31</td>
+          <td>RevOps</td><td class="n">$0.44</td><td class="n v f">DEPRECATED</td></tr>
+    </table>
+    <div class="gate" style="margin-top:14px">
+      <b>4 active skills · 17 route-to-market configurations · 0 unregistered agents.</b>
+      Seventeen configurations, not seventeen builds — the configurations column is the one that proves it.
+      Each wave adds configuration and test deltas; no skill is rewritten.
+    </div>
+    <div class="gate" style="border-left-color:var(--red);background:rgba(242,109,109,.07)">
+      <b style="color:var(--red)">tron_pipeline_legacy still takes 31 calls a week.</b> It is superseded by
+      pipeline_bookings 2.3.1, which answers the same questions on governed views with sources attached.
+      <b>Ruvu recommends retiring it on 30 September 2026. The decision belongs to Adobe's route-to-market owners</b> —
+      the registry surfaces the candidate and the usage, and stops there.
+    </div>
+  </div>
+
+  <div class="pane" style="left:1080px;top:96px;width:472px;height:492px">
+    <h5>Sprawl control</h5>
+    <div class="tile"><span>Registered skills</span><b class="ok">5</b></div>
+    <div class="tile"><span>Unregistered agents found</span><b class="ok">0</b></div>
+    <div class="tile"><span>Invocations, 7 days</span><b>4,424</b></div>
+    <div class="tile"><span>Cost per active user</span><b>$4.18</b></div>
+    <p style="font-size:12px;color:var(--mut);line-height:1.6;margin-top:12px">Anything invoking a governed query
+    without a registry entry is <b style="color:var(--txt)">detected and refused at the gateway</b>, not discovered
+    later in a bill. That is what makes “no agent sprawl” an enforceable rule instead of an intention.</p>
+    <h5 style="margin-top:16px">The states a skill moves through</h5>
+    <div class="kvr"><span>Draft</span><b>not callable</b></div>
+    <div class="kvr"><span>In evaluation</span><b>callable in test only</b></div>
+    <div class="kvr"><span>Active</span><b>cleared all four numbers</b></div>
+    <div class="kvr"><span>Deprecated</span><b>still callable, retirement proposed</b></div>
+    <div class="kvr"><span>Retired</span><b>refused at the gateway</b></div>
+    <p style="font-size:12px;color:var(--mut);line-height:1.6;margin-top:11px">A skill reaches <b style="color:var(--txt)">Active
+    only by clearing the four acceptance numbers</b> for that route-to-market. Deprecated is deliberately still
+    callable — pulling a skill people are using without notice is how you teach them to build their own.</p>
+  </div>
+
+  <div class="strip" style="left:48px;right:48px;top:610px;height:172px">
+    <h5>The multiplication that did not happen</h5>
+    <div style="display:flex;gap:16px;align-items:stretch">
+      <div class="srcbox dead" style="flex:1"><div class="sn">If skills were built per route-to-market</div>
+        <div class="sd">4 capabilities × 5 route-to-markets = <b style="color:var(--red)">20 separate builds</b>,
+        20 acceptance cycles, 20 things to version and retire. Cost grows with every route-to-market added.</div>
+        <div class="sf2"><span>registry would show</span><b class="r">20 skills</b></div></div>
+      <div class="srcbox ok" style="flex:1"><div class="sn">What the registry actually shows</div>
+        <div class="sd"><b style="color:var(--grn)">4 skills, 17 configurations.</b> A configuration changes context,
+        personas, routing weights and test deltas. The skill itself is never rewritten.</div>
+        <div class="sf2"><span>registry shows</span><b class="g">4 skills</b></div></div>
+      <div class="srcbox" style="flex:1.3"><div class="sn">Why the count is on this page and not in a sentence</div>
+        <div class="sd">“Four skills, five configurations” is a claim in a proposal. <b style="color:var(--txt)">A
+        registry with a configurations column is the same claim as an operational fact</b> — countable, and countable
+        again in month nine.</div>
+        <div class="sf2"><span>evidence</span><b>the configs column</b></div></div>
+    </div>
+  </div>
+
+  <div class="pfoot" style="bottom:18px">The registry is what turns lifecycle management from a promise into a
+  list somebody can audit — <b>including the one row that should not be running any more.</b></div>
+</section>
+
+</div></div>
+
+<div id="hint">↑ ↓ or ← → to move · click a page in the rail · append ?shot=1 for clean export</div>
+<div id="hud"></div>
+<div id="pop"></div>
+
+<script>
+(function(){
+  "use strict";
+  var stage = document.getElementById('stage');
+  var pages = Array.prototype.slice.call(document.querySelectorAll('.page'));
+  var idx = 0;
+
+  // Deliverable / BOM item names are Adobe's own, taken from items_to_build_and_mockups.xlsx
+  var DELIV = {
+    'D1.1': 'Architecture & Data Foundation',
+    'D1.2': 'Context & Semantic Repository',
+    'D1.3': 'Privacy & Security Guardrails',
+    'D1.4': 'Live Evaluation Harness Engine',
+    'D1.5': 'Business Target & L3 Roadmap',
+    'D2.1': 'Packaged Copilot Skills Engine',
+    'D2.2': 'RTM / Domain Knowledge Hubs',
+    'D2.3': 'M365 Copilot Single Entry Point',
+    'D2.4': 'Observability & Cost Control',
+    'D2.5': 'Governance & Lifecycle Kit'
+  };
+
+  var GROUPS = [
+    {n:1, t:'Foundation blueprint',       d:['D1.1'],          built:true},
+    {n:2, t:'Context curation & privacy', d:['D1.3','D1.2'],   built:true},
+    {n:3, t:'Evaluation scorecard',       d:['D1.4','D1.5'],   built:true},
+    {n:4, t:'The single front door',      d:['D2.1','D2.3'],   built:true},
+    {n:5, t:'RTM / domain knowledge hub', d:['D2.2'],          built:true},
+    {n:6, t:'Observability & guardrail',  d:['D2.4','D2.5'],   built:true}
+  ];
+
+  function dtag(code){
+    var cls = code.charAt(1) === '1' ? 'd1' : 'd2';
+    return '<span class="dtag ' + cls + '" title="' + (DELIV[code] || '') + '">' + code + '</span>';
+  }
+
+  // build nav
+  var host = document.getElementById('navhost');
+  GROUPS.forEach(function(g){
+    var mine = pages.filter(function(p){ return p.dataset.m === String(g.n); });
+    var wrap = document.createElement('div'); wrap.className = 'navgrp';
+    var h = document.createElement('h4');
+    h.innerHTML = 'Mockup ' + g.n + ' &nbsp;<i>' + (g.built ? mine.length + 'p' : 'spec’d') + '</i>';
+    wrap.appendChild(h);
+    var lbl = document.createElement('div');
+    lbl.style.cssText = 'padding:0 18px 4px;font-size:11px;color:var(--mut);line-height:1.35';
+    lbl.innerHTML = g.t + g.d.map(dtag).join('');
+    wrap.appendChild(lbl);
+    if (g.built) {
+      mine.forEach(function(p){
+        var b = document.createElement('button');
+        b.className = 'navitem';
+        var codes = (p.dataset.d || '').split('+').filter(Boolean);
+        b.innerHTML = p.dataset.t + codes.map(dtag).join('');
+        b.onclick = function(){ go(pages.indexOf(p)); };
+        b.dataset.pi = pages.indexOf(p);
+        wrap.appendChild(b);
+      });
+    } else {
+      (g.pages || []).forEach(function(pg){
+        var b = document.createElement('button');
+        b.className = 'navitem pending';
+        b.innerHTML = pg[0] + ' — pending' + dtag(pg[1]);
+        b.disabled = true;
+        wrap.appendChild(b);
+      });
+    }
+    host.appendChild(wrap);
+  });
+
+  function fit(){
+    var w = window.innerWidth - (document.body.classList.contains('shot') ? 0 : 236);
+    var h = window.innerHeight;
+    var s = Math.min(w / 1600, h / 900);
+    if (!document.body.classList.contains('shot')) s = Math.min(s * 0.965, 1);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+
+  function go(i){
+    if (i < 0 || i >= pages.length) return;
+    pages[idx].classList.remove('active');
+    idx = i;
+    pages[idx].classList.add('active');
+    Array.prototype.forEach.call(document.querySelectorAll('.navitem'), function(b){
+      b.classList.toggle('on', b.dataset.pi === String(idx));
+    });
+    var p = pages[idx];
+    document.getElementById('hud').textContent =
+      'MOCKUP ' + p.dataset.m + '  ·  ' + (idx + 1) + ' / ' + pages.length + '  ·  ' + p.dataset.f;
+    try { history.replaceState(null, '', '#' + p.dataset.f); } catch (e) {}
+    try { localStorage.setItem('ruvu_gtm_page', String(idx)); } catch (e) {}
+  }
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'PageDown'){ go(idx + 1); e.preventDefault(); }
+    if (e.key === 'ArrowUp'   || e.key === 'ArrowLeft'  || e.key === 'PageUp'){   go(idx - 1); e.preventDefault(); }
+    if (e.key === 'Home'){ go(0); } if (e.key === 'End'){ go(pages.length - 1); }
+  });
+
+  // jargon popovers
+  var pop = document.getElementById('pop');
+  document.addEventListener('click', function(e){
+    var t = e.target.closest ? e.target.closest('.def') : null;
+    if (!t){ pop.style.display = 'none'; return; }
+    pop.innerHTML = '<h6>' + t.textContent + '</h6><p>' + (t.dataset.def || '') + '</p>';
+    pop.style.display = 'block';
+    var r = t.getBoundingClientRect();
+    pop.style.left = Math.min(r.left, window.innerWidth - 350) + 'px';
+    pop.style.top = (r.bottom + 8) + 'px';
+  });
+
+  // shot mode
+  var shot = false;
+  try { shot = /(\?|&)shot=1/.test(location.search); } catch (e) {}
+  if (shot) document.body.classList.add('shot');
+
+  // deep link / restore
+  var start = 0;
+  try {
+    var hash = (location.hash || '').replace('#','');
+    if (hash){
+      var f = pages.map(function(p){ return p.dataset.f; }).indexOf(hash);
+      if (f >= 0) start = f;
+    } else {
+      var saved = localStorage.getItem('ruvu_gtm_page');
+      if (saved !== null && !shot && pages[+saved]) start = +saved;
+    }
+  } catch (e) {}
+
+  window.addEventListener('resize', fit);
+  fit();
+  pages[0].classList.add('active');
+  go(start);
+})();
+</script>
+</body>
+</html>

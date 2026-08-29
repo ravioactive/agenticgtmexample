@@ -1,0 +1,669 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 3 deck against the staffing analysis</title>
+<style>
+:root {
+  --bg:#0F1318; --panel:#171C24; --line:#2A3242; --ink:#E6EAF2; --dim:#9AA6BC;
+  --amber:#F5A623; --grn:#22C08A; --red:#F26D6D; --ind:#8B93F8; --blue:#5AA9E6;
+  --fs:15px;
+}
+@media (prefers-color-scheme: light) {
+  :root { --bg:#FBFCFE; --panel:#FFFFFF; --line:#DFE5EF; --ink:#141922; --dim:#5C6880;
+           --amber:#946008; --grn:#0B7150; --red:#A8322F; --ind:#3A42B4; --blue:#1F5C8E; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:var(--fs)/1.55 -apple-system,Segoe UI,Roboto,sans-serif}
+#nav{position:fixed;top:0;left:0;width:238px;height:100vh;overflow-y:auto;
+  background:var(--panel);border-right:1px solid var(--line);padding:20px 0}
+#nav h4{margin:0 0 4px 18px;font-size:11px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--dim)}
+#nav .sub{margin:0 0 12px 18px;font-size:11.5px;color:var(--dim);opacity:.75}
+#nav a{display:block;padding:7px 18px;color:var(--dim);text-decoration:none;font-size:13.5px;
+  border-left:2px solid transparent}
+#nav a:hover{color:var(--ink)}
+#nav a.on{color:var(--ink);border-left-color:var(--amber);background:rgba(245,166,35,.07)}
+main{margin-left:238px;padding:34px 40px 90px}
+main > .pg > *:not(svg):not(.scrollx){max-width:1080px}
+main p,main ul,main ol{max-width:74ch}
+.ndesc,.fbox p{max-width:none}
+.pg{display:none} .pg.on{display:block}
+h1{font-size:27px;margin:0 0 6px;letter-spacing:-.01em}
+h2{font-size:19px;margin:32px 0 10px;letter-spacing:-.01em}
+.lede{color:var(--dim);max-width:74ch;margin:0 0 18px}
+.cap{color:var(--dim);font-size:13px;max-width:74ch}
+.sm{font-size:12.5px;color:var(--dim)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+.num{text-align:right;font-variant-numeric:tabular-nums;font-family:ui-monospace,Menlo,monospace}
+table.t{width:100%;border-collapse:collapse;margin:10px 0 6px;font-size:13.5px;
+  max-width:1080px}
+table.t th{text-align:left;font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--dim);border-bottom:1px solid var(--line);padding:7px 9px;font-weight:600}
+table.t td{border-bottom:1px solid var(--line);padding:8px 9px;vertical-align:top}
+table.t tbody tr:hover{background:rgba(139,147,248,.05)}
+table.t tr.hi td{background:rgba(245,166,35,.09)}
+table.t tr.bad td{background:rgba(242,109,109,.09)}
+.notation{background:var(--panel);border:1px solid var(--line);border-radius:8px;
+  padding:12px 15px;margin:14px 0 18px;max-width:1080px}
+.notation > b{font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--dim)}
+table.nt{margin:6px 0 0}
+table.nt td{border-bottom:1px solid var(--line);padding:7px 8px}
+table.nt tr:last-child td{border-bottom:none}
+.nterm{width:190px;font-weight:600;font-size:13px}
+.ndesc{font-size:13px;color:var(--dim)}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 6px;
+  max-width:1080px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:13px 15px}
+.stat b{display:block;font-size:25px;line-height:1.15;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--dim)}
+.find{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--blue);
+  border-radius:7px;padding:13px 16px;margin:14px 0;max-width:1080px}
+.find.warn{border-left-color:var(--amber)}
+.find > b{display:block;margin-bottom:5px}
+.find p{margin:0 0 8px;max-width:none}
+.find p:last-child{margin-bottom:0}
+.lv{display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+  font-weight:700;padding:1px 7px;border-radius:3px;font-family:ui-monospace,Menlo,monospace}
+.lv.full{background:rgba(34,192,138,.16);color:var(--grn)}
+.lv.partial{background:rgba(245,166,35,.16);color:var(--amber)}
+.lv.none{background:rgba(242,109,109,.16);color:var(--red)}
+.fbox{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--ind);
+  border-radius:8px;padding:14px 17px;margin:14px 0;max-width:1080px}
+.fbox.warn{border-left-color:var(--red)}
+.fbox.good{border-left-color:var(--grn)}
+.fhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.fid{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;font-weight:700;
+  color:var(--dim)}
+.ftitle{font-weight:700;font-size:15.5px}
+.ftag{margin-left:auto;font-size:11px;letter-spacing:.07em;text-transform:uppercase;
+  font-weight:700;padding:2px 8px;border-radius:3px;font-family:ui-monospace,Menlo,monospace}
+.ftag.high{background:rgba(242,109,109,.16);color:var(--red)}
+.ftag.medium{background:rgba(245,166,35,.16);color:var(--amber)}
+.ftag.strength{background:rgba(34,192,138,.16);color:var(--grn)}
+.ftag.context{background:rgba(139,147,248,.16);color:var(--ind)}
+.fbox p{margin:0}
+.fdims{margin-top:9px;font-size:12px;color:var(--dim)}
+.chip{display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;
+  border:1px solid var(--line);border-radius:3px;padding:0 6px;margin-left:5px;
+  color:var(--dim)}
+@media (max-width:1000px){.grid4{grid-template-columns:repeat(2,1fr)}}
+
+svg.chart{max-width:100%;height:auto;display:block;margin:14px 0 4px}
+svg.chart .grid{stroke:var(--line);stroke-width:1}
+svg.chart .axis{stroke:var(--line);stroke-width:1.5}
+svg.chart .tick{font-size:12px;fill:var(--dim);font-family:ui-monospace,Menlo,monospace}
+svg.chart .colgroup{font-size:12.5px;fill:var(--dim)}
+svg.chart .colname{font-size:12.5px;fill:var(--ink);font-weight:700;
+  font-family:ui-monospace,Menlo,monospace}
+svg.chart .colhdr{fill:var(--panel);stroke:var(--line)}
+svg.chart .rowbg{fill:rgba(139,147,248,.05)}
+svg.chart .rowid{font-size:12px;fill:var(--dim);font-family:ui-monospace,Menlo,monospace;
+  font-weight:700}
+svg.chart .rowlab{font-size:12.8px;fill:var(--ink)}
+svg.chart .rowwk{font-size:12px;fill:var(--dim);font-family:ui-monospace,Menlo,monospace}
+svg.chart .bandlab{font-size:12px;fill:var(--ink);font-weight:700}
+svg.chart .band.understand{fill:rgba(90,169,230,.28);stroke:var(--blue)}
+svg.chart .band.envision{fill:rgba(34,192,138,.26);stroke:var(--grn)}
+svg.chart .band.plan{fill:rgba(139,147,248,.28);stroke:var(--ind)}
+svg.chart .bar.understand{fill:var(--blue)}
+svg.chart .bar.envision{fill:var(--grn)}
+svg.chart .bar.plan{fill:var(--ind)}
+svg.chart .gateline{stroke:var(--amber);stroke-width:1.6;stroke-dasharray:4 3}
+svg.chart .gatedot{fill:var(--amber)}
+svg.chart .gatelab{font-size:12px;fill:var(--amber);font-weight:700}
+svg.chart .avgline{stroke:var(--dim);stroke-width:1.4;stroke-dasharray:5 4}
+svg.chart .axlab{font-size:12px;fill:var(--dim)}
+svg.chart .stackval{font-size:12px;fill:var(--ink);font-family:ui-monospace,Menlo,monospace}
+svg.chart .fte.sa{fill:var(--ind)} svg.chart .fte.de{fill:var(--blue)}
+svg.chart .fte.aie{fill:var(--grn)} svg.chart .fte.an{fill:var(--amber)}
+svg.chart .conbar.norm{fill:var(--blue)} svg.chart .conbar.thin{fill:var(--amber)}
+svg.chart .cmp.deck{fill:var(--amber)} svg.chart .cmp.html{fill:var(--ind)}
+svg.chart .cmpval{font-size:12px;fill:var(--dim);font-family:ui-monospace,Menlo,monospace}
+svg.chart .cov.full{fill:var(--grn)} svg.chart .cov.partial{fill:var(--amber)}
+svg.chart .cov.none{fill:var(--red)}
+svg.chart .covlab{font-size:12px;fill:var(--bg);font-weight:700;
+  font-family:ui-monospace,Menlo,monospace}
+svg.chart .mapbox{fill:var(--panel);stroke:var(--line)}
+svg.chart .mapbox.sa{stroke:var(--ind)} svg.chart .mapbox.de{stroke:var(--blue)}
+svg.chart .mapbox.aie{stroke:var(--grn)} svg.chart .mapbox.an{stroke:var(--amber)}
+svg.chart .mapbox.sec{stroke:var(--red)} svg.chart .mapbox.dvo{stroke:var(--blue)}
+svg.chart .mapbox.co,svg.chart .mapbox.uncosted{stroke-dasharray:4 3}
+svg.chart .mapbox.absent{stroke:var(--red);stroke-dasharray:4 3;fill:none}
+svg.chart .maptx{font-size:12.8px;fill:var(--ink);font-weight:600}
+svg.chart .maptx.absent{fill:var(--red)}
+svg.chart .mapsub{font-size:12px;fill:var(--dim);font-family:ui-monospace,Menlo,monospace}
+svg.chart .maprel{font-size:12px;fill:var(--dim)}
+svg.chart .maprel.bad{fill:var(--red)}
+svg.chart .maparrow{stroke:var(--dim);stroke-width:1.4}
+svg.chart .maparrow.gapline{stroke:var(--red);stroke-dasharray:4 3}
+svg.chart .arrowfill{fill:var(--dim)} svg.chart .arrowfill.bad{fill:var(--red)}
+.scrollx{overflow-x:auto;max-width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:4px 0 16px;
+  font-size:12.5px;color:var(--dim)}
+.legend b{font-weight:600;color:var(--ink);font-size:12.5px}
+.lg{display:inline-flex;align-items:center;gap:6px}
+i.sw{width:12px;height:12px;border-radius:3px;display:inline-block;flex:0 0 auto}
+i.sw.understand{background:var(--blue)} i.sw.envision{background:var(--grn)}
+i.sw.plan{background:var(--ind)}
+i.sw.gateline{background:var(--amber)}
+i.sw.sa{background:var(--ind)} i.sw.de{background:var(--blue)}
+i.sw.aie{background:var(--grn)} i.sw.an{background:var(--amber)}
+i.sw.conthin{background:var(--amber)} i.sw.connorm{background:var(--blue)}
+i.sw.cmpdeck{background:var(--amber)} i.sw.cmphtml{background:var(--ind)}
+i.sw.covfull{background:var(--grn)} i.sw.covpartial{background:var(--amber)}
+i.sw.covnone{background:var(--red)}
+</style></head><body>
+<nav id="nav"><h4>Staffing comparison</h4>
+<div class="sub">Chapter 3 deck · staffing analysis</div><a href="#overview" data-p="overview">Overview</a><a href="#timelines" data-p="timelines">Q1 · Timelines</a><a href="#scheduling" data-p="scheduling">Q2 · Scheduling depth</a><a href="#bandwidth" data-p="bandwidth">Q3 · Bandwidth</a><a href="#counterparts" data-p="counterparts">Q4a · Counterparts</a><a href="#gaps" data-p="gaps">Q4b · Coverage and gaps</a><a href="#findings" data-p="findings">Findings</a></nav>
+<main><section class="pg" id="overview">
+<h1>Two documents, one programme</h1>
+<p class="lede">This is a read of the Chapter 3 slide deck against the staffing analysis:
+what each one says about time and people, how deep each one goes, and where they would
+contradict each other if a reader opened both. It proposes nothing. It reports what is
+there and what is not.</p>
+
+<h2>What each document is</h2>
+<table class="t">
+<thead><tr><th>document</th><th>what it covers</th><th>how long</th><th>how much effort</th>
+<th>what it prices</th></tr></thead>
+<tbody>
+<tr><td><b>Adobe_Ch3Proposal_v30_20260815.pptx</b><br><span class="sm">19 slides</span></td>
+    <td>BRD Chapter 3 · assessment of the CXO and C&amp;P GTM estates</td>
+    <td class="num">12 weeks</td>
+    <td class="num">20.7 person-weeks</td>
+    <td class="num">$365,000 fixed</td></tr>
+<tr><td><b>staffing-analysis.html</b><br><span class="sm">18 pages</span></td>
+    <td>BRD Chapters 1-2 · Deliverable 1 (BOM 1-5) and Deliverable 2 (BOM 1-5)</td>
+    <td class="num">17 weeks 1 day at the floor</td>
+    <td class="num">224 person-weeks</td>
+    <td class="num">a rate, left unset</td></tr>
+</tbody></table>
+
+<div class="find warn"><b>Read this before comparing any number below</b>
+<p>These are not two estimates of the same work. The deck prices the assessment that
+decides what to build. The staffing analysis sizes the build. The effort figures differ by
+a factor of 10.8, which is a statement about scope, not about either document being
+wrong. What is worth comparing is the <em>method</em> each uses to get from work to
+people to weeks, and the places where the two engagements have to agree with each other
+because one hands off to the other.</p></div>
+
+<h2>Where the two engagements touch</h2>
+<p>The deck is not independent of the build. It reads the C&amp;P estate from
+Chapters 1 and 2 rather than re-assessing it, it attaches its roadmap to the existing
+deprecation gates, and it tests every shared-or-local call against the Chapter 4.2
+platform requirements. Three seams follow from that, and each is a place where an
+inconsistency between the two documents becomes visible to a reader who has both.</p>
+<ol>
+<li><b>Rate.</b> If a single rate card covers both chapters, the price per person-week has
+to be the same number in both, or the difference has to be explained.</li>
+<li><b>Roles.</b> A reader who sees four seats in one document and six roles in the other
+will ask which is which, and whether anything falls between them.</li>
+<li><b>Gates.</b> Both documents name gates. Neither register mentions the other.</li>
+</ol>
+
+<h2>How this analysis is laid out</h2>
+<table class="t">
+<thead><tr><th>page</th><th>the question it answers</th></tr></thead><tbody>
+<tr><td><b>Timelines</b></td><td>What ideas about time are in the deck, week by week.</td></tr>
+<tr><td><b>Scheduling depth</b></td><td>How the work is divided, and what is allocated to each division.</td></tr>
+<tr><td><b>Bandwidth</b></td><td>What the deck says about capacity, throughput and productivity.</td></tr>
+<tr><td><b>Counterparts</b></td><td>Which parameter in one document answers to which in the other.</td></tr>
+<tr><td><b>Gaps</b></td><td>The eighteen planning dimensions, scored on both sides.</td></tr>
+<tr><td><b>Findings</b></td><td>The ranked read, with the evidence under each one.</td></tr>
+</tbody></table>
+</section><section class="pg" id="timelines">
+<h1>Question 1 · the ideas of time in the deck</h1>
+<p class="lede">The deck carries six distinct statements about time. Four are drawn on its
+timeline slide; two are stated in prose elsewhere and change what the timeline means.
+This page lists all six, then redraws the timeline from the coordinates of the shapes on
+the slide so the weeks quoted here can be checked against the file.</p>
+
+<div class="notation"><b>Terms used on this page</b><table class="t nt"><tr><td class="nterm">gate</td><td class="ndesc">A point where the client has to decide something before work continues. A gate has an owner, and it can have a duration.</td></tr><tr><td class="nterm">seat</td><td class="ndesc">One named person on the engagement, as the deck counts people. The deck sells four seats; it does not sell hours.</td></tr></table></div>
+
+<h2>The six statements</h2>
+<table class="t">
+<thead><tr><th>#</th><th>the statement</th><th>where it is made</th><th>what it fixes</th></tr></thead>
+<tbody>
+<tr><td class="mono">T1</td><td>Twelve weeks end to end</td><td>title, agenda, timeline, fee</td>
+    <td>The total. It is repeated often enough to be a commitment, not an estimate.</td></tr>
+<tr><td class="mono">T2</td><td>Three phases: UNDERSTAND · current state · ENVISION · future state · PLAN · roadmap</td>
+    <td>the work slide and the timeline</td>
+    <td>The shape. Six weeks of current state, three of future state, three of roadmap.</td></tr>
+<tr><td class="mono">T3</td><td>Ten activities with start and end weeks</td><td>the timeline slide</td>
+    <td>The internal sequence, drawn as bars.</td></tr>
+<tr><td class="mono">T4</td><td>Three decision points at weeks 4, 9, 12</td>
+    <td>timeline, work slide, terms slide</td>
+    <td>When Adobe has to answer. Two are called gates; the middle one is an owner review.</td></tr>
+<tr><td class="mono">T5</td><td>&ldquo;The clock starts when access does&rdquo;</td>
+    <td>the ask slide and the assumptions slide</td>
+    <td>The start, conditionally. Week 1 is not a calendar date; it is the week access
+        lands. This is the deck&rsquo;s main schedule protection.</td></tr>
+<tr><td class="mono">T6</td><td>A missed review slips one component, not the twelve weeks</td>
+    <td>the risks slide and the assumptions slide</td>
+    <td>The behaviour under delay. It is a claim about slack, made without a slack figure.</td></tr>
+</tbody></table>
+
+<h2>The timeline, redrawn from the file</h2>
+<p>The deck places twelve week columns at a fixed pitch and draws each activity as a line
+with a dot at each end. Converting every endpoint back through the column geometry gives
+the week bounds below. This figure is that conversion, not a re-interpretation.</p>
+<div class="scrollx"><svg viewBox="0 0 1306 454" class="chart" role="img" style="min-width:1306px"><rect x="352" y="14" width="368" height="22" rx="3" class="band understand"/><text x="536" y="29" class="bandlab" text-anchor="middle">UNDERSTAND · current state</text><rect x="724" y="14" width="182" height="22" rx="3" class="band envision"/><text x="815" y="29" class="bandlab" text-anchor="middle">ENVISION · future state</text><rect x="910" y="14" width="182" height="22" rx="3" class="band plan"/><text x="1001" y="29" class="bandlab" text-anchor="middle">PLAN · roadmap</text><line x1="352" y1="52" x2="352" y2="400" class="grid"/><text x="383" y="66" class="tick" text-anchor="middle">wk 1</text><line x1="414" y1="52" x2="414" y2="400" class="grid"/><text x="445" y="66" class="tick" text-anchor="middle">wk 2</text><line x1="476" y1="52" x2="476" y2="400" class="grid"/><text x="507" y="66" class="tick" text-anchor="middle">wk 3</text><line x1="538" y1="52" x2="538" y2="400" class="grid"/><text x="569" y="66" class="tick" text-anchor="middle">wk 4</text><line x1="600" y1="52" x2="600" y2="400" class="grid"/><text x="631" y="66" class="tick" text-anchor="middle">wk 5</text><line x1="662" y1="52" x2="662" y2="400" class="grid"/><text x="693" y="66" class="tick" text-anchor="middle">wk 6</text><line x1="724" y1="52" x2="724" y2="400" class="grid"/><text x="755" y="66" class="tick" text-anchor="middle">wk 7</text><line x1="786" y1="52" x2="786" y2="400" class="grid"/><text x="817" y="66" class="tick" text-anchor="middle">wk 8</text><line x1="848" y1="52" x2="848" y2="400" class="grid"/><text x="879" y="66" class="tick" text-anchor="middle">wk 9</text><line x1="910" y1="52" x2="910" y2="400" class="grid"/><text x="941" y="66" class="tick" text-anchor="middle">wk 10</text><line x1="972" y1="52" x2="972" y2="400" class="grid"/><text x="1003" y="66" class="tick" text-anchor="middle">wk 11</text><line x1="1034" y1="52" x2="1034" y2="400" class="grid"/><text x="1065" y="66" class="tick" text-anchor="middle">wk 12</text><line x1="1096" y1="52" x2="1096" y2="400" class="grid"/><text x="0" y="29" class="colgroup">phase, as the deck names it</text><text x="0" y="66" class="colgroup">activity, and the weeks it runs</text><line x1="600" y1="48" x2="600" y2="400" class="gateline"/><circle cx="600" cy="46" r="4.5" class="gatedot"/><line x1="910" y1="48" x2="910" y2="400" class="gateline"/><circle cx="910" cy="46" r="4.5" class="gatedot"/><line x1="1096" y1="48" x2="1096" y2="400" class="gateline"/><circle cx="1096" cy="46" r="4.5" class="gatedot"/><rect x="0" y="78" width="1306" height="30" class="rowbg"/><text x="4" y="98" class="rowid">A1</text><text x="40" y="98" class="rowlab">Kickoff, extract spec to Privacy, CRM access</text><rect x="356" y="86" width="116" height="14" rx="3" class="bar understand"><title>A1 · Kickoff, extract spec to Privacy, CRM access · weeks 1 to 2</title></rect><text x="1104" y="98" class="rowwk">weeks 1 to 2</text><rect x="0" y="108" width="1306" height="30" class="rowbg"/><text x="4" y="128" class="rowid">A2</text><text x="40" y="128" class="rowlab">CXO fieldwork and stakeholder interviews</text><rect x="356" y="116" width="240" height="14" rx="3" class="bar understand"><title>A2 · CXO fieldwork and stakeholder interviews · weeks 1 to 4</title></rect><text x="1104" y="128" class="rowwk">weeks 1 to 4</text><rect x="0" y="138" width="1306" height="30" class="rowbg"/><text x="4" y="158" class="rowid">A3</text><text x="40" y="158" class="rowlab">Metadata harvest across both estates</text><rect x="418" y="146" width="178" height="14" rx="3" class="bar understand"><title>A3 · Metadata harvest across both estates · weeks 2 to 4</title></rect><text x="1104" y="158" class="rowwk">weeks 2 to 4</text><rect x="0" y="168" width="1306" height="30" class="rowbg"/><text x="4" y="188" class="rowid">A4</text><text x="40" y="188" class="rowlab">Component duplication, matching and overlap</text><rect x="542" y="176" width="178" height="14" rx="3" class="bar understand"><title>A4 · Component duplication, matching and overlap · weeks 4 to 6</title></rect><text x="1104" y="188" class="rowwk">weeks 4 to 6</text><rect x="0" y="198" width="1306" height="30" class="rowbg"/><text x="4" y="218" class="rowid">A5</text><text x="40" y="218" class="rowlab">Shared-or-local calls written with evidence</text><rect x="728" y="206" width="116" height="14" rx="3" class="bar envision"><title>A5 · Shared-or-local calls written with evidence · weeks 7 to 8</title></rect><text x="1104" y="218" class="rowwk">weeks 7 to 8</text><rect x="0" y="228" width="1306" height="30" class="rowbg"/><text x="4" y="248" class="rowid">A6</text><text x="40" y="248" class="rowlab">Owner reviews, batched and time-boxed</text><rect x="728" y="236" width="116" height="14" rx="3" class="bar envision"><title>A6 · Owner reviews, batched and time-boxed · weeks 7 to 8</title></rect><text x="1104" y="248" class="rowwk">weeks 7 to 8</text><rect x="0" y="258" width="1306" height="30" class="rowbg"/><text x="4" y="278" class="rowid">A7</text><text x="40" y="278" class="rowlab">Decision rights and operating model drafted</text><rect x="790" y="266" width="116" height="14" rx="3" class="bar envision"><title>A7 · Decision rights and operating model drafted · weeks 8 to 9</title></rect><text x="1104" y="278" class="rowwk">weeks 8 to 9</text><rect x="0" y="288" width="1306" height="30" class="rowbg"/><text x="4" y="308" class="rowid">A8</text><text x="40" y="308" class="rowlab">Waves sequenced into deprecation gates</text><rect x="914" y="296" width="116" height="14" rx="3" class="bar plan"><title>A8 · Waves sequenced into deprecation gates · weeks 10 to 11</title></rect><text x="1104" y="308" class="rowwk">weeks 10 to 11</text><rect x="0" y="318" width="1306" height="30" class="rowbg"/><text x="4" y="338" class="rowid">A9</text><text x="40" y="338" class="rowlab">Reconciliation with Chapters 1 and 2</text><rect x="914" y="326" width="116" height="14" rx="3" class="bar plan"><title>A9 · Reconciliation with Chapters 1 and 2 · weeks 10 to 11</title></rect><text x="1104" y="338" class="rowwk">weeks 10 to 11</text><rect x="0" y="348" width="1306" height="30" class="rowbg"/><text x="4" y="368" class="rowid">A10</text><text x="40" y="368" class="rowlab">Readout with both leadership teams</text><rect x="1038" y="356" width="54" height="14" rx="3" class="bar plan"><title>A10 · Readout with both leadership teams · week 12</title></rect><text x="1104" y="368" class="rowwk">week 12</text><text x="596" y="418" class="gatelab" text-anchor="end">Gate 1 · sizing</text><text x="906" y="418" class="gatelab" text-anchor="end">Owner review</text><text x="1092" y="418" class="gatelab" text-anchor="end">Gate 2 · approval</text><text x="0" y="442" class="tick">deliverables: D1 accepted at week 6 · D2 accepted at week 6 · D3 accepted at week 9 · D4 accepted at week 12</text></svg></div><div class="legend"><b>Bars are coloured by the phase they sit in</b><span class="lg"><i class="sw understand"></i>UNDERSTAND · current state</span><span class="lg"><i class="sw envision"></i>ENVISION · future state</span><span class="lg"><i class="sw plan"></i>PLAN · roadmap</span><span class="lg"><i class="sw gateline"></i>a gate: a decision the deck asks Adobe for</span></div>
+
+<h2>The ten activities</h2>
+<table class="t">
+<thead><tr><th>id</th><th>activity, as the deck words it</th><th>first week</th>
+<th>last week</th><th>weeks</th><th>phase</th></tr></thead>
+<tbody><tr><td class="mono">A1</td><td>Kickoff, extract spec to Privacy, CRM access</td><td class="num">1</td><td class="num">2</td><td class="num">2</td><td>UNDERSTAND · current state</td></tr><tr><td class="mono">A2</td><td>CXO fieldwork and stakeholder interviews</td><td class="num">1</td><td class="num">4</td><td class="num">4</td><td>UNDERSTAND · current state</td></tr><tr><td class="mono">A3</td><td>Metadata harvest across both estates</td><td class="num">2</td><td class="num">4</td><td class="num">3</td><td>UNDERSTAND · current state</td></tr><tr><td class="mono">A4</td><td>Component duplication, matching and overlap</td><td class="num">4</td><td class="num">6</td><td class="num">3</td><td>UNDERSTAND · current state</td></tr><tr><td class="mono">A5</td><td>Shared-or-local calls written with evidence</td><td class="num">7</td><td class="num">8</td><td class="num">2</td><td>ENVISION · future state</td></tr><tr><td class="mono">A6</td><td>Owner reviews, batched and time-boxed</td><td class="num">7</td><td class="num">8</td><td class="num">2</td><td>ENVISION · future state</td></tr><tr><td class="mono">A7</td><td>Decision rights and operating model drafted</td><td class="num">8</td><td class="num">9</td><td class="num">2</td><td>ENVISION · future state</td></tr><tr><td class="mono">A8</td><td>Waves sequenced into deprecation gates</td><td class="num">10</td><td class="num">11</td><td class="num">2</td><td>PLAN · roadmap</td></tr><tr><td class="mono">A9</td><td>Reconciliation with Chapters 1 and 2</td><td class="num">10</td><td class="num">11</td><td class="num">2</td><td>PLAN · roadmap</td></tr><tr><td class="mono">A10</td><td>Readout with both leadership teams</td><td class="num">12</td><td class="num">12</td><td class="num">1</td><td>PLAN · roadmap</td></tr></tbody></table>
+<p class="cap">Every bar is either one or two weeks long except the two fieldwork bars,
+which run three and four. No bar crosses a phase boundary, and no bar crosses a gate.</p>
+
+<h2>The three decision points</h2>
+<table class="t">
+<thead><tr><th>id</th><th>point</th><th>where it sits</th><th>what it decides</th></tr></thead>
+<tbody><tr><td class="mono">G1</td><td>Gate 1 · sizing</td><td class="num">end of week 4</td><td>The CXO estate is sized and access is confirmed or flagged.</td></tr><tr><td class="mono">OR</td><td>Owner review</td><td class="num">end of week 9</td><td>Adobe owners sign off the shared-or-local calls.</td></tr><tr><td class="mono">G2</td><td>Gate 2 · approval</td><td class="num">end of week 12</td><td>Model and roadmap go to both leadership teams for a decision.</td></tr></tbody></table>
+<p class="cap">The owner-review vertical sits at the end of week 9, one week after the last
+owner-review activity bar ends. The gap is the time the calls take to come back.</p>
+
+<h2>The four acceptance dates</h2>
+<table class="t">
+<thead><tr><th>id</th><th>deliverable</th><th>accepted</th><th>acceptance criterion</th></tr></thead>
+<tbody><tr><td class="mono">D1</td><td>Matched Inventory and Gap Register</td><td class="num">week 6</td><td class="sm">Every scoped asset inventoried or explicitly marked unconfirmed, and owners on both sides have validated or logged an exception.</td></tr><tr><td class="mono">D2</td><td>Component Redundancy Analysis + Shared Account Map</td><td class="num">week 6</td><td class="sm">Matching method, sample design and assumptions published, and duplication findings reconciled against Chapters 1 and 2.</td></tr><tr><td class="mono">D3</td><td>Recommendation and Decision-Rights Matrix</td><td class="num">week 9</td><td class="sm">Every call carries evidence and a reversal condition, and Adobe leadership approves or amends the decision rights.</td></tr><tr><td class="mono">D4</td><td>Prioritized Roadmap</td><td class="num">week 12</td><td class="sm">Every item maps to a dependency it closes and a gate in the existing plan that accepts it.</td></tr></tbody></table>
+
+<div class="find"><b>What the six statements together do and do not fix</b>
+<p>They fix the total, the shape, the internal order, and the moments Adobe has to answer.
+They do not fix a calendar date — T5 makes the start conditional — and they do not fix the
+volume of work, which is held separately by the sizing band of 12 CXO platforms · 80 reporting surfaces · 6 stakeholder groups. So the twelve
+weeks are a commitment against a stated quantity of estate, starting whenever access
+arrives. That is a coherent construction, and it is the reason the deck can promise a
+fixed fee without promising a delivery date.</p></div>
+</section><section class="pg" id="scheduling">
+<h1>Question 2 · the depth and thesis of the scheduling</h1>
+<p class="lede">The deck divides the work four different ways and allocates something to
+each division. What it does not do is connect those divisions to each other, or to the
+crew. This page separates the two: first what is divided and allocated, then what is
+missing between the divisions.</p>
+
+<div class="notation"><b>Terms used on this page</b><table class="t nt"><tr><td class="nterm">person-week</td><td class="ndesc">One person working for one five-day week. It measures effort, not elapsed time: ten person-weeks is two people for five weeks or five people for two.</td></tr><tr><td class="nterm">allocation</td><td class="ndesc">The share of a working week a named person gives to this engagement. It measures availability, not output — a person at 50% is present half the week, which is not a statement about how much they finish.</td></tr><tr><td class="nterm">float</td><td class="ndesc">How long a piece of work can be delayed before it starts pushing the end date. Zero float means it is on the critical path.</td></tr><tr><td class="nterm">gate</td><td class="ndesc">A point where the client has to decide something before work continues. A gate has an owner, and it can have a duration.</td></tr></table></div>
+
+<h2>The thesis, stated in the deck's own terms</h2>
+<p>Three sentences carry it. &ldquo;We work from both sides at once&rdquo; — the two
+estates are worked in parallel, not in series. &ldquo;C&amp;P is read from Chapters 1
+and 2, not re-assessed&rdquo; — one of the two sides is a read rather than a survey, which
+is where the twelve weeks comes from. &ldquo;Ordered by what it unblocks&rdquo; — the
+roadmap the engagement produces is sequenced by dependency. The scheduling thesis is
+therefore <em>asymmetric parallel effort against a fixed window, producing a
+dependency-ordered output</em>.</p>
+
+<h2>The four divisions of work, and what is allocated to each</h2>
+<table class="t">
+<thead><tr><th>division</th><th>cut into</th><th>what is allocated to each part</th>
+<th>depth</th></tr></thead>
+<tbody>
+<tr><td><b>By estate</b></td><td>C&amp;P GTM, CXO, and the boundary between them</td>
+    <td>A method per estate: C&amp;P is read and confirmed by sample, CXO is harvested and
+        confirmed by its owners. No effort figure, no named person.</td>
+    <td><span class="lv partial">method only</span></td></tr>
+<tr><td><b>By phase</b></td><td>Three phases over six, three and three weeks</td>
+    <td>A duration and a set of activities. No crew is stated per phase, though two seats
+        start and one ends inside the phases.</td>
+    <td><span class="lv partial">duration only</span></td></tr>
+<tr><td><b>By deliverable</b></td><td>Four outcomes, numbered to the client&rsquo;s own BRD</td>
+    <td>An acceptance week and an acceptance criterion each. No effort and no owner, other
+        than one seat named as owner on two of the sample sheets.</td>
+    <td><span class="lv partial">dates and criteria</span></td></tr>
+<tr><td><b>By decision</b></td><td>Four governance decisions in the operating model</td>
+    <td>A recommended owner, who is consulted, the forum and its cadence, and an escalation
+        path. This is the most complete allocation in the deck.</td>
+    <td><span class="lv full">full RACI</span></td></tr>
+</tbody></table>
+
+<div class="find"><b>The allocation that is complete is about the client, not the engagement</b>
+<p>The decision-rights table gives four decisions an owner, a consulted list, a forum, a
+cadence and an escalation path. Nothing about how the deck&rsquo;s own twelve weeks are
+staffed is specified to anything like that resolution. The same asymmetry appears in the
+roadmap sample, where every item carries an order, a dependency, a gap it closes, a gate
+that accepts it and an Adobe owner — five attributes per row for the client&rsquo;s future
+work, against zero effort attributes per row for the engagement&rsquo;s own ten
+activities.</p></div>
+
+<h2>What is not divided</h2>
+<table class="t">
+<thead><tr><th>missing link</th><th>what it would connect</th><th>consequence</th></tr></thead>
+<tbody>
+<tr><td><b>Activity to effort</b></td><td>Each of the ten bars to a person-week figure</td>
+    <td>The crew cannot be checked against the work. 20.7 person-weeks may be
+        generous or thin; the deck gives a reader no way to tell.</td></tr>
+<tr><td><b>Activity to seat</b></td><td>Each bar to the person doing it</td>
+    <td>No seat can be shown to be over- or under-loaded in any week, and the staggered
+        start dates cannot be justified from the work.</td></tr>
+<tr><td><b>Activity to activity</b></td><td>Predecessor links between the ten bars</td>
+    <td>No critical path and no float. The claim that a missed review costs one component
+        rather than the schedule has nothing computed behind it.</td></tr>
+<tr><td><b>Deliverable to activity</b></td><td>Which bars produce which of the four outcomes</td>
+    <td>D1 and D2 are both accepted at week 6, but no bar is named as producing either.
+        The writing-up is inside the fieldwork bars or it is nowhere.</td></tr>
+</tbody></table>
+
+<h2>What the bar positions imply about load</h2>
+<p>Counting how many bars are live in each week is the only load signal the deck contains.
+It is a weak one — bars are not effort — but it is derived from the deck rather than
+assumed, and it shows an uneven profile.</p>
+<div class="scrollx"><svg viewBox="0 0 1060 232" class="chart" role="img" style="min-width:1060px"><text x="0" y="20" class="colgroup">activities running at once, by week</text><rect x="221" y="80.7" width="50" height="69.3" class="conbar norm"><title>week 1 · 2 activities live</title></rect><text x="244" y="74" class="stackval" text-anchor="middle">2</text><text x="244" y="167" class="tick" text-anchor="middle">wk 1</text><rect x="289" y="46.0" width="50" height="104.0" class="conbar norm"><title>week 2 · 3 activities live</title></rect><text x="312" y="39" class="stackval" text-anchor="middle">3</text><text x="312" y="167" class="tick" text-anchor="middle">wk 2</text><rect x="357" y="80.7" width="50" height="69.3" class="conbar norm"><title>week 3 · 2 activities live</title></rect><text x="380" y="74" class="stackval" text-anchor="middle">2</text><text x="380" y="167" class="tick" text-anchor="middle">wk 3</text><rect x="425" y="46.0" width="50" height="104.0" class="conbar norm"><title>week 4 · 3 activities live</title></rect><text x="448" y="39" class="stackval" text-anchor="middle">3</text><text x="448" y="167" class="tick" text-anchor="middle">wk 4</text><rect x="493" y="115.3" width="50" height="34.7" class="conbar thin"><title>week 5 · 1 activity live</title></rect><text x="516" y="108" class="stackval" text-anchor="middle">1</text><text x="516" y="167" class="tick" text-anchor="middle">wk 5</text><rect x="561" y="115.3" width="50" height="34.7" class="conbar thin"><title>week 6 · 1 activity live</title></rect><text x="584" y="108" class="stackval" text-anchor="middle">1</text><text x="584" y="167" class="tick" text-anchor="middle">wk 6</text><rect x="629" y="80.7" width="50" height="69.3" class="conbar norm"><title>week 7 · 2 activities live</title></rect><text x="652" y="74" class="stackval" text-anchor="middle">2</text><text x="652" y="167" class="tick" text-anchor="middle">wk 7</text><rect x="697" y="46.0" width="50" height="104.0" class="conbar norm"><title>week 8 · 3 activities live</title></rect><text x="720" y="39" class="stackval" text-anchor="middle">3</text><text x="720" y="167" class="tick" text-anchor="middle">wk 8</text><rect x="765" y="115.3" width="50" height="34.7" class="conbar thin"><title>week 9 · 1 activity live</title></rect><text x="788" y="108" class="stackval" text-anchor="middle">1</text><text x="788" y="167" class="tick" text-anchor="middle">wk 9</text><rect x="833" y="80.7" width="50" height="69.3" class="conbar norm"><title>week 10 · 2 activities live</title></rect><text x="856" y="74" class="stackval" text-anchor="middle">2</text><text x="856" y="167" class="tick" text-anchor="middle">wk 10</text><rect x="901" y="80.7" width="50" height="69.3" class="conbar norm"><title>week 11 · 2 activities live</title></rect><text x="924" y="74" class="stackval" text-anchor="middle">2</text><text x="924" y="167" class="tick" text-anchor="middle">wk 11</text><rect x="969" y="115.3" width="50" height="34.7" class="conbar thin"><title>week 12 · 1 activity live</title></rect><text x="992" y="108" class="stackval" text-anchor="middle">1</text><text x="992" y="167" class="tick" text-anchor="middle">wk 12</text><line x1="214" y1="150" x2="1030" y2="150" class="axis"/><text x="0" y="202" class="tick">Counted from the bar positions on the deck's own timeline, not from any statement of effort.</text><text x="0" y="220" class="tick">Weeks 5, 6, 9, 12 carry a single activity. The crew does not fall in those weeks.</text></svg></div><div class="legend"><b>Bars are coloured by how much is running</b><span class="lg"><i class="sw conthin"></i>one activity live</span><span class="lg"><i class="sw connorm"></i>two or more live</span></div>
+<p class="cap">Weeks 5, 6, 9, 12 carry one activity each while
+the crew stays at its stated allocation. Weeks 5 and 6 are the clearest case: the
+12-week plan holds the full crew through two weeks in which a single bar,
+component duplication and matching, is drawn. Either that activity absorbs the whole crew,
+which the deck does not say, or those weeks contain deliverable production that the
+timeline does not draw.</p>
+
+<div class="find warn"><b>The depth verdict</b>
+<p>The deck schedules at the level of <em>what happens when</em>, and it does that
+carefully — the bars are consistent with the phases, the gates fall on clean week
+boundaries, and no bar crosses a gate. It does not schedule at the level of <em>how much
+work that is and who absorbs it</em>. That is the boundary between a plan a buyer can read
+and a plan a delivery lead can run, and the deck sits on the buyer side of it
+deliberately: a fixed fee with named seats removes the buyer&rsquo;s need to audit
+effort.</p></div>
+</section><section class="pg" id="bandwidth">
+<h1>Question 3 · bandwidth, throughput and productivity</h1>
+<p class="lede">The deck makes three kinds of capacity statement and omits a fourth. It
+states how available each person is, how much of the client&rsquo;s time it consumes, and
+why it believes the team is fast. It does not state how much work a person completes in a
+week, and no activity carries an effort figure, so the first three cannot be combined into
+an answer.</p>
+
+<div class="notation"><b>Terms used on this page</b><table class="t nt"><tr><td class="nterm">allocation</td><td class="ndesc">The share of a working week a named person gives to this engagement. It measures availability, not output — a person at 50% is present half the week, which is not a statement about how much they finish.</td></tr><tr><td class="nterm">throughput</td><td class="ndesc">How much work one person converts into finished output in one calendar week. Allocation times throughput gives delivered work; allocation alone does not.</td></tr><tr><td class="nterm">person-week</td><td class="ndesc">One person working for one five-day week. It measures effort, not elapsed time: ten person-weeks is two people for five weeks or five people for two.</td></tr></table></div>
+
+<h2>Statement one · availability, stated per seat</h2>
+<p>Four seats, each with a percentage and a window. This is the deck&rsquo;s only
+quantified statement about its own capacity.</p>
+<table class="t">
+<thead><tr><th>id</th><th>seat</th><th>allocation</th><th>weeks</th><th>weeks on</th>
+<th>person-weeks</th></tr></thead>
+<tbody><tr><td class="mono">S1</td><td>Engagement Lead + Chief Architect</td><td class="num">50%</td><td class="num">1 to 12</td><td class="num">12</td><td class="num">6</td></tr><tr><td class="mono">S2</td><td>Data + Platform Engineer</td><td class="num">70%</td><td class="num">1 to 9</td><td class="num">9</td><td class="num">6.3</td></tr><tr><td class="mono">S3</td><td>Context Architect</td><td class="num">60%</td><td class="num">3 to 12</td><td class="num">10</td><td class="num">6</td></tr><tr><td class="mono">S4</td><td>GTM Analyst</td><td class="num">40%</td><td class="num">2 to 7</td><td class="num">6</td><td class="num">2.4</td></tr>
+<tr class="hi"><td></td><td><b>total</b></td><td class="num">—</td><td class="num">—</td>
+<td class="num">—</td><td class="num"><b>20.7</b></td></tr>
+</tbody></table>
+
+<div class="grid4">
+<div class="stat"><b>20.7</b><span>person-weeks of availability</span></div>
+<div class="stat"><b>2.2</b><span>people at the peak, weeks 3 to 7</span></div>
+<div class="stat"><b>1.725</b><span>people on average across the twelve weeks</span></div>
+<div class="stat"><b>40–70%</b><span>the allocation range across the four seats</span></div>
+</div>
+
+<div class="scrollx"><svg viewBox="0 0 1060 330" class="chart" role="img" style="min-width:1060px"><text x="0" y="20" class="colgroup">people on the programme, by week</text><rect x="221" y="210.0" width="50" height="40.0" class="fte sa"><title>Engagement Lead + Chief Architect · 50% in week 1</title></rect><rect x="221" y="154.0" width="50" height="56.0" class="fte de"><title>Data + Platform Engineer · 70% in week 1</title></rect><text x="244" y="147" class="stackval" text-anchor="middle">1.2</text><text x="244" y="267" class="tick" text-anchor="middle">wk 1</text><rect x="289" y="210.0" width="50" height="40.0" class="fte sa"><title>Engagement Lead + Chief Architect · 50% in week 2</title></rect><rect x="289" y="154.0" width="50" height="56.0" class="fte de"><title>Data + Platform Engineer · 70% in week 2</title></rect><rect x="289" y="122.0" width="50" height="32.0" class="fte an"><title>GTM Analyst · 40% in week 2</title></rect><text x="312" y="115" class="stackval" text-anchor="middle">1.6</text><text x="312" y="267" class="tick" text-anchor="middle">wk 2</text><rect x="357" y="210.0" width="50" height="40.0" class="fte sa"><title>Engagement Lead + Chief Architect · 50% in week 3</title></rect><rect x="357" y="154.0" width="50" height="56.0" class="fte de"><title>Data + Platform Engineer · 70% in week 3</title></rect><rect x="357" y="106.0" width="50" height="48.0" class="fte aie"><title>Context Architect · 60% in week 3</title></rect><rect x="357" y="74.0" width="50" height="32.0" class="fte an"><title>GTM Analyst · 40% in week 3</title></rect><text x="380" y="67" class="stackval" text-anchor="middle">2.2</text><text x="380" y="267" class="tick" text-anchor="middle">wk 3</text><rect x="425" y="210.0" width="50" height="40.0" class="fte sa"><title>Engagement Lead + Chief Architect · 50% in week 4</title></rect><rect x="425" y="154.0" width="50" height="56.0" class="fte de"><title>Data + Platform Engineer · 70% in week 4</title></rect><rect x="425" y="106.0" width="50" height="48.0" class="fte aie"><title>Context Architect · 60% in week 4</title></rect><rect x="425" y="74.0" width="50" height="32.0" class="fte an"><title>GTM Analyst · 40% in week 4</title></rect><text x="448" y="67" class="stackval" text-anchor="middle">2.2</text><text x="448" y="267" class="tick" text-anchor="middle">wk 4</text><rect x="493" y="210.0" width="50" height="40.0" class="fte sa"><title>Engagement Lead + Chief Architect · 50% in week 5</title></rect><rect x="493" y="154.0" width="50" height="56.0" class="fte de"><title>Data + Platform Engineer · 70% in week 5</title></rect><rect x="493" y="106.0" width="50" height="48.0" class="fte aie"><title>Context Architect · 60% in week 5</title></rect><rect x="493" y="74.0" width="50" height="32.0" class="fte an"><title>GTM Analyst · 40% in week 5</title></rect><text x="516" y="67" class="stackval" text-anchor="middle">2.2</text><text x="516" y="267" class="tick" text-anchor="middle">wk 5</text><rect x="561" y="210.0" width="50" height="40.0" class="fte sa"><title>Engagement Lead + Chief Architect · 50% in week 6</title></rect><rect x="561" y="154.0" width="50" height="56.0" class="fte de"><title>Data + Platform Engineer · 70% in week 6</title></rect><rect x="561" y="106.0" width="50" height="48.0" class="fte aie"><title>Context Architect · 60% in week 6</title></rect><rect x="561" y="74.0" width="50" height="32.0" class="fte an"><title>GTM Analyst · 40% in week 6</title></rect><text x="584" y="67" class="stackval" text-anchor="middle">2.2</text><text x="584" y="267" class="tick" text-anchor="middle">wk 6</text><rect x="629" y="210.0" width="50" height="40.0" class="fte sa"><title>Engagement Lead + Chief Architect · 50% in week 7</title></rect><rect x="629" y="154.0" width="50" height="56.0" class="fte de"><title>Data + Platform Engineer · 70% in week 7</title></rect><rect x="629" y="106.0" width="50" height="48.0" class="fte aie"><title>Context Architect · 60% in week 7</title></rect><rect x="629" y="74.0" width="50" height="32.0" class="fte an"><title>GTM Analyst · 40% in week 7</title></rect><text x="652" y="67" class="stackval" text-anchor="middle">2.2</text><text x="652" y="267" class="tick" text-anchor="middle">wk 7</text><rect x="697" y="210.0" width="50" height="40.0" class="fte sa"><title>Engagement Lead + Chief Architect · 50% in week 8</title></rect><rect x="697" y="154.0" width="50" height="56.0" class="fte de"><title>Data + Platform Engineer · 70% in week 8</title></rect><rect x="697" y="106.0" width="50" height="48.0" class="fte aie"><title>Context Architect · 60% in week 8</title></rect><text x="720" y="99" class="stackval" text-anchor="middle">1.8</text><text x="720" y="267" class="tick" text-anchor="middle">wk 8</text><rect x="765" y="210.0" width="50" height="40.0" class="fte sa"><title>Engagement Lead + Chief Architect · 50% in week 9</title></rect><rect x="765" y="154.0" width="50" height="56.0" class="fte de"><title>Data + Platform Engineer · 70% in week 9</title></rect><rect x="765" y="106.0" width="50" height="48.0" class="fte aie"><title>Context Architect · 60% in week 9</title></rect><text x="788" y="99" class="stackval" text-anchor="middle">1.8</text><text x="788" y="267" class="tick" text-anchor="middle">wk 9</text><rect x="833" y="210.0" width="50" height="40.0" class="fte sa"><title>Engagement Lead + Chief Architect · 50% in week 10</title></rect><rect x="833" y="162.0" width="50" height="48.0" class="fte aie"><title>Context Architect · 60% in week 10</title></rect><text x="856" y="155" class="stackval" text-anchor="middle">1.1</text><text x="856" y="267" class="tick" text-anchor="middle">wk 10</text><rect x="901" y="210.0" width="50" height="40.0" class="fte sa"><title>Engagement Lead + Chief Architect · 50% in week 11</title></rect><rect x="901" y="162.0" width="50" height="48.0" class="fte aie"><title>Context Architect · 60% in week 11</title></rect><text x="924" y="155" class="stackval" text-anchor="middle">1.1</text><text x="924" y="267" class="tick" text-anchor="middle">wk 11</text><rect x="969" y="210.0" width="50" height="40.0" class="fte sa"><title>Engagement Lead + Chief Architect · 50% in week 12</title></rect><rect x="969" y="162.0" width="50" height="48.0" class="fte aie"><title>Context Architect · 60% in week 12</title></rect><text x="992" y="155" class="stackval" text-anchor="middle">1.1</text><text x="992" y="267" class="tick" text-anchor="middle">wk 12</text><line x1="214" y1="112.0" x2="1030" y2="112.0" class="avgline"/><text x="206" y="116" class="axlab" text-anchor="end">average 1.725 people</text><text x="206" y="78" class="axlab" text-anchor="end">peak 2.2 people</text><line x1="214" y1="250" x2="1030" y2="250" class="axis"/><text x="0" y="300" class="tick">Each block is one seat at the allocation the deck gives it. Stack height is the crew that week.</text><text x="0" y="318" class="tick">20.7 person-weeks in total, which is the sum of the twelve stacks.</text></svg></div><div class="legend"><b>Blocks are coloured by seat</b><span class="lg"><i class="sw sa"></i>Engagement Lead + Chief Architect</span><span class="lg"><i class="sw de"></i>Data + Platform Engineer</span><span class="lg"><i class="sw aie"></i>Context Architect</span><span class="lg"><i class="sw an"></i>GTM Analyst</span></div>
+<p class="cap">The profile is a plateau, not a ramp: it climbs over two weeks as the
+context architect and analyst join, holds at 2.2 people for five weeks, then
+steps down twice as the analyst leaves after week 7 and the data engineer after week 9. The
+deck never calls the staggered starts a ramp, and never says whether a person joining in
+week 3 is at full output in week 3.</p>
+
+<h2>Statement two · the client&rsquo;s bandwidth, stated in hours</h2>
+<p>This is the more precise of the two capacity statements, and it is about Adobe rather
+than about Ruvu.</p>
+<table class="t">
+<thead><tr><th>quantity</th><th>value</th><th>what it constrains</th></tr></thead>
+<tbody>
+<tr><td>CXO stakeholder hours</td><td class="num">20</td>
+    <td>The evidence base for the whole CXO side. The deck states plainly that below this,
+        confidence drops rather than the schedule slipping.</td></tr>
+<tr><td>Stakeholder groups</td><td class="num">6</td>
+    <td>Also one of the three sizing-band counts, so it is both a capacity figure and a
+        scope figure.</td></tr>
+<tr><td>Hours per named stakeholder</td>
+    <td class="num">2 to 3</td>
+    <td>The unit ask. It is what makes the twenty-hour total checkable against a named
+        list.</td></tr>
+<tr><td>Interview window</td>
+    <td class="num">weeks 1 to 4</td>
+    <td>Batched, so the client&rsquo;s people are disturbed once.</td></tr>
+<tr><td>Review window</td>
+    <td class="num">weeks 7 to 8</td>
+    <td>Time-boxed, which is what lets a missed review cost one component.</td></tr>
+</tbody></table>
+
+<h2>Statement three · productivity, argued rather than measured</h2>
+<p>Three claims carry the productivity argument, and all three are qualitative.</p>
+<ul>
+<li><b>No learning curve.</b> The estate-harvesting, conflict-detection and matching
+methods have been run in production before, so weeks one and two are execution rather than
+research. This is a claim that the ramp is zero, made in place of stating what the ramp
+is.</li>
+<li><b>No pyramid, no hourly meter.</b> An explicit refusal of the leverage model. It
+removes the usual reason a buyer asks about utilisation, and with it the usual place a
+throughput figure would appear.</li>
+<li><b>Four seats absorb five functions.</b> The engagement lead absorbs the program-lead
+function and the context architect absorbs the business-advisor function, collapsing the
+client&rsquo;s 5-seat reference model to 4. This is a
+productivity claim in the strict sense — the same work from fewer people — and it is the
+one place the deck quantifies the claim, because the reference model gives it a
+denominator.</li>
+</ul>
+
+<div class="find warn"><b>The missing fourth statement, and what it costs</b>
+<p>Availability times throughput gives delivered work. The deck has availability
+(20.7 person-weeks) and no throughput, and none of its ten activities carries
+an effort figure. So the chain from work to people to weeks is broken at both ends: a
+reader cannot compute whether the crew fits the work, and neither can the author. The
+staffing analysis holds exactly the two missing pieces — 224 person-weeks of
+estimated effort across 60 packages, and a throughput convention of one
+person-week of output per mid-level person per calendar week — which is why the two
+documents are complementary rather than redundant.</p>
+<p>This is not automatically a defect. A fixed-fee proposal transfers effort risk to the
+vendor, and a buyer who has accepted a fixed price has no need to audit person-weeks. It
+becomes a defect at exactly one moment: when the week-4 sizing gate finds more estate than
+the band allows and a change order has to be priced. At that moment the deck needs a
+number it does not have.</p></div>
+</section><section class="pg" id="counterparts">
+<h1>Question 4a · the counterpart map</h1>
+<p class="lede">Which quantity in the deck answers to which in the staffing analysis. Two
+maps: roles first, because that is where the one hard gap is, then the parameters that
+drive the numbers.</p>
+
+<div class="notation"><b>Terms used on this page</b><table class="t nt"><tr><td class="nterm">seat</td><td class="ndesc">One named person on the engagement, as the deck counts people. The deck sells four seats; it does not sell hours.</td></tr><tr><td class="nterm">person-week</td><td class="ndesc">One person working for one five-day week. It measures effort, not elapsed time: ten person-weeks is two people for five weeks or five people for two.</td></tr><tr><td class="nterm">sizing denominator</td><td class="ndesc">The counted thing that drives how much work there is — platforms, tables, reporting surfaces, concepts. Change it and the effort changes with it.</td></tr></table></div>
+
+<h2>Seats against roles</h2>
+<div class="scrollx"><svg viewBox="0 0 896 450" class="chart" role="img" style="min-width:896px"><text x="0" y="18" class="colgroup">seat in the deck</text><text x="490" y="18" class="colgroup">role in the staffing analysis, with its person-weeks</text><rect x="0" y="46" width="300" height="40" rx="5" class="mapbox sa"/><text x="12" y="64" class="maptx">Engagement Lead + Chief Architect</text><text x="12" y="79" class="mapsub">50% of a week · weeks 1 to 12 · 6 pw</text><line x1="306" y1="66.0" x2="478" y2="66.0" class="maparrow" marker-end="url(#mapar)"/><text x="395" y="58" class="maprel" text-anchor="middle">answers to</text><rect x="490" y="46" width="386" height="19" rx="4" class="mapbox sa"/><text x="500" y="59" class="mapsub">Solution Architect · 18.7 pw</text><rect x="490" y="67" width="386" height="19" rx="4" class="mapbox co uncosted"/><text x="500" y="80" class="mapsub">Delivery Coordination · 2.3 pw · not in headcount</text><rect x="0" y="120" width="300" height="40" rx="5" class="mapbox de"/><text x="12" y="138" class="maptx">Data + Platform Engineer</text><text x="12" y="153" class="mapsub">70% of a week · weeks 1 to 9 · 6.3 pw</text><line x1="306" y1="140.0" x2="478" y2="140.0" class="maparrow" marker-end="url(#mapar)"/><text x="395" y="132" class="maprel" text-anchor="middle">answers to</text><rect x="490" y="120" width="386" height="19" rx="4" class="mapbox de"/><text x="500" y="133" class="mapsub">Data Engineer · 73.4 pw</text><rect x="490" y="141" width="386" height="19" rx="4" class="mapbox dvo"/><text x="500" y="154" class="mapsub">Platform / DevOps Engineer · 12.5 pw</text><rect x="0" y="194" width="300" height="40" rx="5" class="mapbox aie"/><text x="12" y="212" class="maptx">Context Architect</text><text x="12" y="227" class="mapsub">60% of a week · weeks 3 to 12 · 6 pw</text><line x1="306" y1="214.0" x2="478" y2="214.0" class="maparrow" marker-end="url(#mapar)"/><text x="395" y="206" class="maprel" text-anchor="middle">answers to</text><rect x="490" y="194" width="386" height="19" rx="4" class="mapbox aie"/><text x="500" y="207" class="mapsub">AI Engineer · 62.6 pw</text><rect x="0" y="268" width="300" height="40" rx="5" class="mapbox an"/><text x="12" y="286" class="maptx">GTM Analyst</text><text x="12" y="301" class="mapsub">40% of a week · weeks 2 to 7 · 2.4 pw</text><line x1="306" y1="288.0" x2="478" y2="288.0" class="maparrow" marker-end="url(#mapar)"/><text x="395" y="280" class="maprel" text-anchor="middle">answers to</text><rect x="490" y="268" width="386" height="19" rx="4" class="mapbox an"/><text x="500" y="281" class="mapsub">Analyst · 40.3 pw</text><rect x="0" y="342" width="300" height="40" rx="5" class="mapbox absent"/><text x="12" y="367" class="maptx absent">no seat in the deck</text><line x1="306" y1="362.0" x2="478" y2="362.0" class="maparrow gapline" marker-end="url(#mapgap)"/><text x="395" y="354" class="maprel bad" text-anchor="middle">unmatched</text><rect x="490" y="342" width="386" height="19" rx="4" class="mapbox sec"/><text x="500" y="355" class="mapsub">Security &amp; Governance Engineer · 16.5 pw</text><text x="0" y="438" class="tick">The unmatched row is the finding: the deck commits to data-handling work that no seat owns.</text><defs><marker id="mapar" markerWidth="8" markerHeight="8" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" class="arrowfill"/></marker><marker id="mapgap" markerWidth="8" markerHeight="8" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" class="arrowfill bad"/></marker></defs></svg></div>
+
+<table class="t">
+<thead><tr><th>seat</th><th>as the deck names it</th><th>pw</th><th>role in the analysis</th>
+<th>pw</th><th>reading</th></tr></thead>
+<tbody><tr><td class="mono">S1</td><td>Engagement Lead + Chief Architect</td><td class="num">6</td><td>Solution Architect<br>Delivery Coordination</td><td class="num">18.7<br>2.3</td><td class="sm">Both documents absorb the coordination function into a senior seat instead of staffing it. The deck folds Adobe’s program-lead seat into the engagement lead; the HTML keeps Delivery Coordination visible in the swimlane and excludes it from every headcount and cost figure. Same decision, stated explicitly in both.</td></tr><tr><td class="mono">S2</td><td>Data + Platform Engineer</td><td class="num">6.3</td><td>Data Engineer<br>Platform / DevOps Engineer</td><td class="num">73.4<br>12.5</td><td class="sm">One deck seat covers two HTML roles. In a twelve-week assessment nobody is standing up infrastructure, so the merge is reasonable; in the build the two separate because 73.4 and 12.5 person-weeks do not fit in one person.</td></tr><tr><td class="mono">S3</td><td>Context Architect</td><td class="num">6</td><td>AI Engineer</td><td class="num">62.6</td><td class="sm">The closest correspondence. The HTML’s AI Engineer owns the context layer and the model half of evaluation, which is what the deck’s Context Architect is described as doing.</td></tr><tr><td class="mono">S4</td><td>GTM Analyst</td><td class="num">2.4</td><td>Analyst</td><td class="num">40.3</td><td class="sm">Direct. Sample design, matching method and the overlap figure sit with this seat in both documents.</td></tr><tr class="bad"><td class="mono">—</td><td><i>no seat in the deck</i></td><td class="num">—</td><td>Security &amp; Governance Engineer</td><td class="num">16.5</td><td class="sm">No counterpart. The deck commits an entire appendix to data handling — a Privacy-approved extract spec in week 1, matching inside Adobe’s workspace under Adobe’s access controls, hashed keys, dated deletion, logged paths — and the week-1 activity bar carries the extract spec. No seat in the four-seat table owns any of it.</td></tr></tbody></table>
+<p class="cap">Person-weeks are not comparable across the two columns — they belong to
+different engagements — and are shown only to indicate the weight each role carries inside
+its own document.</p>
+
+<h2>Parameters against parameters</h2>
+<table class="t">
+<thead><tr><th>what it governs</th><th>in the deck</th><th>in the analysis</th>
+<th>reading</th></tr></thead>
+<tbody><tr><td><b>Sizing denominator</b></td><td>up to 12 CXO platforms, 80 reporting surfaces, 6 stakeholder groups</td><td>425 Layer 2 tables, 800 target concepts of which 160 are seeded, 4 capabilities across 5 routes to market</td><td class="sm">Same mechanism, different depth. Both size from a stated count the client is invited to correct. The analysis attaches a provenance and a response curve to each count; the deck attaches a change order to all three together.</td></tr><tr><td><b>The correction point</b></td><td>the week-4 sizing gate</td><td>the resolution register, and the sensitivity curves behind each parameter</td><td class="sm">Both documents put the correction in the open rather than absorbing it. The deck schedules a moment for it; the analysis publishes the arithmetic for it.</td></tr><tr><td><b>Route vocabulary</b></td><td>five routes to market, with X-RTM called out as its own tier</td><td>the same five: SMB, X-RTM, CORP, EDU, Channel, each with its own maturity figure</td><td class="sm">Exact agreement, independently arrived at. This is the strongest single sign that the two documents are describing one estate.</td></tr><tr><td><b>Unit of time</b></td><td>the week, throughout</td><td>the week, with a quarter-week simulation step folded up for display</td><td class="sm">Compatible. Neither document quotes a decimal week to a reader.</td></tr><tr><td><b>Client obligation</b></td><td>twenty CXO stakeholder hours, batched interviews, time-boxed reviews</td><td>six named approval gates with fixed durations and an owner each</td><td class="sm">Different halves of the same thing. The deck counts the client&rsquo;s hours and ignores approval duration; the analysis models approval duration and never counts the client&rsquo;s hours.</td></tr><tr><td><b>Absorbed coordination</b></td><td>the lead absorbs the program-lead function; the context architect absorbs the business-advisor function</td><td>Delivery Coordination stays in the swimlane, carries 2.3 person-weeks, and is excluded from every headcount and cost figure</td><td class="sm">The same decision made twice. Both documents refuse to sell a coordination seat and both say so rather than hiding the function.</td></tr><tr><td><b>Price of a person-week</b></td><td>not stated; it divides out at $17,633</td><td>a calculator input seeded at $2,500, with the ledger value left null because the onshore and offshore split is undecided</td><td class="sm">The seam that most needs attention. Both documents are internally consistent and they disagree with each other by a factor of 7.05.</td></tr><tr><td><b>Gate register</b></td><td>the data council, existing data gates, owner review, the 52-to-5 deprecation gates</td><td>G1 environment and access, G2 privacy redaction, G3 agent-publishing, G4 session-data retention, G5 definition approvals, G6 baseline metrics</td><td class="sm">No overlap in naming. A reader with both documents cannot tell whether the deck&rsquo;s week-4 sizing gate is or is not the analysis&rsquo;s G1.</td></tr></tbody></table>
+
+<h2>Quantities with no counterpart at all</h2>
+<table class="t">
+<thead><tr><th>quantity</th><th>which document has it</th><th>why the other has nothing</th></tr></thead>
+<tbody>
+<tr><td>Effort per activity</td><td>analysis only</td>
+    <td>A fixed fee does not require the buyer to see effort, so the deck has no reason to
+        publish it. The absence only bites when a change order has to be priced.</td></tr>
+<tr><td>Throughput per person per week</td><td>analysis only</td>
+    <td>The deck sells named senior people, not units of output, so it has no unit to
+        quote.</td></tr>
+<tr><td>Critical path and float</td><td>analysis only</td>
+    <td>The deck&rsquo;s twelve weeks are a commitment rather than a computed result, so
+        there is no chain to name.</td></tr>
+<tr><td>Utilisation and idle time</td><td>analysis only</td>
+    <td>&ldquo;No pyramid, no hourly meter&rdquo; is an explicit refusal of the frame in
+        which utilisation is a question.</td></tr>
+<tr><td>Fee, billing trigger, change order</td><td>deck only</td>
+    <td>The analysis stops at cost. It has no commercial layer of any kind.</td></tr>
+<tr><td>Confidence under thin evidence</td><td>deck only</td>
+    <td>The analysis varies inputs, which answers &ldquo;what if the number is
+        different&rdquo;. It has nothing for &ldquo;what if we could not find out&rdquo;.</td></tr>
+<tr><td>Named individuals</td><td>deck only</td>
+    <td>The analysis treats roles as interchangeable full-time equivalents throughout.</td></tr>
+<tr><td>Client hour budget</td><td>deck only</td>
+    <td>The analysis represents Adobe only as gate durations, never as a pool of hours that
+        could run out.</td></tr>
+</tbody></table>
+</section><section class="pg" id="gaps">
+<h1>Question 4b · the coverage matrix</h1>
+<p class="lede">Eighteen things a staffing plan can carry, scored on both documents. A
+dimension is scored <b>full</b> when the document states it and calculates with it,
+<b>partial</b> when it states it without calculating, and <b>none</b> when it does not
+address it. The scoring is deliberately coarse — the point is the shape of the two
+profiles, not a mark out of a hundred.</p>
+
+<div class="scrollx"><svg viewBox="0 0 1026 640" class="chart" role="img" style="min-width:1026px"><text x="0" y="16" class="colgroup">what a staffing plan can carry</text><rect x="302" y="24" width="120" height="20" rx="3" class="colhdr"/><text x="361" y="38" class="colname" text-anchor="middle">the deck</text><rect x="430" y="24" width="120" height="20" rx="3" class="colhdr"/><text x="489" y="38" class="colname" text-anchor="middle">the analysis</text><text x="566" y="38" class="colgroup">what that means here</text><rect x="0" y="66" width="1026" height="28" class="rowbg"/><text x="4" y="85" class="rowid">P1</text><text x="44" y="85" class="rowlab">Scope decomposition</text><rect x="312" y="72" width="98" height="15" rx="3" class="cov full"><title>Ten activity bars, four deliverables, three phases.</title></rect><text x="361" y="84" class="covlab full" text-anchor="middle">full</text><rect x="440" y="72" width="98" height="15" rx="3" class="cov full"><title>60 work packages grouped into 8 milestones.</title></rect><text x="489" y="84" class="covlab full" text-anchor="middle">full</text><text x="566" y="85" class="rowwk">both</text><rect x="0" y="96" width="1026" height="28" class="rowbg"/><text x="4" y="115" class="rowid">P2</text><text x="44" y="115" class="rowlab">Effort per unit of work</text><rect x="312" y="102" width="98" height="15" rx="3" class="cov none"><title>No activity carries an effort figure.</title></rect><text x="361" y="114" class="covlab none" text-anchor="middle">none</text><rect x="440" y="102" width="98" height="15" rx="3" class="cov full"><title>224.0 person-weeks across 60 packages, each one estimated.</title></rect><text x="489" y="114" class="covlab full" text-anchor="middle">full</text><text x="566" y="115" class="rowwk">analysis only</text><rect x="0" y="126" width="1026" height="28" class="rowbg"/><text x="4" y="145" class="rowid">P3</text><text x="44" y="145" class="rowlab">Throughput per person</text><rect x="312" y="132" width="98" height="15" rx="3" class="cov none"><title>Allocation percentages are availability, not output.</title></rect><text x="361" y="144" class="covlab none" text-anchor="middle">none</text><rect x="440" y="132" width="98" height="15" rx="3" class="cov full"><title>One mid-level person delivers one person-week per calendar week.</title></rect><text x="489" y="144" class="covlab full" text-anchor="middle">full</text><text x="566" y="145" class="rowwk">analysis only</text><rect x="0" y="156" width="1026" height="28" class="rowbg"/><text x="4" y="175" class="rowid">P4</text><text x="44" y="175" class="rowlab">Seniority and skill mix</text><rect x="312" y="162" width="98" height="15" rx="3" class="cov partial"><title>All four seats are senior. No mix, so no lever.</title></rect><text x="361" y="174" class="covlab partial" text-anchor="middle">partial</text><rect x="440" y="162" width="98" height="15" rx="3" class="cov full"><title>Junior 0.5, mid 1.0, senior 2.0 against the same base.</title></rect><text x="489" y="174" class="covlab full" text-anchor="middle">full</text><text x="566" y="175" class="rowwk">partial on one side</text><rect x="0" y="186" width="1026" height="28" class="rowbg"/><text x="4" y="205" class="rowid">P5</text><text x="44" y="205" class="rowlab">Dependency links</text><rect x="312" y="192" width="98" height="15" rx="3" class="cov partial"><title>Phase order and bar placement imply sequence. No stated predecessors.</title></rect><text x="361" y="204" class="covlab partial" text-anchor="middle">partial</text><rect x="440" y="192" width="98" height="15" rx="3" class="cov full"><title>An explicit predecessor graph over all work packages.</title></rect><text x="489" y="204" class="covlab full" text-anchor="middle">full</text><text x="566" y="205" class="rowwk">partial on one side</text><rect x="0" y="216" width="1026" height="28" class="rowbg"/><text x="4" y="235" class="rowid">P6</text><text x="44" y="235" class="rowlab">Critical path and float</text><rect x="312" y="222" width="98" height="15" rx="3" class="cov none"><title>No chain is identified and no slack figure appears.</title></rect><text x="361" y="234" class="covlab none" text-anchor="middle">none</text><rect x="440" y="222" width="98" height="15" rx="3" class="cov full"><title>A 17.23-week floor with a named critical chain and per-package float.</title></rect><text x="489" y="234" class="covlab full" text-anchor="middle">full</text><text x="566" y="235" class="rowwk">analysis only</text><rect x="0" y="246" width="1026" height="28" class="rowbg"/><text x="4" y="265" class="rowid">P7</text><text x="44" y="265" class="rowlab">Resource-constrained scheduling</text><rect x="312" y="252" width="98" height="15" rx="3" class="cov none"><title>Four seats and twelve weeks are both given, not derived.</title></rect><text x="361" y="264" class="covlab none" text-anchor="middle">none</text><rect x="440" y="252" width="98" height="15" rx="3" class="cov full"><title>Weekly discrete-event scheduling, least-slack-first, five scenarios.</title></rect><text x="489" y="264" class="covlab full" text-anchor="middle">full</text><text x="566" y="265" class="rowwk">analysis only</text><rect x="0" y="276" width="1026" height="28" class="rowbg"/><text x="4" y="295" class="rowid">P8</text><text x="44" y="295" class="rowlab">Utilisation and idle time</text><rect x="312" y="282" width="98" height="15" rx="3" class="cov none"><title>Not reported for any seat.</title></rect><text x="361" y="294" class="covlab none" text-anchor="middle">none</text><rect x="440" y="282" width="98" height="15" rx="3" class="cov full"><title>Used, idle and percentage utilisation per role in every scenario.</title></rect><text x="489" y="294" class="covlab full" text-anchor="middle">full</text><text x="566" y="295" class="rowwk">analysis only</text><rect x="0" y="306" width="1026" height="28" class="rowbg"/><text x="4" y="325" class="rowid">P9</text><text x="44" y="325" class="rowlab">Client capacity</text><rect x="312" y="312" width="98" height="15" rx="3" class="cov full"><title>20 CXO stakeholder hours across 6 groups; two to three hours each.</title></rect><text x="361" y="324" class="covlab full" text-anchor="middle">full</text><rect x="440" y="312" width="98" height="15" rx="3" class="cov none"><title>Adobe appears only as gate durations. No hour budget is carried.</title></rect><text x="489" y="324" class="covlab none" text-anchor="middle">none</text><text x="566" y="325" class="rowwk">deck only</text><rect x="0" y="336" width="1026" height="28" class="rowbg"/><text x="4" y="355" class="rowid">P10</text><text x="44" y="355" class="rowlab">Approval latency</text><rect x="312" y="342" width="98" height="15" rx="3" class="cov partial"><title>Gates are dated. Their duration and the cost of missing one are not modelled.</title></rect><text x="361" y="354" class="covlab partial" text-anchor="middle">partial</text><rect x="440" y="342" width="98" height="15" rx="3" class="cov partial"><title>Six named gates with fixed durations; one is paced by reviewer capacity.</title></rect><text x="489" y="354" class="covlab partial" text-anchor="middle">partial</text><text x="566" y="355" class="rowwk">partial on one side</text><rect x="0" y="366" width="1026" height="28" class="rowbg"/><text x="4" y="385" class="rowid">P11</text><text x="44" y="385" class="rowlab">Unit price</text><rect x="312" y="372" width="98" height="15" rx="3" class="cov partial"><title>Not stated. It divides out of the fee at $17,633 per person-week.</title></rect><text x="361" y="384" class="covlab partial" text-anchor="middle">partial</text><rect x="440" y="372" width="98" height="15" rx="3" class="cov partial"><title>A calculator input, seeded at $2,500. The ledger deliberately leaves it unset.</title></rect><text x="489" y="384" class="covlab partial" text-anchor="middle">partial</text><text x="566" y="385" class="rowwk">partial on one side</text><rect x="0" y="396" width="1026" height="28" class="rowbg"/><text x="4" y="415" class="rowid">P12</text><text x="44" y="415" class="rowlab">Commercial structure</text><rect x="312" y="402" width="98" height="15" rx="3" class="cov full"><title>$365,000 fixed, milestone billing against the gates, mutually approved change order only.</title></rect><text x="361" y="414" class="covlab full" text-anchor="middle">full</text><rect x="440" y="402" width="98" height="15" rx="3" class="cov none"><title>The calculator produces a cost. There is no price, no billing, no change trigger.</title></rect><text x="489" y="414" class="covlab none" text-anchor="middle">none</text><text x="566" y="415" class="rowwk">deck only</text><rect x="0" y="426" width="1026" height="28" class="rowbg"/><text x="4" y="445" class="rowid">P13</text><text x="44" y="445" class="rowlab">Sizing denominator</text><rect x="312" y="432" width="98" height="15" rx="3" class="cov full"><title>Up to 12 CXO platforms, 80 reporting surfaces, 6 stakeholder groups.</title></rect><text x="361" y="444" class="covlab full" text-anchor="middle">full</text><rect x="440" y="432" width="98" height="15" rx="3" class="cov full"><title>425 Layer 2 tables, 800 target concepts, 4 capabilities across 5 routes.</title></rect><text x="489" y="444" class="covlab full" text-anchor="middle">full</text><text x="566" y="445" class="rowwk">both</text><rect x="0" y="456" width="1026" height="28" class="rowbg"/><text x="4" y="475" class="rowid">P14</text><text x="44" y="475" class="rowlab">Sensitivity</text><rect x="312" y="462" width="98" height="15" rx="3" class="cov none"><title>Beyond the band, a change order. No rate, so no slope.</title></rect><text x="361" y="474" class="covlab none" text-anchor="middle">none</text><rect x="440" y="462" width="98" height="15" rx="3" class="cov full"><title>All 45 variables carry a response curve in both directions.</title></rect><text x="489" y="474" class="covlab full" text-anchor="middle">full</text><text x="566" y="475" class="rowwk">analysis only</text><rect x="0" y="486" width="1026" height="28" class="rowbg"/><text x="4" y="505" class="rowid">P15</text><text x="44" y="505" class="rowlab">Confidence and evidence quality</text><rect x="312" y="492" width="98" height="15" rx="3" class="cov full"><title>Unconfirmed assets marked, overlap band widened, calls left open.</title></rect><text x="361" y="504" class="covlab full" text-anchor="middle">full</text><rect x="440" y="492" width="98" height="15" rx="3" class="cov none"><title>Outputs are point estimates. Uncertainty sits on inputs, not on evidence.</title></rect><text x="489" y="504" class="covlab none" text-anchor="middle">none</text><text x="566" y="505" class="rowwk">deck only</text><rect x="0" y="516" width="1026" height="28" class="rowbg"/><text x="4" y="535" class="rowid">P16</text><text x="44" y="535" class="rowlab">Named individuals and continuity</text><rect x="312" y="522" width="98" height="15" rx="3" class="cov full"><title>Named at award; the team that presents does the work.</title></rect><text x="361" y="534" class="covlab full" text-anchor="middle">full</text><rect x="440" y="522" width="98" height="15" rx="3" class="cov none"><title>Roles are fungible full-time equivalents.</title></rect><text x="489" y="534" class="covlab none" text-anchor="middle">none</text><text x="566" y="535" class="rowwk">deck only</text><rect x="0" y="546" width="1026" height="28" class="rowbg"/><text x="4" y="565" class="rowid">P17</text><text x="44" y="565" class="rowlab">Coordination overhead</text><rect x="312" y="552" width="98" height="15" rx="3" class="cov partial"><title>Two functions are absorbed into senior seats. Neither is costed.</title></rect><text x="361" y="564" class="covlab partial" text-anchor="middle">partial</text><rect x="440" y="552" width="98" height="15" rx="3" class="cov full"><title>A per-package and a programme-wide drag term, both calibrated.</title></rect><text x="489" y="564" class="covlab full" text-anchor="middle">full</text><text x="566" y="565" class="rowwk">partial on one side</text><rect x="0" y="576" width="1026" height="28" class="rowbg"/><text x="4" y="595" class="rowid">P18</text><text x="44" y="595" class="rowlab">Ramp-up</text><rect x="312" y="582" width="98" height="15" rx="3" class="cov partial"><title>Two seats start late. The stagger is never called a ramp.</title></rect><text x="361" y="594" class="covlab partial" text-anchor="middle">partial</text><rect x="440" y="582" width="98" height="15" rx="3" class="cov full"><title>Half output in week one, three quarters in week two, full thereafter.</title></rect><text x="489" y="594" class="covlab full" text-anchor="middle">full</text><text x="566" y="595" class="rowwk">partial on one side</text><text x="0" y="628" class="tick">Hover a cell for the sentence in the source document that earns it that score.</text></svg></div><div class="legend"><b>Cells are coloured by how far the document carries the dimension</b><span class="lg"><i class="sw covfull"></i>full — stated and calculated with</span><span class="lg"><i class="sw covpartial"></i>partial — stated but not calculated with</span><span class="lg"><i class="sw covnone"></i>none — not addressed</span></div>
+
+<h2>The eighteen dimensions in words</h2>
+<table class="t">
+<thead><tr><th>id</th><th>dimension</th><th>the deck</th><th>the analysis</th></tr></thead>
+<tbody>
+<tr><td class="mono">P1</td><td><b>Scope decomposition</b><br><span class="sm">The unit the plan is broken into before anything is estimated.</span></td><td><span class="lv full">full</span><br><span class="sm">Ten activity bars, four deliverables, three phases.</span></td><td><span class="lv full">full</span><br><span class="sm">60 work packages grouped into 8 milestones.</span></td></tr><tr><td class="mono">P2</td><td><b>Effort per unit of work</b><br><span class="sm">How much work each unit is, independent of who does it or when.</span></td><td><span class="lv none">none</span><br><span class="sm">No activity carries an effort figure.</span></td><td><span class="lv full">full</span><br><span class="sm">224.0 person-weeks across 60 packages, each one estimated.</span></td></tr><tr><td class="mono">P3</td><td><b>Throughput per person</b><br><span class="sm">How much of that work one person converts into finished output in a week.</span></td><td><span class="lv none">none</span><br><span class="sm">Allocation percentages are availability, not output.</span></td><td><span class="lv full">full</span><br><span class="sm">One mid-level person delivers one person-week per calendar week.</span></td></tr><tr><td class="mono">P4</td><td><b>Seniority and skill mix</b><br><span class="sm">Whether people of different levels are treated as delivering different amounts.</span></td><td><span class="lv partial">partial</span><br><span class="sm">All four seats are senior. No mix, so no lever.</span></td><td><span class="lv full">full</span><br><span class="sm">Junior 0.5, mid 1.0, senior 2.0 against the same base.</span></td></tr><tr><td class="mono">P5</td><td><b>Dependency links</b><br><span class="sm">Which unit of work cannot start until which other unit finishes.</span></td><td><span class="lv partial">partial</span><br><span class="sm">Phase order and bar placement imply sequence. No stated predecessors.</span></td><td><span class="lv full">full</span><br><span class="sm">An explicit predecessor graph over all work packages.</span></td></tr><tr><td class="mono">P6</td><td><b>Critical path and float</b><br><span class="sm">Which chain sets the end date, and how much slack everything else has.</span></td><td><span class="lv none">none</span><br><span class="sm">No chain is identified and no slack figure appears.</span></td><td><span class="lv full">full</span><br><span class="sm">A 17.23-week floor with a named critical chain and per-package float.</span></td></tr><tr><td class="mono">P7</td><td><b>Resource-constrained scheduling</b><br><span class="sm">Whether the crew is derived from the work or asserted alongside it.</span></td><td><span class="lv none">none</span><br><span class="sm">Four seats and twelve weeks are both given, not derived.</span></td><td><span class="lv full">full</span><br><span class="sm">Weekly discrete-event scheduling, least-slack-first, five scenarios.</span></td></tr><tr><td class="mono">P8</td><td><b>Utilisation and idle time</b><br><span class="sm">How much of a person you pay for that the dependency order lets you use.</span></td><td><span class="lv none">none</span><br><span class="sm">Not reported for any seat.</span></td><td><span class="lv full">full</span><br><span class="sm">Used, idle and percentage utilisation per role in every scenario.</span></td></tr><tr><td class="mono">P9</td><td><b>Client capacity</b><br><span class="sm">How much of the client organisation the plan consumes, and whether it exists.</span></td><td><span class="lv full">full</span><br><span class="sm">20 CXO stakeholder hours across 6 groups; two to three hours each.</span></td><td><span class="lv none">none</span><br><span class="sm">Adobe appears only as gate durations. No hour budget is carried.</span></td></tr><tr><td class="mono">P10</td><td><b>Approval latency</b><br><span class="sm">How long a decision by the client takes, and what it holds up.</span></td><td><span class="lv partial">partial</span><br><span class="sm">Gates are dated. Their duration and the cost of missing one are not modelled.</span></td><td><span class="lv partial">partial</span><br><span class="sm">Six named gates with fixed durations; one is paced by reviewer capacity.</span></td></tr><tr><td class="mono">P11</td><td><b>Unit price</b><br><span class="sm">What one person-week costs.</span></td><td><span class="lv partial">partial</span><br><span class="sm">Not stated. It divides out of the fee at $17,633 per person-week.</span></td><td><span class="lv partial">partial</span><br><span class="sm">A calculator input, seeded at $2,500. The ledger deliberately leaves it unset.</span></td></tr><tr><td class="mono">P12</td><td><b>Commercial structure</b><br><span class="sm">Fee basis, billing trigger, and what happens when scope moves.</span></td><td><span class="lv full">full</span><br><span class="sm">$365,000 fixed, milestone billing against the gates, mutually approved change order only.</span></td><td><span class="lv none">none</span><br><span class="sm">The calculator produces a cost. There is no price, no billing, no change trigger.</span></td></tr><tr><td class="mono">P13</td><td><b>Sizing denominator</b><br><span class="sm">The counted thing that drives how much work there is.</span></td><td><span class="lv full">full</span><br><span class="sm">Up to 12 CXO platforms, 80 reporting surfaces, 6 stakeholder groups.</span></td><td><span class="lv full">full</span><br><span class="sm">425 Layer 2 tables, 800 target concepts, 4 capabilities across 5 routes.</span></td></tr><tr><td class="mono">P14</td><td><b>Sensitivity</b><br><span class="sm">How the answer moves when one of those counts moves.</span></td><td><span class="lv none">none</span><br><span class="sm">Beyond the band, a change order. No rate, so no slope.</span></td><td><span class="lv full">full</span><br><span class="sm">All 45 variables carry a response curve in both directions.</span></td></tr><tr><td class="mono">P15</td><td><b>Confidence and evidence quality</b><br><span class="sm">What the plan produces when the evidence is thinner than hoped.</span></td><td><span class="lv full">full</span><br><span class="sm">Unconfirmed assets marked, overlap band widened, calls left open.</span></td><td><span class="lv none">none</span><br><span class="sm">Outputs are point estimates. Uncertainty sits on inputs, not on evidence.</span></td></tr><tr><td class="mono">P16</td><td><b>Named individuals and continuity</b><br><span class="sm">Whether the people are interchangeable or specific.</span></td><td><span class="lv full">full</span><br><span class="sm">Named at award; the team that presents does the work.</span></td><td><span class="lv none">none</span><br><span class="sm">Roles are fungible full-time equivalents.</span></td></tr><tr><td class="mono">P17</td><td><b>Coordination overhead</b><br><span class="sm">The cost of people having to agree with each other.</span></td><td><span class="lv partial">partial</span><br><span class="sm">Two functions are absorbed into senior seats. Neither is costed.</span></td><td><span class="lv full">full</span><br><span class="sm">A per-package and a programme-wide drag term, both calibrated.</span></td></tr><tr><td class="mono">P18</td><td><b>Ramp-up</b><br><span class="sm">That a person joining is not immediately at full output.</span></td><td><span class="lv partial">partial</span><br><span class="sm">Two seats start late. The stagger is never called a ramp.</span></td><td><span class="lv full">full</span><br><span class="sm">Half output in week one, three quarters in week two, full thereafter.</span></td></tr>
+</tbody></table>
+
+<h2>The shape of the two profiles</h2>
+<div class="grid4">
+<div class="stat"><b>6</b><span>dimensions the deck carries fully</span></div>
+<div class="stat"><b>12</b><span>the analysis carries fully</span></div>
+<div class="stat"><b>4</b><span>the deck has and the analysis does not</span></div>
+<div class="stat"><b>6</b><span>the analysis has and the deck does not</span></div>
+</div>
+
+<div class="find"><b>The profiles are close to complementary, which is the useful result</b>
+<p>Six of the eighteen dimensions are covered by one document and absent from the other,
+in both directions. The deck is strong exactly where a buyer looks — price, commercial
+terms, client obligation, named people, what happens when the evidence is thin — and empty
+where a delivery lead looks. The analysis is the mirror image. Only one dimension,
+approval latency, is partial on both sides, and only that one is genuinely under-covered by
+the pair taken together: the deck dates its gates without costing a slip, and the analysis
+gives its gates durations without ever asking whether the client has the hours to clear
+them.</p></div>
+</section><section class="pg" id="findings">
+<h1>Findings</h1>
+<p class="lede">Eleven, ordered by how much they would change if someone acted on them.
+Each one names the dimensions from the coverage matrix that it rests on, so it can be
+traced back to the evidence rather than taken on assertion.</p>
+
+<h2>The two documents at a glance</h2>
+<div class="scrollx"><svg viewBox="0 0 1060 300" class="chart" role="img" style="min-width:1060px"><text x="0" y="18" class="colgroup">the deck</text><text x="232" y="18" class="colgroup">against the staffing analysis, on a shared scale per row</text><text x="0" y="58" class="rowlab">Elapsed weeks</text><rect x="232" y="46" width="292.5" height="13" rx="2" class="cmp deck"/><text x="533" y="57" class="cmpval">12 weeks</text><rect x="232" y="66" width="420.0" height="13" rx="2" class="cmp html"/><text x="660" y="77" class="cmpval">17 weeks 1 day at the unconstrained floor</text><text x="0" y="114" class="rowlab">Effort</text><rect x="232" y="102" width="38.8" height="13" rx="2" class="cmp deck"/><text x="279" y="113" class="cmpval">20.7 person-weeks</text><rect x="232" y="122" width="420.0" height="13" rx="2" class="cmp html"/><text x="660" y="133" class="cmpval">224 person-weeks</text><text x="0" y="170" class="rowlab">Crew at its peak</text><rect x="232" y="158" width="184.8" height="13" rx="2" class="cmp deck"/><text x="425" y="169" class="cmpval">2.2 people</text><rect x="232" y="178" width="420.0" height="13" rx="2" class="cmp html"/><text x="660" y="189" class="cmpval">5 people, smallest-crew scenario</text><text x="0" y="226" class="rowlab">Units of work</text><rect x="232" y="214" width="70.0" height="13" rx="2" class="cmp deck"/><text x="310" y="225" class="cmpval">10 activity bars</text><rect x="232" y="234" width="420.0" height="13" rx="2" class="cmp html"/><text x="660" y="245" class="cmpval">60 work packages</text><text x="0" y="288" class="tick">Each row is scaled to its own larger value, so bar lengths compare within a row and never across rows.</text></svg></div><div class="legend"><b>Bars are coloured by document</b><span class="lg"><i class="sw cmpdeck"></i>Chapter 3 deck</span><span class="lg"><i class="sw cmphtml"></i>staffing analysis</span></div>
+
+<h2>The findings</h2>
+
+<div class="fbox ">
+  <div class="fhead"><span class="fid">F1</span>
+    <span class="ftitle">These are two different engagements, so the totals must not be compared</span>
+    <span class="ftag context">read first</span></div>
+  <p>The deck prices assessment of the CXO and C&P GTM estates. The HTML sizes BRD Chapters 1-2 · Deliverable 1 (BOM 1-5) and Deliverable 2 (BOM 1-5). One is the assessment that decides what to build; the other is the build. The HTML carries 224.0 person-weeks against the deck’s 20.7, a factor of 10.8. Any sentence that sets those two numbers side by side as rival estimates is wrong. What is worth comparing is the method each uses and the seams where the two engagements have to agree.</p>
+  
+</div>
+<div class="fbox warn">
+  <div class="fhead"><span class="fid">F2</span>
+    <span class="ftitle">The implied unit price differs by a factor of seven</span>
+    <span class="ftag high">act on this</span></div>
+  <p>The deck states a fixed fee of $365,000 and a crew that totals 20.7 person-weeks. Dividing gives $17,633 per person-week, or $16,425 at the bundled price. The HTML seeds its calculator at $2,500 per person-week and leaves the ledger’s unit rate deliberately unset, because the onshore and offshore split has not been decided. The ratio between the two is 7.05. Both can be right — four named senior people on a twelve-week assessment is not the same purchase as a blended build crew — but if one rate card has to cover both chapters, this is the number that has to be reconciled before either document is filed.</p>
+  <div class="fdims">rests on <span class="chip">P11</span></div>
+</div>
+<div class="fbox warn">
+  <div class="fhead"><span class="fid">F3</span>
+    <span class="ftitle">The deck has no seat that owns its own data-handling commitments</span>
+    <span class="ftag high">act on this</span></div>
+  <p>Appendix A2 commits to a Privacy-approved extract spec before any data moves, matching confined to Adobe’s workspace under Adobe’s access controls, hashed match keys, working tables with a deletion date set at creation, and work through logged paths. The week-1 activity bar carries "extract spec to Privacy". None of the four seats is a security or governance seat. The HTML spends 16.5 person-weeks, 7.4% of its total, on a Security and Governance Engineer. The exposure is not mainly the money; it is that a procurement or privacy reviewer will ask which named individual signs these commitments, and the deck answers with four seats that are all something else.</p>
+  <div class="fdims">rests on <span class="chip">P1</span></div>
+</div>
+<div class="fbox warn">
+  <div class="fhead"><span class="fid">F4</span>
+    <span class="ftitle">Time and crew are both fixed, so scope is the only thing left to move</span>
+    <span class="ftag high">act on this</span></div>
+  <p>Twelve weeks and four seats are both given. The HTML’s entire Phase C exists because that pair cannot both be fixed for free: it runs five scenarios, each holding a different thing constant, and reports what the others do in response. The deck resolves the same tension commercially instead — a stated sizing band, a week-4 gate that re-sizes, and a change order for anything beyond. That is a defensible posture for a fixed-fee assessment. Its cost is that the deck cannot answer "what would eight weeks look like", and that the change order it promises has no unit price attached to it.</p>
+  <div class="fdims">rests on <span class="chip">P7</span><span class="chip">P12</span><span class="chip">P14</span></div>
+</div>
+<div class="fbox warn">
+  <div class="fhead"><span class="fid">F5</span>
+    <span class="ftitle">The deck states availability, not throughput, so its own crew cannot be checked</span>
+    <span class="ftag high">act on this</span></div>
+  <p>Four seats at 40 to 70 per cent over stated windows give 20.7 person-weeks of availability. Nothing states how much of an activity one person finishes in a week, and no activity carries an effort estimate. Effort divided by throughput is the step that turns a crew into a duration, and neither of its two inputs is present. The consequence is narrow but real: a reader cannot test whether 20.7 person-weeks is enough for the ten activities, only whether it feels like enough.</p>
+  <div class="fdims">rests on <span class="chip">P2</span><span class="chip">P3</span></div>
+</div>
+<div class="fbox ">
+  <div class="fhead"><span class="fid">F6</span>
+    <span class="ftitle">The deck applies dependency thinking to its output but not to its own process</span>
+    <span class="ftag medium">worth resolving</span></div>
+  <p>Sample S3 gives every roadmap item an order, a dependency, a gap it closes and a gate that accepts it. That is a properly sequenced plan — for the client’s future work. The engagement’s own ten activities have start and end weeks and an implied phase order, but no stated predecessors. So the claim that "a missed review slips that one component and leaves the twelve weeks intact" is asserted rather than computed: there is no float figure behind it. The HTML computes float for every package and names the chain that sets the end date.</p>
+  <div class="fdims">rests on <span class="chip">P5</span><span class="chip">P6</span></div>
+</div>
+<div class="fbox ">
+  <div class="fhead"><span class="fid">F7</span>
+    <span class="ftitle">The HTML has no model of client capacity, which is the deck’s primary named risk</span>
+    <span class="ftag medium">worth resolving</span></div>
+  <p>The deck budgets 20 CXO stakeholder hours across 6 groups, two to three hours per named person, interviews batched into weeks 1 to 4 and reviews time-boxed into weeks 7 to 8. The HTML represents Adobe only as six approval gates with fixed durations and an owner each. It has no variable for how many Adobe hours the build consumes, so it cannot be asked whether Adobe has the people — which for a 224 person-week programme is a larger question than it is for a twelve-week assessment.</p>
+  <div class="fdims">rests on <span class="chip">P9</span><span class="chip">P10</span></div>
+</div>
+<div class="fbox ">
+  <div class="fhead"><span class="fid">F8</span>
+    <span class="ftitle">The HTML has no commercial layer</span>
+    <span class="ftag medium">worth resolving</span></div>
+  <p>Fixed fee, milestone billing against gates, the change-order threshold, the statement that no platform or compute cost passes through, and the $25,000 credit if an adjacent chapter is awarded — none of these has a counterpart. The HTML’s calculator produces a cost: person-weeks times a rate. Turning that into something a buyer can sign needs a fee basis, a billing trigger and a rule for what happens when the sizing band is exceeded. The deck already has all three, and they are transferable.</p>
+  <div class="fdims">rests on <span class="chip">P12</span></div>
+</div>
+<div class="fbox ">
+  <div class="fhead"><span class="fid">F9</span>
+    <span class="ftitle">The HTML has no confidence model, and confidence is how the deck degrades</span>
+    <span class="ftag medium">worth resolving</span></div>
+  <p>The deck’s central mechanic is that thin access does not break the deliverable structure, it lowers confidence: unconfirmed assets are marked unconfirmed, the overlap band widens, and calls without evidence stay open rather than being closed on inference. Its own sample sheet states overlap as a range with a stated match confidence per tier. The HTML produces point estimates with sensitivity analysis around the inputs. Sensitivity answers "what if the number is different"; the deck’s mechanic answers "what if we could not find out". They are not the same question and the HTML only asks the first.</p>
+  <div class="fdims">rests on <span class="chip">P15</span></div>
+</div>
+<div class="fbox good">
+  <div class="fhead"><span class="fid">F10</span>
+    <span class="ftitle">Where the two documents agree, they agree unusually strongly</span>
+    <span class="ftag strength">protect this</span></div>
+  <p>Both absorb the coordination role rather than staffing it, and both say so out loud. The deck collapses a 5-seat reference model to four, naming which seat absorbs which function. The HTML keeps Delivery Coordination in the swimlane, states that it is real work, and excludes it from every headcount and cost figure. Both also size from a stated denominator that the client is invited to correct at a gate, and both use the same five-route vocabulary. That shared shape is worth protecting: it is what makes the two documents readable as one programme rather than two vendors.</p>
+  <div class="fdims">rests on <span class="chip">P13</span><span class="chip">P17</span></div>
+</div>
+<div class="fbox ">
+  <div class="fhead"><span class="fid">F11</span>
+    <span class="ftitle">The gate registers do not share a vocabulary</span>
+    <span class="ftag medium">worth resolving</span></div>
+  <p>The deck attaches its roadmap to Adobe’s existing machinery: the 52-to-5 deprecation plan, the data council, existing data gates, owner review. The HTML names six gates by approving body — Adobe IT, Adobe Privacy, Adobe IT Security, the AI Council, RTM owners, the CoE — with a duration each. Neither register mentions the other. Filed together, a reader sees two unrelated sets of gates for one programme, and no way to tell whether the deck’s week-4 sizing gate is or is not the HTML’s environment and access gate.</p>
+  <div class="fdims">rests on <span class="chip">P10</span></div>
+</div>
+
+<h2>What is not a finding</h2>
+<p>Three things look like discrepancies and are not, and it is worth recording why so they
+do not get raised twice.</p>
+<ul>
+<li><b>The effort totals differ by a factor of 10.8.</b>
+Different engagements. See the first finding.</li>
+<li><b>The deck mentions owner review at weeks 7 to 8, at week 9, and as a gate.</b> These
+are consistent: the review <em>activity</em> runs in weeks 7 and 8, the review
+<em>decision</em> lands at the end of week 9, and the deliverable that depends on it is
+accepted at week 9. The one-week gap between the activity ending and the decision landing
+is the turnaround, and it is drawn correctly on the slide.</li>
+<li><b>One deck seat covers two analysis roles.</b> A twelve-week assessment stands up no
+infrastructure, so merging data engineering and platform work into a single seat is
+proportionate. It would not be proportionate in the build, and the analysis separates
+them there.</li>
+</ul>
+</section></main>
+<script>
+const pages=[...document.querySelectorAll('.pg')].map(p=>p.id);
+function show(id,push){
+  if(!pages.includes(id)) id=pages[0];
+  document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id===id));
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.p===id));
+  window.scrollTo(0,0);
+  if(push){ try{ history.replaceState(null,'','#'+id); }catch(e){} }
+}
+document.querySelectorAll('#nav a').forEach(a=>a.onclick=e=>{e.preventDefault();show(a.dataset.p,1);});
+let start=pages[0];
+try{ if(location.hash) start=location.hash.slice(1); }catch(e){}
+show(start,0);
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='BUTTON') return;
+  const cur=pages.findIndex(p=>document.getElementById(p).classList.contains('on'));
+  if(e.key==='ArrowDown'||e.key==='ArrowRight'){e.preventDefault();show(pages[Math.min(cur+1,pages.length-1)],1);}
+  if(e.key==='ArrowUp'||e.key==='ArrowLeft'){e.preventDefault();show(pages[Math.max(cur-1,0)],1);}
+});
+</script></body></html>

@@ -1,0 +1,1385 @@
+{
+ "_meta": {
+  "phase": "B — unconstrained spine",
+  "model": "Dependency order and Adobe gates only. No headcount ceiling, no deadline.",
+  "duration_rule": "max(role person-weeks) / max useful concurrency",
+  "review_floor_weeks": 5.12
+ },
+ "floor_weeks": 17.23,
+ "critical_path": [
+  "WP-M1",
+  "WP-M2",
+  "WP-1.1c",
+  "WP-1.1d",
+  "WP-1.1h"
+ ],
+ "zero_float": [
+  "WP-M1",
+  "WP-M2",
+  "WP-1.1c",
+  "WP-1.1d",
+  "WP-1.1h"
+ ],
+ "milestones": [
+  {
+   "id": "M0",
+   "name": "Access granted and the estate understood",
+   "why": "Nothing can be built until the team can reach Adobe systems and has walked the existing platform. This milestone buys the right to start.",
+   "exit": "Adobe environment reachable, the estate walked end to end, gate calendar agreed.",
+   "wps": [
+    "WP-M1",
+    "WP-M2",
+    "WP-M3"
+   ],
+   "effort_pw": 6.2,
+   "value_score": 12,
+   "value_density": 1.935,
+   "start": 2.0,
+   "finish": 3.75,
+   "critical_wps": [
+    "WP-M1",
+    "WP-M2"
+   ],
+   "gated": [
+    "G1"
+   ]
+  },
+  {
+   "id": "M1",
+   "name": "Architecture endorsed and target state specified",
+   "why": "The verdict Adobe asked for, plus the blueprint everything else builds against.",
+   "exit": "Endorse-or-critique verdict issued; target-state architecture and L2 gap estimate accepted.",
+   "wps": [
+    "WP-1.1a",
+    "WP-1.1b",
+    "WP-1.1c",
+    "WP-1.2a",
+    "WP-2.3a"
+   ],
+   "effort_pw": 13.5,
+   "value_score": 20,
+   "value_density": 1.481,
+   "start": 3.25,
+   "finish": 5.5,
+   "critical_wps": [
+    "WP-1.1c"
+   ],
+   "gated": []
+  },
+  {
+   "id": "M2",
+   "name": "One governed answer, end to end",
+   "why": "A real question reaches governed data through the front door, under the asking user's own permissions, and comes back with a citation. This is the milestone that proves the architecture rather than describing it.",
+   "exit": "One question answered through Copilot via MCP against L2/L3, identity carried through, RBAC enforced at the data.",
+   "wps": [
+    "WP-1.3b",
+    "WP-2.3b",
+    "WP-2.3c",
+    "WP-2.3d",
+    "WP-2.3e",
+    "WP-1.1i"
+   ],
+   "effort_pw": 18.0,
+   "value_score": 22,
+   "value_density": 1.222,
+   "start": 2.75,
+   "finish": 9.25,
+   "critical_wps": [],
+   "gated": []
+  },
+  {
+   "id": "M3",
+   "name": "The acceptance test exists and can be run",
+   "why": "The live bar becomes measurable instead of aspirational. Nothing can be called done before this exists, because \"done\" is defined by it.",
+   "exit": "Harness runs a versioned test set and reports accuracy, P95 latency, cost and RBAC violations against an approved answer key.",
+   "wps": [
+    "WP-1.4a",
+    "WP-1.4b",
+    "WP-1.4c",
+    "WP-1.4d",
+    "WP-1.4e",
+    "WP-1.5b"
+   ],
+   "effort_pw": 16.2,
+   "value_score": 22,
+   "value_density": 1.358,
+   "start": 2.75,
+   "finish": 6.85,
+   "critical_wps": [],
+   "gated": [
+    "G5",
+    "G6"
+   ]
+  },
+  {
+   "id": "M4",
+   "name": "Context layer agent-ready",
+   "why": "Concepts carry owners, freshness and conflict state, and nothing sensitive reaches a draft row.",
+   "exit": "Redaction runs upstream of drafting; conflict and staleness detection live; concepts reaching owner-approved status at review throughput.",
+   "wps": [
+    "WP-1.2b",
+    "WP-1.2c",
+    "WP-1.2d",
+    "WP-1.2e",
+    "WP-1.2f",
+    "WP-1.3a",
+    "WP-1.3d"
+   ],
+   "effort_pw": 31.7,
+   "value_score": 23,
+   "value_density": 0.726,
+   "start": 4.0,
+   "finish": 13.33,
+   "critical_wps": [],
+   "gated": [
+    "G2",
+    "G5"
+   ]
+  },
+  {
+   "id": "M5",
+   "name": "Capabilities packaged",
+   "why": "Four skills built once behind one entry point, with the artifacts they produce and the surfaces users actually read.",
+   "exit": "All four skills invocable through the orchestrator, artifact generators working, first human-eval round complete.",
+   "wps": [
+    "WP-2.1a",
+    "WP-2.1b",
+    "WP-2.1c",
+    "WP-2.1d",
+    "WP-2.1e",
+    "WP-2.1f",
+    "WP-2.1g",
+    "WP-1.4f"
+   ],
+   "effort_pw": 30.5,
+   "value_score": 22,
+   "value_density": 0.721,
+   "start": 4.75,
+   "finish": 13.75,
+   "critical_wps": [],
+   "gated": [
+    "G5"
+   ]
+  },
+  {
+   "id": "M6",
+   "name": "Governed operations",
+   "why": "Every session traced, every claim checked against a source, cost bounded, and the security evidence Adobe needs in order to publish.",
+   "exit": "Sentinel receiving telemetry, citation validation live, cost ceiling enforced, agent published through Adobe.",
+   "wps": [
+    "WP-1.3c",
+    "WP-2.3f",
+    "WP-2.3g",
+    "WP-2.4a",
+    "WP-2.4b",
+    "WP-2.4c",
+    "WP-2.4d",
+    "WP-2.4e",
+    "WP-2.5a",
+    "WP-2.5b"
+   ],
+   "effort_pw": 27.3,
+   "value_score": 29,
+   "value_density": 1.062,
+   "start": 2.75,
+   "finish": 11.25,
+   "critical_wps": [],
+   "gated": [
+    "G3",
+    "G4"
+   ]
+  },
+  {
+   "id": "M7",
+   "name": "Every capability certified on every route to market",
+   "why": "Every capability certified on every RTM, hubs replicable from a template, the data foundation closed out and the consolidation path written.",
+   "exit": "All skill-RTM pairs pass the live bar; L2 targets met for Channel, CORP and EDU; hub blueprint portable; consolidation roadmap accepted.",
+   "wps": [
+    "WP-1.1d",
+    "WP-1.1e",
+    "WP-1.1f",
+    "WP-1.1g",
+    "WP-1.1h",
+    "WP-2.1h",
+    "WP-2.1i",
+    "WP-2.2a",
+    "WP-2.2b",
+    "WP-2.2c",
+    "WP-2.2d",
+    "WP-2.2e",
+    "WP-1.5a",
+    "WP-1.5c",
+    "WP-2.5c"
+   ],
+   "effort_pw": 82.9,
+   "value_score": 36,
+   "value_density": 0.434,
+   "start": 3.75,
+   "finish": 17.23,
+   "critical_wps": [
+    "WP-1.1d",
+    "WP-1.1h"
+   ],
+   "gated": [
+    "G5"
+   ]
+  }
+ ],
+ "branches": [
+  {
+   "id": "WP-M3",
+   "name": "Governance and gate calendar",
+   "milestone": "M0",
+   "start": 2.75,
+   "finish": 3.75,
+   "float": 13.48,
+   "merges_into": "M0 exit"
+  },
+  {
+   "id": "WP-1.3b",
+   "name": "RBAC enforcement validation",
+   "milestone": "M2",
+   "start": 2.75,
+   "finish": 3.75,
+   "float": 1.73,
+   "merges_into": "WP-1.3c · M6"
+  },
+  {
+   "id": "WP-1.4a",
+   "name": "Evaluation harness engine",
+   "milestone": "M3",
+   "start": 2.75,
+   "finish": 4.25,
+   "float": 8.73,
+   "merges_into": "WP-2.2e · M7"
+  },
+  {
+   "id": "WP-2.4e",
+   "name": "Cost telemetry from system tables",
+   "milestone": "M6",
+   "start": 2.75,
+   "finish": 3.5,
+   "float": 13.73,
+   "merges_into": "M6 exit"
+  },
+  {
+   "id": "WP-1.1a",
+   "name": "Endorse-or-critique verdict matrix",
+   "milestone": "M1",
+   "start": 3.25,
+   "finish": 4.25,
+   "float": 10.73,
+   "merges_into": "WP-1.1i · M2"
+  },
+  {
+   "id": "WP-1.2a",
+   "name": "Context-layer validation and benchmarking",
+   "milestone": "M1",
+   "start": 3.25,
+   "finish": 4.0,
+   "float": 3.9,
+   "merges_into": "WP-1.2b · M4"
+  },
+  {
+   "id": "WP-1.5b",
+   "name": "Baseline intake",
+   "milestone": "M3",
+   "start": 3.25,
+   "finish": 4.75,
+   "float": 11.48,
+   "merges_into": "WP-1.5a · M7"
+  },
+  {
+   "id": "WP-2.3a",
+   "name": "Copilot PoC review and verdict",
+   "milestone": "M1",
+   "start": 3.25,
+   "finish": 3.75,
+   "float": 1.73,
+   "merges_into": "WP-2.3b · M2"
+  },
+  {
+   "id": "WP-1.1e",
+   "name": "Layer 2 build-out — CORP",
+   "milestone": "M7",
+   "start": 3.75,
+   "finish": 6.31,
+   "float": 3.68,
+   "merges_into": "M7 exit"
+  },
+  {
+   "id": "WP-1.1f",
+   "name": "Layer 2 build-out — EDU",
+   "milestone": "M7",
+   "start": 3.75,
+   "finish": 6.31,
+   "float": 3.68,
+   "merges_into": "M7 exit"
+  },
+  {
+   "id": "WP-1.1g",
+   "name": "L2 final validation — SMB and X-RTM",
+   "milestone": "M7",
+   "start": 3.75,
+   "finish": 8.0,
+   "float": 9.23,
+   "merges_into": "M7 exit"
+  },
+  {
+   "id": "WP-1.3c",
+   "name": "IT Security evidence package",
+   "milestone": "M6",
+   "start": 3.75,
+   "finish": 6.25,
+   "float": 8.73,
+   "merges_into": "WP-2.5c · M7"
+  },
+  {
+   "id": "WP-2.3b",
+   "name": "Databricks MCP connectors",
+   "milestone": "M2",
+   "start": 3.75,
+   "finish": 4.75,
+   "float": 1.73,
+   "merges_into": "WP-2.1a · M5"
+  },
+  {
+   "id": "WP-1.2b",
+   "name": "Context repository schema refinement",
+   "milestone": "M4",
+   "start": 4.0,
+   "finish": 5.0,
+   "float": 3.9,
+   "merges_into": "M4 exit"
+  },
+  {
+   "id": "WP-1.2f",
+   "name": "Source-team onboarding",
+   "milestone": "M4",
+   "start": 4.0,
+   "finish": 4.75,
+   "float": 12.48,
+   "merges_into": "M4 exit"
+  },
+  {
+   "id": "WP-2.2a",
+   "name": "Hub template definition",
+   "milestone": "M7",
+   "start": 4.0,
+   "finish": 4.75,
+   "float": 9.48,
+   "merges_into": "M7 exit"
+  },
+  {
+   "id": "WP-1.1b",
+   "name": "Target-state architecture blueprint",
+   "milestone": "M1",
+   "start": 4.25,
+   "finish": 5.5,
+   "float": 10.73,
+   "merges_into": "WP-1.1i · M2"
+  },
+  {
+   "id": "WP-1.4b",
+   "name": "Test-question generator and versioned sets",
+   "milestone": "M3",
+   "start": 4.25,
+   "finish": 5.25,
+   "float": 10.38,
+   "merges_into": "M3 exit"
+  },
+  {
+   "id": "WP-1.4d",
+   "name": "Accuracy, latency and cost scoring",
+   "milestone": "M3",
+   "start": 4.25,
+   "finish": 6.75,
+   "float": 8.73,
+   "merges_into": "WP-2.1i · M7"
+  },
+  {
+   "id": "WP-1.4e",
+   "name": "RBAC test suite",
+   "milestone": "M3",
+   "start": 4.25,
+   "finish": 5.0,
+   "float": 10.48,
+   "merges_into": "WP-2.1i · M7"
+  },
+  {
+   "id": "WP-1.5a",
+   "name": "Target-setting framework",
+   "milestone": "M7",
+   "start": 4.75,
+   "finish": 5.75,
+   "float": 11.48,
+   "merges_into": "M7 exit"
+  },
+  {
+   "id": "WP-2.1a",
+   "name": "Skill framework and scaffold",
+   "milestone": "M5",
+   "start": 4.75,
+   "finish": 5.75,
+   "float": 1.73,
+   "merges_into": "WP-2.1h · M7"
+  },
+  {
+   "id": "WP-2.2c",
+   "name": "Hub exemplar builds",
+   "milestone": "M7",
+   "start": 4.75,
+   "finish": 5.75,
+   "float": 9.48,
+   "merges_into": "M7 exit"
+  },
+  {
+   "id": "WP-2.3c",
+   "name": "Intent-routing orchestrator",
+   "milestone": "M2",
+   "start": 4.75,
+   "finish": 6.75,
+   "float": 6.23,
+   "merges_into": "WP-2.2b · M7"
+  },
+  {
+   "id": "WP-2.3e",
+   "name": "Identity pass-through end to end",
+   "milestone": "M2",
+   "start": 4.75,
+   "finish": 5.5,
+   "float": 11.73,
+   "merges_into": "M2 exit"
+  },
+  {
+   "id": "WP-1.2c",
+   "name": "Cross-functional ingestion connectors",
+   "milestone": "M4",
+   "start": 5.0,
+   "finish": 8.0,
+   "float": 3.9,
+   "merges_into": "M4 exit"
+  },
+  {
+   "id": "WP-1.2d",
+   "name": "Curation and review workflow",
+   "milestone": "M4",
+   "start": 5.0,
+   "finish": 5.67,
+   "float": 6.23,
+   "merges_into": "M4 exit"
+  },
+  {
+   "id": "WP-1.3a",
+   "name": "Sensitive-information detection and redaction",
+   "milestone": "M4",
+   "start": 5.0,
+   "finish": 6.25,
+   "float": 10.48,
+   "merges_into": "M4 exit"
+  },
+  {
+   "id": "WP-1.4c",
+   "name": "Answer-key authoring",
+   "milestone": "M3",
+   "start": 5.25,
+   "finish": 6.85,
+   "float": 10.38,
+   "merges_into": "M3 exit"
+  },
+  {
+   "id": "WP-1.1i",
+   "name": "L3/L4 agent-ready views",
+   "milestone": "M2",
+   "start": 5.5,
+   "finish": 6.5,
+   "float": 10.73,
+   "merges_into": "M2 exit"
+  },
+  {
+   "id": "WP-2.1b",
+   "name": "Pipeline and bookings skill",
+   "milestone": "M5",
+   "start": 5.75,
+   "finish": 8.75,
+   "float": 1.73,
+   "merges_into": "WP-2.1h · M7"
+  },
+  {
+   "id": "WP-2.1c",
+   "name": "Retention risk skill",
+   "milestone": "M5",
+   "start": 5.75,
+   "finish": 8.75,
+   "float": 1.73,
+   "merges_into": "WP-2.1h · M7"
+  },
+  {
+   "id": "WP-2.1d",
+   "name": "Accounts and briefing skill",
+   "milestone": "M5",
+   "start": 5.75,
+   "finish": 8.75,
+   "float": 1.73,
+   "merges_into": "WP-2.1h · M7"
+  },
+  {
+   "id": "WP-2.1e",
+   "name": "Analyst operations skill",
+   "milestone": "M5",
+   "start": 5.75,
+   "finish": 7.25,
+   "float": 3.23,
+   "merges_into": "WP-2.1h · M7"
+  },
+  {
+   "id": "WP-2.1f",
+   "name": "Artifact generators",
+   "milestone": "M5",
+   "start": 5.75,
+   "finish": 7.25,
+   "float": 9.98,
+   "merges_into": "M5 exit"
+  },
+  {
+   "id": "WP-2.2d",
+   "name": "Portable implementation blueprint",
+   "milestone": "M7",
+   "start": 5.75,
+   "finish": 7.75,
+   "float": 9.48,
+   "merges_into": "M7 exit"
+  },
+  {
+   "id": "WP-2.2e",
+   "name": "Hub readiness acceptance tests",
+   "milestone": "M7",
+   "start": 5.75,
+   "finish": 6.5,
+   "float": 10.73,
+   "merges_into": "M7 exit"
+  },
+  {
+   "id": "WP-1.3d",
+   "name": "Redaction test evidence and tuning",
+   "milestone": "M4",
+   "start": 6.25,
+   "finish": 6.75,
+   "float": 10.48,
+   "merges_into": "M4 exit"
+  },
+  {
+   "id": "WP-2.2b",
+   "name": "Hub and front-door handoff boundary",
+   "milestone": "M7",
+   "start": 6.75,
+   "finish": 7.25,
+   "float": 9.98,
+   "merges_into": "M7 exit"
+  },
+  {
+   "id": "WP-2.3d",
+   "name": "Persona-framing engine",
+   "milestone": "M2",
+   "start": 6.75,
+   "finish": 9.25,
+   "float": 7.98,
+   "merges_into": "M2 exit"
+  },
+  {
+   "id": "WP-2.3g",
+   "name": "Routing-quality measurement",
+   "milestone": "M6",
+   "start": 6.75,
+   "finish": 7.5,
+   "float": 9.73,
+   "merges_into": "M6 exit"
+  },
+  {
+   "id": "WP-2.4a",
+   "name": "Session and tool-call tracer",
+   "milestone": "M6",
+   "start": 6.75,
+   "finish": 8.0,
+   "float": 6.23,
+   "merges_into": "WP-1.5c · M7"
+  },
+  {
+   "id": "WP-1.2e",
+   "name": "Concept curation to agent-ready",
+   "milestone": "M4",
+   "start": 8.0,
+   "finish": 13.33,
+   "float": 3.9,
+   "merges_into": "M4 exit"
+  },
+  {
+   "id": "WP-2.4b",
+   "name": "Citation validation and hallucination detection",
+   "milestone": "M6",
+   "start": 8.0,
+   "finish": 11.0,
+   "float": 6.23,
+   "merges_into": "M6 exit"
+  },
+  {
+   "id": "WP-2.4c",
+   "name": "Azure Sentinel integration",
+   "milestone": "M6",
+   "start": 8.0,
+   "finish": 9.0,
+   "float": 8.23,
+   "merges_into": "M6 exit"
+  },
+  {
+   "id": "WP-2.4d",
+   "name": "Cost guardrail enforcer",
+   "milestone": "M6",
+   "start": 8.0,
+   "finish": 8.75,
+   "float": 8.48,
+   "merges_into": "M6 exit"
+  },
+  {
+   "id": "WP-2.1g",
+   "name": "Front-end surfaces and output templates",
+   "milestone": "M5",
+   "start": 8.75,
+   "finish": 11.75,
+   "float": 1.73,
+   "merges_into": "WP-2.1h · M7"
+  },
+  {
+   "id": "WP-2.3f",
+   "name": "Agent packaging and publishing",
+   "milestone": "M6",
+   "start": 9.25,
+   "finish": 10.0,
+   "float": 5.73,
+   "merges_into": "WP-2.5c · M7"
+  },
+  {
+   "id": "WP-2.5a",
+   "name": "Skill registry",
+   "milestone": "M6",
+   "start": 10.0,
+   "finish": 10.75,
+   "float": 5.73,
+   "merges_into": "WP-2.5c · M7"
+  },
+  {
+   "id": "WP-2.5b",
+   "name": "Lifecycle and deprecation policy",
+   "milestone": "M6",
+   "start": 10.75,
+   "finish": 11.25,
+   "float": 5.98,
+   "merges_into": "M6 exit"
+  },
+  {
+   "id": "WP-2.5c",
+   "name": "Agent consolidation roadmap",
+   "milestone": "M7",
+   "start": 10.75,
+   "finish": 11.5,
+   "float": 5.73,
+   "merges_into": "M7 exit"
+  },
+  {
+   "id": "WP-1.4f",
+   "name": "Human evaluation protocol and rounds",
+   "milestone": "M5",
+   "start": 11.75,
+   "finish": 13.75,
+   "float": 1.73,
+   "merges_into": "WP-2.1i · M7"
+  },
+  {
+   "id": "WP-2.1h",
+   "name": "Per-RTM skill configuration",
+   "milestone": "M7",
+   "start": 11.75,
+   "finish": 12.95,
+   "float": 2.53,
+   "merges_into": "M7 exit"
+  },
+  {
+   "id": "WP-2.1i",
+   "name": "Skill certification against the live bar",
+   "milestone": "M7",
+   "start": 13.75,
+   "finish": 14.75,
+   "float": 1.73,
+   "merges_into": "M7 exit"
+  },
+  {
+   "id": "WP-1.5c",
+   "name": "Observed L3 AI-readiness plan",
+   "milestone": "M7",
+   "start": 14.75,
+   "finish": 15.5,
+   "float": 1.73,
+   "merges_into": "M7 exit"
+  }
+ ],
+ "peak_fte": {
+  "DE": 14.02,
+  "AIE": 11.63,
+  "AN": 6.5,
+  "SA": 5.4,
+  "SEC": 4.0,
+  "DVO": 2.5,
+  "CO": 0.8
+ },
+ "load": {
+  "DE": [
+   0.0,
+   0.0,
+   1.25,
+   6.38,
+   14.02,
+   13.6,
+   9.24,
+   7.0,
+   3.0,
+   2.99,
+   2.0,
+   2.0,
+   2.0,
+   2.0,
+   2.5,
+   3.0,
+   2.0,
+   0.46
+  ],
+  "AIE": [
+   0.0,
+   0.0,
+   0.5,
+   2.5,
+   5.5,
+   10.87,
+   11.63,
+   8.5,
+   6.0,
+   3.25,
+   3.5,
+   2.0,
+   4.85,
+   2.0,
+   1.5,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "AN": [
+   0.0,
+   0.0,
+   0.0,
+   2.25,
+   6.5,
+   6.25,
+   3.87,
+   0.33,
+   2.0,
+   2.0,
+   2.5,
+   4.0,
+   5.9,
+   2.66,
+   1.67,
+   0.33,
+   0.0,
+   0.0
+  ],
+  "SA": [
+   0.0,
+   0.0,
+   0.8,
+   5.4,
+   3.75,
+   2.25,
+   1.75,
+   1.25,
+   0.0,
+   0.0,
+   1.0,
+   1.5,
+   0.0,
+   0.0,
+   0.33,
+   0.67,
+   0.0,
+   0.0
+  ],
+  "SEC": [
+   0.0,
+   0.0,
+   1.25,
+   3.38,
+   3.12,
+   4.0,
+   1.75,
+   0.0,
+   2.0,
+   0.0,
+   0.5,
+   0.5,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "DVO": [
+   0.0,
+   0.0,
+   1.83,
+   1.0,
+   0.58,
+   1.33,
+   1.2,
+   1.05,
+   2.5,
+   1.5,
+   1.5,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "CO": [
+   0.0,
+   0.0,
+   0.25,
+   0.8,
+   0.7,
+   0.2,
+   0.05,
+   0.0,
+   0.0,
+   0.0,
+   0.15,
+   0.15,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "gate_model": {
+  "G1": {
+   "starts_after": null,
+   "weeks": 2
+  },
+  "G2": {
+   "starts_after": null,
+   "weeks": 3
+  },
+  "G3": {
+   "starts_after": "WP-1.3c",
+   "weeks": 3
+  },
+  "G4": {
+   "starts_after": null,
+   "weeks": 4
+  },
+  "G5": {
+   "starts_after": null,
+   "weeks": 1,
+   "note": "One week of owner-approval lag on each gated package. The review queue itself is modelled as a duration floor on the curation package, not as a delay on everything it touches."
+  },
+  "G6": {
+   "starts_after": null,
+   "weeks": 2
+  }
+ },
+ "schedule": {
+  "WP-M1": {
+   "es": 2.0,
+   "ef": 2.75,
+   "dur": 0.75,
+   "float": 0.0,
+   "critical": true,
+   "milestone": "M0"
+  },
+  "WP-M2": {
+   "es": 2.75,
+   "ef": 3.25,
+   "dur": 0.5,
+   "float": 0.0,
+   "critical": true,
+   "milestone": "M0"
+  },
+  "WP-M3": {
+   "es": 2.75,
+   "ef": 3.75,
+   "dur": 1.0,
+   "float": 13.48,
+   "critical": false,
+   "milestone": "M0"
+  },
+  "WP-1.1a": {
+   "es": 3.25,
+   "ef": 4.25,
+   "dur": 1.0,
+   "float": 10.73,
+   "critical": false,
+   "milestone": "M1"
+  },
+  "WP-1.1b": {
+   "es": 4.25,
+   "ef": 5.5,
+   "dur": 1.25,
+   "float": 10.73,
+   "critical": false,
+   "milestone": "M1"
+  },
+  "WP-1.1c": {
+   "es": 3.25,
+   "ef": 3.75,
+   "dur": 0.5,
+   "float": 0.0,
+   "critical": true,
+   "milestone": "M1"
+  },
+  "WP-1.1d": {
+   "es": 3.75,
+   "ef": 9.99,
+   "dur": 6.24,
+   "float": 0.0,
+   "critical": true,
+   "milestone": "M7"
+  },
+  "WP-1.1e": {
+   "es": 3.75,
+   "ef": 6.31,
+   "dur": 2.56,
+   "float": 3.68,
+   "critical": false,
+   "milestone": "M7"
+  },
+  "WP-1.1f": {
+   "es": 3.75,
+   "ef": 6.31,
+   "dur": 2.56,
+   "float": 3.68,
+   "critical": false,
+   "milestone": "M7"
+  },
+  "WP-1.1g": {
+   "es": 3.75,
+   "ef": 8.0,
+   "dur": 4.25,
+   "float": 9.23,
+   "critical": false,
+   "milestone": "M7"
+  },
+  "WP-1.1h": {
+   "es": 9.99,
+   "ef": 17.23,
+   "dur": 7.24,
+   "float": 0.0,
+   "critical": true,
+   "milestone": "M7"
+  },
+  "WP-1.1i": {
+   "es": 5.5,
+   "ef": 6.5,
+   "dur": 1.0,
+   "float": 10.73,
+   "critical": false,
+   "milestone": "M2"
+  },
+  "WP-1.2a": {
+   "es": 3.25,
+   "ef": 4.0,
+   "dur": 0.75,
+   "float": 3.9,
+   "critical": false,
+   "milestone": "M1"
+  },
+  "WP-1.2b": {
+   "es": 4.0,
+   "ef": 5.0,
+   "dur": 1.0,
+   "float": 3.9,
+   "critical": false,
+   "milestone": "M4"
+  },
+  "WP-1.2c": {
+   "es": 5.0,
+   "ef": 8.0,
+   "dur": 3.0,
+   "float": 3.9,
+   "critical": false,
+   "milestone": "M4"
+  },
+  "WP-1.2d": {
+   "es": 5.0,
+   "ef": 5.67,
+   "dur": 0.67,
+   "float": 6.23,
+   "critical": false,
+   "milestone": "M4"
+  },
+  "WP-1.2e": {
+   "es": 8.0,
+   "ef": 13.33,
+   "dur": 5.33,
+   "float": 3.9,
+   "critical": false,
+   "milestone": "M4"
+  },
+  "WP-1.2f": {
+   "es": 4.0,
+   "ef": 4.75,
+   "dur": 0.75,
+   "float": 12.48,
+   "critical": false,
+   "milestone": "M4"
+  },
+  "WP-1.3a": {
+   "es": 5.0,
+   "ef": 6.25,
+   "dur": 1.25,
+   "float": 10.48,
+   "critical": false,
+   "milestone": "M4"
+  },
+  "WP-1.3b": {
+   "es": 2.75,
+   "ef": 3.75,
+   "dur": 1.0,
+   "float": 1.73,
+   "critical": false,
+   "milestone": "M2"
+  },
+  "WP-1.3c": {
+   "es": 3.75,
+   "ef": 6.25,
+   "dur": 2.5,
+   "float": 8.73,
+   "critical": false,
+   "milestone": "M6"
+  },
+  "WP-1.3d": {
+   "es": 6.25,
+   "ef": 6.75,
+   "dur": 0.5,
+   "float": 10.48,
+   "critical": false,
+   "milestone": "M4"
+  },
+  "WP-1.4a": {
+   "es": 2.75,
+   "ef": 4.25,
+   "dur": 1.5,
+   "float": 8.73,
+   "critical": false,
+   "milestone": "M3"
+  },
+  "WP-1.4b": {
+   "es": 4.25,
+   "ef": 5.25,
+   "dur": 1.0,
+   "float": 10.38,
+   "critical": false,
+   "milestone": "M3"
+  },
+  "WP-1.4c": {
+   "es": 5.25,
+   "ef": 6.85,
+   "dur": 1.6,
+   "float": 10.38,
+   "critical": false,
+   "milestone": "M3"
+  },
+  "WP-1.4d": {
+   "es": 4.25,
+   "ef": 6.75,
+   "dur": 2.5,
+   "float": 8.73,
+   "critical": false,
+   "milestone": "M3"
+  },
+  "WP-1.4e": {
+   "es": 4.25,
+   "ef": 5.0,
+   "dur": 0.75,
+   "float": 10.48,
+   "critical": false,
+   "milestone": "M3"
+  },
+  "WP-1.4f": {
+   "es": 11.75,
+   "ef": 13.75,
+   "dur": 2.0,
+   "float": 1.73,
+   "critical": false,
+   "milestone": "M5"
+  },
+  "WP-1.5a": {
+   "es": 4.75,
+   "ef": 5.75,
+   "dur": 1.0,
+   "float": 11.48,
+   "critical": false,
+   "milestone": "M7"
+  },
+  "WP-1.5b": {
+   "es": 3.25,
+   "ef": 4.75,
+   "dur": 1.5,
+   "float": 11.48,
+   "critical": false,
+   "milestone": "M3"
+  },
+  "WP-1.5c": {
+   "es": 14.75,
+   "ef": 15.5,
+   "dur": 0.75,
+   "float": 1.73,
+   "critical": false,
+   "milestone": "M7"
+  },
+  "WP-2.1a": {
+   "es": 4.75,
+   "ef": 5.75,
+   "dur": 1.0,
+   "float": 1.73,
+   "critical": false,
+   "milestone": "M5"
+  },
+  "WP-2.1b": {
+   "es": 5.75,
+   "ef": 8.75,
+   "dur": 3.0,
+   "float": 1.73,
+   "critical": false,
+   "milestone": "M5"
+  },
+  "WP-2.1c": {
+   "es": 5.75,
+   "ef": 8.75,
+   "dur": 3.0,
+   "float": 1.73,
+   "critical": false,
+   "milestone": "M5"
+  },
+  "WP-2.1d": {
+   "es": 5.75,
+   "ef": 8.75,
+   "dur": 3.0,
+   "float": 1.73,
+   "critical": false,
+   "milestone": "M5"
+  },
+  "WP-2.1e": {
+   "es": 5.75,
+   "ef": 7.25,
+   "dur": 1.5,
+   "float": 3.23,
+   "critical": false,
+   "milestone": "M5"
+  },
+  "WP-2.1f": {
+   "es": 5.75,
+   "ef": 7.25,
+   "dur": 1.5,
+   "float": 9.98,
+   "critical": false,
+   "milestone": "M5"
+  },
+  "WP-2.1g": {
+   "es": 8.75,
+   "ef": 11.75,
+   "dur": 3.0,
+   "float": 1.73,
+   "critical": false,
+   "milestone": "M5"
+  },
+  "WP-2.1h": {
+   "es": 11.75,
+   "ef": 12.95,
+   "dur": 1.2,
+   "float": 2.53,
+   "critical": false,
+   "milestone": "M7"
+  },
+  "WP-2.1i": {
+   "es": 13.75,
+   "ef": 14.75,
+   "dur": 1.0,
+   "float": 1.73,
+   "critical": false,
+   "milestone": "M7"
+  },
+  "WP-2.2a": {
+   "es": 4.0,
+   "ef": 4.75,
+   "dur": 0.75,
+   "float": 9.48,
+   "critical": false,
+   "milestone": "M7"
+  },
+  "WP-2.2b": {
+   "es": 6.75,
+   "ef": 7.25,
+   "dur": 0.5,
+   "float": 9.98,
+   "critical": false,
+   "milestone": "M7"
+  },
+  "WP-2.2c": {
+   "es": 4.75,
+   "ef": 5.75,
+   "dur": 1.0,
+   "float": 9.48,
+   "critical": false,
+   "milestone": "M7"
+  },
+  "WP-2.2d": {
+   "es": 5.75,
+   "ef": 7.75,
+   "dur": 2.0,
+   "float": 9.48,
+   "critical": false,
+   "milestone": "M7"
+  },
+  "WP-2.2e": {
+   "es": 5.75,
+   "ef": 6.5,
+   "dur": 0.75,
+   "float": 10.73,
+   "critical": false,
+   "milestone": "M7"
+  },
+  "WP-2.3a": {
+   "es": 3.25,
+   "ef": 3.75,
+   "dur": 0.5,
+   "float": 1.73,
+   "critical": false,
+   "milestone": "M1"
+  },
+  "WP-2.3b": {
+   "es": 3.75,
+   "ef": 4.75,
+   "dur": 1.0,
+   "float": 1.73,
+   "critical": false,
+   "milestone": "M2"
+  },
+  "WP-2.3c": {
+   "es": 4.75,
+   "ef": 6.75,
+   "dur": 2.0,
+   "float": 6.23,
+   "critical": false,
+   "milestone": "M2"
+  },
+  "WP-2.3d": {
+   "es": 6.75,
+   "ef": 9.25,
+   "dur": 2.5,
+   "float": 7.98,
+   "critical": false,
+   "milestone": "M2"
+  },
+  "WP-2.3e": {
+   "es": 4.75,
+   "ef": 5.5,
+   "dur": 0.75,
+   "float": 11.73,
+   "critical": false,
+   "milestone": "M2"
+  },
+  "WP-2.3f": {
+   "es": 9.25,
+   "ef": 10.0,
+   "dur": 0.75,
+   "float": 5.73,
+   "critical": false,
+   "milestone": "M6"
+  },
+  "WP-2.3g": {
+   "es": 6.75,
+   "ef": 7.5,
+   "dur": 0.75,
+   "float": 9.73,
+   "critical": false,
+   "milestone": "M6"
+  },
+  "WP-2.4a": {
+   "es": 6.75,
+   "ef": 8.0,
+   "dur": 1.25,
+   "float": 6.23,
+   "critical": false,
+   "milestone": "M6"
+  },
+  "WP-2.4b": {
+   "es": 8.0,
+   "ef": 11.0,
+   "dur": 3.0,
+   "float": 6.23,
+   "critical": false,
+   "milestone": "M6"
+  },
+  "WP-2.4c": {
+   "es": 8.0,
+   "ef": 9.0,
+   "dur": 1.0,
+   "float": 8.23,
+   "critical": false,
+   "milestone": "M6"
+  },
+  "WP-2.4d": {
+   "es": 8.0,
+   "ef": 8.75,
+   "dur": 0.75,
+   "float": 8.48,
+   "critical": false,
+   "milestone": "M6"
+  },
+  "WP-2.4e": {
+   "es": 2.75,
+   "ef": 3.5,
+   "dur": 0.75,
+   "float": 13.73,
+   "critical": false,
+   "milestone": "M6"
+  },
+  "WP-2.5a": {
+   "es": 10.0,
+   "ef": 10.75,
+   "dur": 0.75,
+   "float": 5.73,
+   "critical": false,
+   "milestone": "M6"
+  },
+  "WP-2.5b": {
+   "es": 10.75,
+   "ef": 11.25,
+   "dur": 0.5,
+   "float": 5.98,
+   "critical": false,
+   "milestone": "M6"
+  },
+  "WP-2.5c": {
+   "es": 10.75,
+   "ef": 11.5,
+   "dur": 0.75,
+   "float": 5.73,
+   "critical": false,
+   "milestone": "M7"
+  }
+ }
+}

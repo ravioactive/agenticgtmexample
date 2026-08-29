@@ -1,0 +1,24 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial","fontSize":"15px","primaryColor":"#EAF1FB","primaryBorderColor":"#2E6FE0","primaryTextColor":"#12233F","lineColor":"#6B7686"}}}%%
+flowchart LR
+    subgraph CORE["Enterprise Eval Operating Loop"]
+    direction LR
+      A["1 · Instrument &amp; Capture<br/><span>Traces of every agent,<br/>tool call &amp; retrieval</span>"]
+      B["2 · Error Analysis<br/><span>Open + axial coding of<br/>real traces into a<br/>failure taxonomy</span>"]
+      C["3 · Curate Golden Sets<br/><span>Good + bad exemplars,<br/>versioned as source of truth</span>"]
+      D["4 · Define Metrics<br/>&amp; Build Judges<br/><span>Binary rubrics per<br/>failure mode</span>"]
+      E["5 · Validate vs Humans<br/><span>Judge&harr;human agreement<br/>(Cohen's &kappa;, TPR/TNR)</span>"]
+      F["6 · Offline Gate<br/><span>Regression suite blocks<br/>releases in CI/CD</span>"]
+      G["7 · Online Eval<br/><span>Score a sample of live<br/>production traffic</span>"]
+      H["8 · Detect &amp; Correct<br/><span>Alert, triage, roll back,<br/>feed new signals back</span>"]
+    end
+    A --> B --> C --> D --> E --> F --> G --> H
+    H -- "new failures &amp; wins" --> C
+    G -- "live signals" --> B
+
+    GOV["Governance &amp; Ownership<br/><span>Thresholds · owners · SLAs ·<br/>audit trail</span>"]
+    GOV -.-> D
+    GOV -.-> F
+    GOV -.-> H
+
+    classDef gov fill:#FCEEE9,stroke:#C2410C,color:#5A2410;
+    class GOV gov;

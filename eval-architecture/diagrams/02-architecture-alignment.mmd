@@ -1,0 +1,33 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Arial","fontSize":"14px","primaryColor":"#EAF1FB","primaryBorderColor":"#2E6FE0","primaryTextColor":"#12233F","lineColor":"#6B7686","clusterBkg":"#F5F8FD","clusterBorder":"#C7D6EC"}}}%%
+flowchart TB
+    subgraph SERVE["SERVING  ·  Alerts (Teams/Slack) · OCC Converse NL · Embedded (Dynamics/Clari)"]
+      SV["EVAL HOOK — Edge guardrails &amp; online scoring<br/>Response-level safety, faithfulness &amp; deferral checks<br/>+ implicit user signals (thumbs / retries / abandons)"]
+    end
+    subgraph MCP["AGENT ORCHESTRATION  ·  Adobe MCP Server (Sales MCP)"]
+      MC["EVAL HOOK — Registry, Version Control &amp; Monitoring<br/>Eval suites &amp; judges registered as versioned MCP assets;<br/>per-agent scorecards surfaced through Monitoring"]
+    end
+    subgraph COG["AGENTIC SEMANTIC  ·  Cognito (Powered by ATS)"]
+      direction TB
+      BAS["Business Agent Store — Pipeline · Retention · Performance · Bookings · Signal<br/><b>EVAL:</b> task-success &amp; business-KPI scorecards per agent"]
+      ORC["Orchestration Engine (LangGraph + LangChain) — Intake · Retrieval · SQL Author · Execution · Email · Dashboard<br/><b>EVAL:</b> trajectory / tool-call / SQL-correctness / plan-adherence evals per span"]
+      FDN["Foundation Assets — Metric Store (Databricks) · Context (PostgreSQL) · Skills · Prompt Library · Tools/Connectors<br/><b>EVAL:</b> golden datasets, judge prompts &amp; scorers LIVE HERE as versioned assets"]
+      GOV["Governance &amp; Trust — Privacy · <b>Audit &amp; Observability</b> · <b>Quality</b> · AI Harnessing · Normalization<br/><b>EVAL:</b> this IS the eval control plane — thresholds, sign-off, audit"]
+      BAS --> ORC --> FDN --> GOV
+    end
+    subgraph DATA["SALES DATA PLATFORM  ·  Adobe DPaaS  ·  CRM · Product Usage · Gainsight · Marketing · Finance · Clari · Market Intel"]
+      DT["EVAL HOOK — Ground-truth &amp; dataset sourcing<br/>Golden labels &amp; reference outcomes drawn from governed data"]
+    end
+    subgraph ENAB["PLATFORM ENABLERS (Azure)  ·  Logging &amp; Tracing (Blob) · Monitoring (Azure Monitor) · CI/CD (Git/Azure DevOps) · Key Vault · Foundry"]
+      EN["EVAL HOOK — Runtime substrate for evals<br/>Traces → Blob · Metrics/alerts → Azure Monitor · Eval CI/CD → Azure DevOps"]
+    end
+
+    SERVE --> MCP --> COG --> DATA
+    ENAB -.->|instrumentation &amp; pipelines| COG
+    ENAB -.-> SERVE
+    ENAB -.-> MCP
+    GOV -.->|scorecards &amp; gates| MCP
+
+    classDef hook fill:#EAF6EE,stroke:#1F9D6B,color:#0F5133;
+    classDef ctrl fill:#FCEEE9,stroke:#C2410C,color:#5A2410;
+    class SV,MC,DT,EN hook;
+    class GOV ctrl;
